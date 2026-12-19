@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[node name="Gap" type="Node3D"]
+
+[node name="Near" type="CSGBox3D" parent="."]
+position = Vector3(-8, -0.5, 0)
+use_collision = true
+size = Vector3(16, 1, 8)
+
+[node name="Far" type="CSGBox3D" parent="."]
+position = Vector3(16, -0.5, 0)
+use_collision = true
+size = Vector3(16, 1, 8)

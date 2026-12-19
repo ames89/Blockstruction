@@ -81,3 +81,29 @@ Formato:
   - Los 3 tiles de grietas (14–16) están en el atlas pero todavía nadie los
     dibuja sobre el bloque; T06 decide cómo (`BlockDamage.crack_level`).
 
+
+## T02 — Movimiento (2026-12-19)
+- Qué me costó: las alturas del plan salen con integración exacta. El motor
+  devuelve como velocidad vertical del paso el promedio entre la vieja y la
+  nueva; con Euler semi-implícito el salto queda ~5 % más bajo. Para subir un
+  escalón, la esfera tiene que avanzar hasta quedar sobre el borde (`RADIUS`);
+  si queda más atrás, el piso tiene más de 45° y resbala.
+- Qué no decía el plan:
+  - El nodo se llama `PlayerBody` porque `Player` choca con `Cfg.Player`.
+  - `InputState.move`: x es derecha, **y es atrás** (como `Input.get_vector`).
+    `cam_yaw = 0` mira hacia -Z.
+  - El corte y el "mantener" solo aplican al salto de suelo, no al de pared.
+  - La espera del dash cuenta desde que empieza. En el dash no se salta (el
+    salto queda en el búfer). El golpe al suelo solo sale en el aire o
+    deslizando por pared, no durante un dash.
+  - `InputRouter.override()` ya existe y entrega cada `*_pressed` una sola vez.
+    T03 agrega los dispositivos reales en `read()`.
+- Qué cambié del plan (archivo y por qué): `02-valores.md`: `WALL_JUMP_H` 10.0 →
+  10.4 y constantes nuevas `STEP_UP_HEADROOM`, `DASH_DIR_MIN_SPEED`,
+  `WALL_SAME_DOT`, `FLOOR_SNAP`, `FLOOR_MAX_ANGLE`.
+- Consejo para el siguiente:
+  - T03 solo tiene que escribir `player.cam_yaw` y dibujar; `player.tscn` no
+    tiene malla todavía. `motor.state` y las señales de `EventBus` dan lo demás.
+  - T04: para reaparecer, `motor.reset()` y mover el nodo. `HURT` y `GLIDE`
+    existen en el enum pero no hacen nada.
+  - Las pruebas del motor heredan de `tests/unit/motor_test.gd`.
