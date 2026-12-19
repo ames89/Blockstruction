@@ -107,3 +107,25 @@ Formato:
   - T04: para reaparecer, `motor.reset()` y mover el nodo. `HURT` y `GLIDE`
     existen en el enum pero no hacen nada.
   - Las pruebas del motor heredan de `tests/unit/motor_test.gd`.
+
+## T03 — Cámara y controles (2026-12-19)
+- Qué me costó: la ventana headless mide 64 px y los controles táctiles salen
+  gigantes; las pruebas de táctil fijan `get_tree().root.size` a 1280×720. En un
+  pozo de 3, `MIN_DISTANCE` mete la cámara en la pared: en ese caso la cámara
+  sube (más inclinación) en vez de atravesarla.
+- Qué no decía el plan:
+  - El router está en `src/input/input_router.gd`. Los botones táctiles usan
+    `Input.action_press`, así que un botón nuevo solo necesita su acción.
+  - El clic ataca solo con el ratón ya capturado (el primer clic captura, y los
+    clics emulados desde el táctil no atacan).
+  - `OrbitCamera` y `TouchControls` se ponen en cada escena jugable; la cámara
+    busca al jugador por el grupo `PlayerBody.GROUP` y lee `last_input`.
+  - Falta: nada cambia a calidad baja en `movement.tscn` (`--quality` solo lo
+    aplica `main.gd`).
+- Qué cambié del plan (archivo y por qué): `02-valores.md`: constantes de
+  colisión de cámara y tablas TOUCH, GAMEPAD y VIEW. `tools/shot_runner.gd`
+  acepta `--shot-size=1080x2400`.
+- Consejo para el siguiente:
+  - T04: reaparecer es `player.respawn_at(p)` y `camera.snap()`.
+  - T09/T11: USAR se muestra con `TouchControls.set_usable(true)`. La sacudida
+    del jefe es `camera.shake(...)`.

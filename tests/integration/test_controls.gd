@@ -1,0 +1,131 @@
+extends GutTest
+
+const MOVEMENT: PackedScene = preload("res://tests/scenes/movement.tscn")
+const MOVEMENT_SCRIPT: GDScript = preload("res://tests/scenes/movement.gd")
+
+var level: Node3D
+var player: PlayerBody
+var camera: OrbitCamera
+var _window_size: Vector2i
+
+
+## The headless window is tiny; touch layouts need a real screen size.
+func before_all() -> void:
+	_window_size = get_tree().root.size
+	get_tree().root.size = Vector2i(1280, 720)
+
+
+func after_all() -> void:
+	get_tree().root.size = _window_size
+
+
+func after_each() -> void:
+	InputRouter.clear_override()
+	Debug.set_arg("touch", "")
+
+
+func _load_level() -> void:
+	level = MOVEMENT.instantiate()
+	add_child_autofree(level)
+	player = level.get_node("Player")
+	camera = level.get_node("OrbitCamera")
+	await wait_physics_frames(20)
+
+
+func test_rolls_relative_to_the_camera() -> void:
+	var input: Types.InputState = Types.InputState.new()
+	InputRouter.override(input)
+	await _load_level()
+	input.cam_delta = Vector2(PI * 0.5, 0.0)
+	await wait_physics_frames(1)
+	input.cam_delta = Vector2.ZERO
+	await wait_physics_frames(2)
+	var view: Camera3D = camera.get_node("Camera3D")
+	var right: Vector3 = view.global_basis.x
+	var start: Vector3 = player.position
+	input.move = Vector2(1.0, 0.0)
+	await wait_physics_frames(60)
+	assert_gt((player.position - start).dot(right), 6.0)
+
+
+func test_one_jump_press_jumps() -> void:
+	var input: Types.InputState = Types.InputState.new()
+	InputRouter.override(input)
+	await _load_level()
+	watch_signals(EventBus)
+	input.jump_pressed = true
+	await wait_physics_frames(10)
+	assert_signal_emit_count(EventBus, "jumped", 1)
+
+
+func test_the_jump_action_jumps_once() -> void:
+	await _load_level()
+	watch_signals(EventBus)
+	Input.action_press(&"jump")
+	await wait_physics_frames(90)
+	Input.action_release(&"jump")
+	assert_signal_emit_count(EventBus, "jumped", 1)
+
+
+func test_camera_stays_inside_the_shaft() -> void:
+	var input: Types.InputState = Types.InputState.new()
+	InputRouter.override(input)
+	await _load_level()
+	var shaft: Vector3 = MOVEMENT_SCRIPT.SHAFT
+	player.respawn_at(shaft)
+	camera.snap()
+	await wait_physics_frames(30)
+	var view: Camera3D = camera.get_node("Camera3D")
+	for quarter: int in 4:
+		input.cam_delta = Vector2(PI * 0.5, 0.0)
+		await wait_physics_frames(1)
+		input.cam_delta = Vector2.ZERO
+		await wait_physics_frames(30)
+		assert_lt(camera.distance(), Cfg.Camera.DISTANCE, "side %d" % quarter)
+		var world: VoxelWorld = level.get_node("VoxelWorld")
+		var cell: Vector3i = Vector3i(view.global_position.floor())
+		# Outside the grid counts as solid, so only look below its top.
+		assert_false(world.grid.is_solid(cell), "inside a block on side %d" % quarter)
+
+
+func test_no_touch_controls_without_a_touch_screen() -> void:
+	await _load_level()
+	assert_null(level.get_node_or_null("TouchControls"))
+
+
+func test_touching_salto_jumps() -> void:
+	Debug.set_arg("touch")
+	await _load_level()
+	var controls: TouchControls = level.get_node("TouchControls")
+	for action: StringName in TouchControls.BUTTON_ACTIONS:
+		assert_not_null(controls.button(action), String(action))
+	watch_signals(EventBus)
+	var salto: Control = controls.button(&"jump")
+	_touch(salto.position + salto.size * 0.5, true)
+	await wait_physics_frames(5)
+	_touch(salto.position + salto.size * 0.5, false)
+	await wait_physics_frames(5)
+	assert_signal_emit_count(EventBus, "jumped", 1)
+	assert_false(Input.is_action_pressed(&"jump"))
+
+
+func test_touch_stick_moves() -> void:
+	Debug.set_arg("touch")
+	await _load_level()
+	var start: Vector3 = player.position
+	_touch(Vector2(200.0, 500.0), true)
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.position = Vector2(300.0, 500.0)
+	drag.relative = Vector2(100.0, 0.0)
+	get_viewport().push_input(drag, true)
+	await wait_physics_frames(30)
+	_touch(Vector2(300.0, 500.0), false)
+	assert_gt(player.position.x - start.x, 2.0)
+	assert_eq(InputRouter.touch_move, Vector2.ZERO)
+
+
+func _touch(at: Vector2, pressed: bool) -> void:
+	var event: InputEventScreenTouch = InputEventScreenTouch.new()
+	event.position = at
+	event.pressed = pressed
+	get_viewport().push_input(event, true)

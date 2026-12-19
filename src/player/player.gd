@@ -2,8 +2,11 @@ class_name PlayerBody
 extends CharacterBody3D
 ## The sphere: feeds PlayerMotor with input and contacts, and moves the body.
 
+const GROUP: StringName = &"player"
+
 var motor: PlayerMotor = PlayerMotor.new()
 var cam_yaw: float = 0.0  ## set by the camera
+var last_input: Types.InputState = Types.InputState.new()  ## read by the camera
 
 var _contacts: PlayerMotor.Contacts = PlayerMotor.Contacts.new()
 var _step_time: float = 0.0  ## time left of the current step up
@@ -14,10 +17,12 @@ var _step_to: Vector3 = Vector3.ZERO
 func _ready() -> void:
 	floor_snap_length = Cfg.Player.FLOOR_SNAP
 	floor_max_angle = Cfg.Player.FLOOR_MAX_ANGLE
+	add_to_group(GROUP)
 
 
 func _physics_process(delta: float) -> void:
-	var result: PlayerMotor.Result = motor.step(InputRouter.read(), delta, _contacts, cam_yaw)
+	last_input = InputRouter.read()
+	var result: PlayerMotor.Result = motor.step(last_input, delta, _contacts, cam_yaw)
 	_emit_events(result)
 
 	if _step_time > 0.0 and not _leaves_floor(result):
@@ -33,6 +38,15 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_gather_contacts()
 	_check_fall()
+
+
+## Back to a standing start at a point, without keeping any speed.
+func respawn_at(at: Vector3) -> void:
+	motor.reset()
+	velocity = Vector3.ZERO
+	global_position = at
+	_step_time = 0.0
+	_contacts = PlayerMotor.Contacts.new()
 
 
 func _emit_events(result: PlayerMotor.Result) -> void:
