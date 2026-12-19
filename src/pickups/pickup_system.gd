@@ -20,6 +20,7 @@ class Pickup:
 	var lifetime: float = -1.0  ## -1 = permanent map pickup
 	var pickup_delay: float = 0.0  ## seconds before magnet/collection starts
 	var age: float = 0.0
+	var pulled: bool = false  ## the magnet moved it on the previous step
 
 
 func _ready() -> void:
@@ -118,13 +119,13 @@ func step(delta: float, player_pos: Vector3) -> int:
 				continue
 
 		if can_grab and dist <= Cfg.Bag.MAGNET_RADIUS:
-			var to_player: Vector3 = (player_pos - pickup.pos).normalized()
-			pickup.vel += to_player * Cfg.Bag.MAGNET_ACCEL * delta
-			if pickup.vel.length() > Cfg.Bag.MAGNET_MAX_SPEED:
-				pickup.vel = pickup.vel.normalized() * Cfg.Bag.MAGNET_MAX_SPEED
-			pickup.pos += pickup.vel * delta
-		elif pickup.lifetime >= 0.0:
-			_step_voxel_physics(pickup, delta)
+			_pull(pickup, player_pos, delta)
+		else:
+			if pickup.pulled:
+				pickup.pulled = false
+				pickup.vel = Vector3.ZERO
+			if pickup.lifetime >= 0.0:
+				_step_voxel_physics(pickup, delta)
 		i -= 1
 	return collected
 
@@ -136,6 +137,16 @@ func count() -> int:
 func clear() -> void:
 	_pickups.clear()
 	_update_meshes()
+
+
+## Flies straight at the player. Sideways speed is dropped: keeping it makes the
+## pickup orbit or fly off when the player turns.
+func _pull(pickup: Pickup, player_pos: Vector3, delta: float) -> void:
+	var to_player: Vector3 = (player_pos - pickup.pos).normalized()
+	var speed: float = maxf(pickup.vel.dot(to_player), 0.0) + Cfg.Bag.MAGNET_ACCEL * delta
+	pickup.vel = to_player * minf(speed, Cfg.Bag.MAGNET_MAX_SPEED)
+	pickup.pos += pickup.vel * delta
+	pickup.pulled = true
 
 
 func _step_voxel_physics(pickup: Pickup, delta: float) -> void:

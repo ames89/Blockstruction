@@ -210,3 +210,40 @@ func test_scatter_speed_range() -> void:
 func _snapshot_generic() -> int:
 	var value: int = Game.bag_snapshot["generic"]
 	return value
+
+
+func test_magnet_does_not_orbit() -> void:
+	var pickups: PickupSystem = PickupSystem.new()
+	add_child_autofree(pickups)
+	pickups.set_physics_process(false)
+	# Sideways speed that a plain pull turns into an orbit around the player.
+	var speed: float = sqrt(Cfg.Bag.MAGNET_ACCEL * 2.0)
+	pickups.spawn(Types.VoxelKind.GENERIC, Vector3(2.0, 0.0, 0.0), Vector3(0.0, 0.0, speed))
+	for _i: int in 30:
+		pickups.step(1.0 / 60.0, Vector3.ZERO)
+	assert_eq(Game.bag.total(), 1)
+
+
+func test_magnet_follows_a_turning_player() -> void:
+	var pickups: PickupSystem = PickupSystem.new()
+	add_child_autofree(pickups)
+	pickups.set_physics_process(false)
+	pickups.spawn(Types.VoxelKind.GENERIC, Vector3(0.0, 0.0, 2.5))
+	var player_pos: Vector3 = Vector3.ZERO
+	for i: int in 60:
+		var angle: float = i * 0.15
+		player_pos += Vector3(cos(angle), 0.0, sin(angle)) * Cfg.Player.ROLL_SPEED / 60.0
+		pickups.step(1.0 / 60.0, player_pos)
+	assert_eq(Game.bag.total(), 1)
+
+
+func test_pickup_stops_when_it_leaves_the_magnet() -> void:
+	var pickups: PickupSystem = PickupSystem.new()
+	add_child_autofree(pickups)
+	pickups.set_physics_process(false)
+	var pickup: PickupSystem.Pickup = pickups.spawn(Types.VoxelKind.GENERIC, Vector3(3.0, 0.0, 0.0))
+	for _i: int in 5:
+		pickups.step(1.0 / 60.0, Vector3.ZERO)
+	assert_gt(pickup.vel.length(), 0.0)
+	pickups.step(1.0 / 60.0, Vector3(50.0, 0.0, 0.0))
+	assert_eq(pickup.vel, Vector3.ZERO)

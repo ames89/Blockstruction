@@ -148,7 +148,7 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `START_GENERIC` | 0 | |
 | `MAGNET_RADIUS` | 3.2 | (prototipo 1) |
 | `PICKUP_RADIUS` | 1.0 | (prototipo 1) |
-| `MAGNET_ACCEL` | 40 | m/s², velocidad máxima 14 m/s |
+| `MAGNET_ACCEL` | 40 | m/s², velocidad máxima 14 m/s; siempre directo al jugador, sin velocidad de lado |
 | `ATTACHED_CUBES_MAX` | 40 | cubitos pegados a la esfera (prototipo 1) |
 | `LOOT_LIFETIME` | 3.0 | s, botín de enemigos (parpadea el último 0.8 s) |
 | `DROP_LIFETIME` | 3.0 | s, voxels que sueltas al recibir un golpe |
