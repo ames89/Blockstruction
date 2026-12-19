@@ -77,8 +77,8 @@ encuentren:
 
 | Dónde trabajas | Qué hacer una vez |
 |---|---|
-| Mac (Intel o Apple Silicon) | Instala Godot 4.8 estándar (no .NET) en `/Applications`. `pip3 install "gdtoolkit==4.*"`. No uses `get_godot.sh` |
-| Linux o la nube de Claude Code | `tools/get_godot.sh` y `pip install "gdtoolkit==4.*"` |
+| Mac (Intel o Apple Silicon) | Instala Godot 4.8 estándar (no .NET) en `/Applications`. `brew install pipx && pipx ensurepath && pipx install "gdtoolkit==4.*"` (abre una terminal nueva después). No uses `pip3`: macOS lo bloquea. No uses `get_godot.sh` |
+| Linux o la nube de Claude Code | `tools/get_godot.sh` y `pipx install "gdtoolkit==4.*"` (o `pip install` si tu Python lo permite) |
 | Windows | Usa WSL y sigue la fila de Linux, o define `GODOT` |
 
 Antes de la primera prueba en una copia nueva del repo, importa el proyecto una

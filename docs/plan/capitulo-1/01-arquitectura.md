@@ -11,7 +11,7 @@ Esto es el juego final, no un prototipo. Se hace en **Godot 4.8** con
 | GDScript | con tipos estáticos | Todo el código |
 | Física | Jolt (la física 3D incluida en Godot) | Colisiones del jugador, enemigos y terreno |
 | GUT | la última 9.x que funcione con 4.8 | Pruebas. Se copia en `addons/gut/` |
-| gdtoolkit | 4.x (`pip install "gdtoolkit==4.*"`) | `gdlint` y `gdformat` |
+| gdtoolkit | 4.x (`pipx install "gdtoolkit==4.*"`) | `gdlint` y `gdformat` |
 
 Nada más. Sin plugins de voxels (el terreno es propio), sin C#, sin assets
 comprados. Texturas y sonidos se generan por código.
