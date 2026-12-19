@@ -1,6 +1,7 @@
 # T04 — Bolsa de voxels, recoger, daño, puntos de control y guardado
 
-**Depende de:** T03. **Lee:** `02-valores.md` (BAG, CHECKPOINT, PLAYER: daño).
+**Depende de:** T03. **Lee:** `02-valores.md` (BAG, CHECKPOINT, PLAYER: daño,
+ATTACK: invencible al atacar).
 
 ## Objetivo
 
@@ -25,6 +26,8 @@ golpes, se recuperan, y la partida se guarda en los puntos de control.
    con el RNG), tantos como voxels. Cristal se ve celeste.
 5. Daño: `player.hurt(amount, from)` aplica la regla de BAG: invulnerabilidad,
    retroceso, parpadeo, `EventBus.hurt`. Con 0 voxels → `died("hit")`.
+   `player_motor.gd` expone `is_attack_invulnerable() -> bool` (pura) con la
+   regla "Invencible al atacar" de ATTACK; si es `true`, `hurt` no hace nada.
 6. `src/gameplay/checkpoints.gd`: columna de luz; se activa a 2.5 m; guarda la
    foto. Reaparición según la regla de muerte de BAG. Caer: reaparece con
    `FALL_PENALTY` menos.
@@ -46,6 +49,13 @@ golpes, se recuperan, y la partida se guarda en los puntos de control.
 - [ ] Unitarias de la bolsa: capacidad con Relicario, orden de pérdida, recorte.
 - [ ] Unitaria: golpe de 3 con 2 voxels suelta 2 pickups que duran 3 s; golpe
       con 0 emite `died`.
+- [ ] Unitaria: invencible durante el dash y 0.05 s después, y vulnerable antes
+      de poder hacer otro dash.
+- [ ] Unitaria: en el golpe al suelo, vulnerable en los 0.12 s quieto, e
+      invencible al caer y 0.1 s después del impacto. Una caída normal a 30 m/s
+      no da invencibilidad.
+- [ ] Integración: `hurt` durante un dash no quita voxels ni emite `hurt`; caer
+      al vacío en un dash sí mata.
 - [ ] Unitaria: reaparecer da `max(foto, minVoxels)`.
 - [ ] Unitaria: guardar y cargar `save_data` da el mismo estado.
 - [ ] Integración: recoger 10 voxels sube la bolsa a 10; tocar los pinchos la

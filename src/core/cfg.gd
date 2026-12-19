@@ -55,6 +55,9 @@ class Player:
 	const KILL_Y: float = 0.0
 	const FALL_PENALTY: int = 5
 	const HURT_INVULN: float = 1.0
+	## Extra invulnerability after the dash ends and after the pound lands.
+	const DASH_INVULN_EXTRA: float = 0.05
+	const POUND_INVULN_EXTRA: float = 0.1
 	const HURT_KNOCKBACK_H: float = 6.0
 	const HURT_KNOCKBACK_V: float = 4.0
 

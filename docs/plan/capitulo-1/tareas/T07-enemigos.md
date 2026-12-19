@@ -19,8 +19,11 @@ Cuatro enemigos y dos élites que pelean con voxels. Pelear de cerca paga.
    (`soldier_brain.gd`, `thief_brain.gd`, `turret_brain.gd`, `bird_brain.gd`) con
    las reglas de ENEMIES. El nodo solo aplica movimiento y animación. Los élites
    usan el mismo script con `elite = true`.
-3. Ataques del jugador: bastón (T06), dash (1, rebote, recarga el dash), pisotón,
-   golpe al suelo (radio 2). `HITSTOP`: `Engine.time_scale = 0` durante 0.05 s
+3. Ataques del jugador: bastón (T06), dash (1, rebote, recarga el dash aéreo),
+   pisotón, golpe al suelo (radio 2). Dash y golpe al suelo se detectan por el
+   estado del jugador, no por la velocidad, y no necesitan arma. Todo daño y robo
+   al jugador respeta la invencibilidad de T04. Cada dash golpea una sola vez a
+   cada enemigo. `HITSTOP`: `Engine.time_scale = 0` durante 0.05 s
    reales.
 4. El ruido de T06 alerta a los enemigos en reposo.
 5. Balas de Torreta: `Area3D` pequeñas. El bastón y las paredes las destruyen.
@@ -48,6 +51,10 @@ Cuatro enemigos y dos élites que pelean con voxels. Pelear de cerca paga.
 - [ ] Unitaria: matar con bastón suelta ceil(5 × 1.5) = 8 del Soldado; con dash, 5.
 - [ ] Unitaria: el botín desaparece a los 3 s.
 - [ ] Unitaria: el Ladrón roba 5, huye y a los 6 s se entierra con lo robado.
+- [ ] Integración: sin arma, un dash contra un Soldado le quita 1 y un golpe al
+      suelo a menos de 2 m le quita 2, sin que el jugador reciba daño.
+- [ ] Integración: una bala de Torreta no daña al jugador durante el dash; el
+      Ladrón tampoco le roba.
 - [ ] Integración: un golpe al suelo cerca de un Soldado en reposo lo alerta.
 - [ ] Integración: en `arena.tscn` con solo el Soldado, 3 golpes de bastón lo
       matan y aparecen 8 pickups.
