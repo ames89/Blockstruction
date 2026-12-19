@@ -1,19 +1,25 @@
 # Valores del capítulo 1
 
 Unidades: metros, segundos, radianes. 1 bloque = 1 m. La esfera mide 1 m de
-diámetro. Cada tabla es una sección de `src/core/config.ts` con el mismo nombre
-de constante. Los valores marcados **(prototipo 1)** ya se probaron; los demás
-son propuesta y se ajustan en T12.
+diámetro. Cada tabla es una clase interna de `src/core/cfg.gd`: la tabla
+`PLAYER` es `class Player`, `GLIDER` es `class Glider`, y así. Las constantes
+llevan el mismo nombre. Los valores marcados **(prototipo 1)** ya se probaron;
+los demás son propuesta y se ajustan en T12.
 
-Ejemplo de cómo se escribe en código:
+Ejemplo:
 
-```ts
-export const PLAYER = {
-  RADIUS: 0.5,
-  GRAVITY: 26,
-  // ...
-} as const;
+```gdscript
+class_name Cfg
+
+class Player:
+    const RADIUS: float = 0.5
+    const GRAVITY: float = 26.0
+    # ...
 ```
+
+Uso: `Cfg.Player.GRAVITY`. Valores con dos números (por ejemplo `SHAKE_POUND`)
+se escriben como dos constantes: `SHAKE_POUND_TIME` y `SHAKE_POUND_AMOUNT`.
+Grados se guardan en radianes con `deg_to_rad()`.
 
 ## PLAYER — movimiento
 

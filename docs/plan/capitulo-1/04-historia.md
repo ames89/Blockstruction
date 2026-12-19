@@ -4,7 +4,7 @@ Regla de la historia: casi todo se cuenta con el entorno. El juego nunca explica
 una pista ni confirma una sospecha. Los textos son cortos. No agregues líneas
 nuevas; si falta una, anótalo en `aprendizajes.md`.
 
-Todos los textos van en `src/levels/cap1/texts.ts` con su id.
+Todos los textos van en `levels/cap1/texts.gd` con su id (`const E01 := "…"`).
 
 ## Radio de Eco
 
@@ -100,7 +100,7 @@ Secuencia (se dispara al llegar a 3 m de ella):
 2. Burbujas de texto sobre Brisa, una tras otra, 3 s cada una:
    - **B01:** ¿Eres tú? Pensé que no quedaba nadie del escuadrón.
    - **B02:** No me queda mucho. Escucha: salta, haz dash en el aire y abre las alas. Así volaba yo.
-3. Se desbloquea el planeador (`gliderUnlocked`). Pista H10. El jugador recupera
+3. Se desbloquea el planeador (`glider_unlocked`). Pista H10. El jugador recupera
    el control. Puede practicar en el hangar o salir.
 4. Cuando el jugador planea por primera vez (en cualquier lugar) y vuelve a
    estar a 6 m de Brisa, ella dice:
@@ -147,7 +147,7 @@ Inventario muestra las chapas encontradas.
 
 ## Huella (oculta)
 
-Nunca se muestra. Se guarda en `WorldState.huella`:
+Nunca se muestra. Se guarda en `Game.state.huella`:
 
 - `taken`: +1 por cada voxel que sale de romper terreno (no los de enemigos ni
   los sueltos del mapa). +12 si se usan las partes de Brisa.
@@ -173,11 +173,11 @@ Fragmentos        n / 2
 [Continuar]
 ```
 
-Continuar vuelve al título. El guardado marca `chapter1Done = true`.
+Continuar vuelve al título. El guardado marca `chapter1_done = true`.
 
-## Banderas de historia (`WorldState.flags`)
+## Banderas de historia (`Game.state.flags`)
 
-`mapUnlocked`, `staffUnlocked`, `gliderUnlocked`, `brisaMet`, `brisaGlideSeen`,
-`brisaChoice: 'use' | 'keep' | null`, `ambushDone`, `beacon_B1`, `bossDefeated`,
-`chapter1Done`, `radioPlayed: string[]`, `hintsShown: string[]`,
-`fragments: string[]`, `chapas: string[]`.
+`map_unlocked`, `staff_unlocked`, `glider_unlocked`, `brisa_met`,
+`brisa_glide_seen`, `brisa_choice` (`"use"`, `"keep"` o `""`), `ambush_done`,
+`beacon_b1`, `boss_defeated`, `chapter1_done`, `radio_played: Array[String]`,
+`hints_shown: Array[String]`, `fragments: Array[String]`, `chapas: Array[String]`.

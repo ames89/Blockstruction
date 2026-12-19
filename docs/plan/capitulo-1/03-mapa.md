@@ -34,22 +34,28 @@ Mundo: `288 × 64 × 128`. Capas comunes en todo el mundo:
 - Paredes de Basalt en `x = 0`, `x = 287`, `z = 0`, `z = 127`, de `y = 0..40`.
   Fuera de la cuadrícula todo cuenta como sólido para colisión.
 
-## Funciones del constructor (`src/levels/cap1/build.ts`)
+## Funciones del constructor (`levels/cap1/build_cap1.gd`)
 
 El nivel se genera por código con estas funciones. Usa la semilla `WORLD.SEED`.
 
-```ts
-fill(x0, y0, z0, x1, y1, z1, block)          // caja inclusiva
-carve(x0, y0, z0, x1, y1, z1)                // = fill con Air
-sphere(cx, cy, cz, r, block)                 // incluye bloques con centro a ≤ r
-heightmap(x0, z0, x1, z1, h: (x, z) => number, surface: BlockId)
-hollowBox(x0, y0, z0, x1, y1, z1, block)     // solo paredes, sin techo ni piso
-tree(x, z, trunkH, canopy: 3 | 5, leaves: BlockId)
-ruinTower(x0, z0, size, y0, height, brokenTop: boolean)
-disc(cx, cz, y, r, block)                    // capa horizontal circular
+```gdscript
+func fill(a: Vector3i, b: Vector3i, block: int) -> void        # caja inclusiva
+func carve(a: Vector3i, b: Vector3i) -> void                   # = fill con Air
+func sphere(c: Vector3, r: float, block: int) -> void          # bloques con centro a ≤ r
+func heightmap(x0: int, z0: int, x1: int, z1: int, h: Callable, surface: int) -> void
+func hollow_box(a: Vector3i, b: Vector3i, block: int) -> void  # solo paredes, sin techo ni piso
+func tree(x: int, z: int, trunk_h: int, canopy: int, leaves: int) -> void   # canopy 3 o 5
+func ruin_tower(x0: int, z0: int, size: int, y0: int, height: int, broken_top: bool) -> void
+func disc(cx: float, cz: float, y: int, r: float, block: int) -> void
 ```
 
-`ruinTower`: `hollowBox` de RuinMetal. Si `brokenTop`, quita cada bloque de las 3
+Más abajo se escriben con la forma corta de la tabla (`fill x 33..33, y 13..14,
+z 58..70`); conviértela a `fill(Vector3i(33,13,58), Vector3i(33,14,70), ...)`.
+
+El nivel se **hornea**: `tools/bake_cap1.gd` corre el constructor y guarda
+`levels/cap1/cap1.voxels`. El juego carga ese archivo, no construye en vivo.
+
+`ruin_tower`: `hollow_box` de RuinMetal. Si `broken_top`, quita cada bloque de las 3
 capas de arriba con probabilidad 0.5 (con el RNG con semilla).
 
 ## Z0 — Cráter del despertar (x 4..65)
@@ -91,11 +97,11 @@ Enseña: minar, bastón, ruido, mapa, primeros enemigos.
 | Camino | Línea por `(67,64) → (86,64) → (88,40) → (108,44) → (116,64)`. Desde ahí, **norte**: `(122,92) → (136,72) → (138,64)`; **sur**: `(124,52) → (130,36) → (136,56) → (138,64)` | 6 de ancho, superficie Dirt, `h = 20` fijo, sin árboles |
 | Árboles | 70 árboles, Poisson con distancia mínima 5 | A más de 3 m del camino y de estructuras. Tronco Wood 1×1 de 4 a 7 de alto, copa de 3 o 5. El 15 % con copa de GridCube |
 | Parches de la Cuadrícula | 6 discos de radio 3 a 5 | Superficie GridCube, fuera del camino |
-| Puesto 7 | `hollowBox x 83..92, y 20..22, z 31..40` RuinMetal; puertas carve `x 86..88, z 40` y `x 92, z 34..36` (y 20..22) | Campamento del ejército |
+| Puesto 7 | `hollow_box x 83..92, y 20..22, z 31..40` RuinMetal; puertas carve `x 86..88, z 40` y `x 92, z 34..36` (y 20..22) | Campamento del ejército |
 | Terminal | `(87.5, 20, 35.5)` | Da el mapa y el bastón |
 | CP1 | `(86, 20, 38)` | `minVoxels = 10` |
 | Vetas de cristal | `(100, h, 26) (112, h, 100) (126, h, 30)` | `sphere(r=1.5, Crystal)` con centro en la superficie |
-| Torre de la baliza | `ruinTower(x0=108, z0=50, size=5, y0=20, height=14, brokenTop=false)`; puerta carve `x 108, y 20..21, z 52` | Hueco interior 3×3 para saltos de pared. Arriba, plataforma `fill x 112..114, y 33..33, z 50..54` RuinMetal |
+| Torre de la baliza | `ruin_tower(x0=108, z0=50, size=5, y0=20, height=14, broken_top=false)`; puerta carve `x 108, y 20..21, z 52` | Hueco interior 3×3 para saltos de pared. Arriba, plataforma `fill x 112..114, y 33..33, z 50..54` RuinMetal |
 | Baliza B1 | `(113, 34, 52)` | Cuesta 10 voxels, revela Z1 en el mapa |
 | Claro marcado | Centro `(96, 100)`, radio 7, sin árboles; anillo de GridCube en `r = 7` | Aquí está el Soldado élite SE1 |
 | Troncos gemelos (secreto C3) | Troncos Wood `fill x 76..77, y 20..31, z 95..96` y `fill x 81..82, y 20..31, z 95..96`; copa Leaves `fill x 74..84, y 32..34, z 93..98` con hueco `carve x 78..80, y 32..34, z 95..96` | Se sube con saltos de pared entre troncos. Chapa C3 + 8 voxels encima de la copa, en `(79, 35.5, 97)` |
@@ -132,9 +138,9 @@ Enseña: planeador, corrientes de aire, aves, la decisión de Brisa.
 | Terreno | x 140..207 | `h = 20`. Superficie Dirt (60 %) y Sand (40 %), mezclado por ruido |
 | Cráteres | 12, con semilla, fuera del camino y de estructuras | `sphere(r = 3..6, Air)` con centro en `y = 21` |
 | Trincheras | carve `x 144..176, y 17..19, z 47..49` y `x 150..190, y 17..19, z 79..81` | 3 de hondo, 3 de ancho |
-| Torres rotas | 6 `ruinTower(size=5, height=8..18, brokenTop=true)` en `(146,26) (152,58) (170,44) (186,68) (198,30) (156,26)` | La de `(156,26)` es la más alta: `height=18`, `brokenTop=false`, techo `fill x 156..160, y 37..37, z 26..30` |
+| Torres rotas | 6 `ruin_tower(size=5, height=8..18, broken_top=true)` en `(146,26) (152,58) (170,44) (186,68) (198,30) (156,26)` | La de `(156,26)` es la más alta: `height=18`, `broken_top=false`, techo `fill x 156..160, y 37..37, z 26..30` |
 | Planeadores caídos (decoración) | 4 losas RuinMetal de 5×1×3 medio enterradas | Cerca del camino |
-| Hangar | `hollowBox x 164..180, y 20..29, z 84..100` RuinMetal; techo `fill x 164..180, y 30..30, z 84..100`; cara oeste abierta carve `x 164, y 20..27, z 86..98`; brecha este carve `x 180, y 20..26, z 88..96` | Adentro está Brisa |
+| Hangar | `hollow_box x 164..180, y 20..29, z 84..100` RuinMetal; techo `fill x 164..180, y 30..30, z 84..100`; cara oeste abierta carve `x 164, y 20..27, z 86..98`; brecha este carve `x 180, y 20..26, z 88..96` | Adentro está Brisa |
 | Brisa | `(174, 20.5, 92)` | Ver `04-historia.md` |
 | Secreto C4 | Fragile `fill x 176..178, y 19..19, z 96..98`; hoyo carve `x 175..179, y 15..18, z 95..99` | Chapa C4 + 10 voxels + 4 Crystal |
 | CP3 | `(182, 20, 92)` | `minVoxels = 12`. Se activa al salir por la brecha este |
@@ -159,7 +165,7 @@ Enemigos de Z2:
 | T3 | Torreta | encima de la torre `(152,58)` |
 | T4 | Torreta | encima de la torre `(186,68)` |
 | TE1 | Torreta élite | techo de la torre alta, `(158, 38, 28)`, suelta F2 |
-| A1 | Ave | ancla `(194, 28, 92)`. Se activa con la bandera `gliderUnlocked` |
+| A1 | Ave | ancla `(194, 28, 92)`. Se activa con la bandera `glider_unlocked` |
 | A2 | Ave | ancla `(170, 30, 50)` |
 | A3 | Ave | ancla `(196, 30, 60)` |
 
@@ -211,8 +217,8 @@ Arena del jefe:
 
 Base en `(900, 0, 64)`, de 60 × 60 m, 420 m de alto. Pisos cúbicos que se
 achican hacia arriba (6 pisos, cada uno 80 % del anterior), color #1d1b26 con
-líneas moradas que brillan. Material sin niebla (`fog: false`). La cámara usa
-`far = 1500`. Debe verse desde el spawn, por encima de la barrera.
+líneas moradas que brillan. Material sin niebla (`disable_fog = true`). La
+cámara usa `far = 1500`. Debe verse desde el spawn, por encima de la barrera.
 
 ## Coleccionables del capítulo
 

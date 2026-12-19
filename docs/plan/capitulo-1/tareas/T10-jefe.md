@@ -29,29 +29,30 @@ núcleos de cristal que brillan; solo se le hace daño en los núcleos.
 - Cada golpe a un núcleo suelta 2 genéricos (el ciclo de DOOM: atacar da vida).
 - Al romper un núcleo: se tambalea 2 s, suelta 6 de cristal, cambia de fase.
 - Al romper N3: se desarma en 2 s (los cubos caen y rebotan), suelta
-  `DEATH_LOOT`, `flags.bossDefeated = true`, suena E16, se abre la arena.
+  `DEATH_LOOT`, `flags.boss_defeated = true`, suena E16, se abre la arena.
 - Barra de vida arriba al centro: "EL COLECTOR", 3 segmentos.
 - Si mueres: reapareces en CP5 y el jefe vuelve a la fase 1 con todos sus núcleos.
   El anillo de arena se reconstruye.
 
 ## Pasos
 
-1. `src/game/boss/collector.ts` con la máquina de fases y ataques.
+1. `src/boss/collector.tscn` + `collector_brain.gd` (pura) con la máquina de
+   fases y ataques.
 2. Vista hecha de cubos, con animación por partes (brazo, cabeza).
 3. Trigger de la arena: cierra la entrada, E15, empieza.
 4. Final: mirador, cámara hacia la Aguja, E17, línea de Brisa si aplica, fundido
-   y pantalla de fin (`src/ui/end-screen.ts`) con las estadísticas de
+   y pantalla de fin (`src/ui/end_screen.tscn`) con las estadísticas de
    `04-historia.md`.
-5. Escena `?scene=boss` que empieza en CP5 con 40 voxels, bastón y planeador.
+5. `-- --scene=boss`: empieza en CP5 con 40 voxels, bastón y planeador.
 
 ## Criterios de aceptación
 
 - [ ] Unitarias: cambio de fase al romper N1 y N2; el anillo se cae solo en fase 3;
       el jefe no recibe daño fuera de los núcleos.
 - [ ] Unitaria: morir reinicia al jefe y el anillo.
-- [ ] e2e: con `teleport` a cada núcleo y golpes de bastón, se vence al jefe y
+- [ ] Integración: con `tp` a cada núcleo y golpes de bastón, se vence al jefe y
       aparece la pantalla de fin con los números correctos.
-- [ ] e2e: N3 es alcanzable: desde la corriente U7 con 25 voxels se llega a 11 m.
+- [ ] Integración: N3 es alcanzable: desde la corriente U7 con 25 voxels se llega a 11 m.
 - [ ] La pelea dura entre 3 y 6 minutos para un jugador nuevo (estímalo jugando en
       T12; aquí solo anótalo).
 
