@@ -18,5 +18,5 @@ Cambia solo la fila de tu tarea.
 | T08 Nivel | pendiente | T01 | |
 | T09 Nivel jugable e historia | pendiente | T05, T07, T08 | |
 | T10 Jefe y final | pendiente | T09 | |
-| T11 Menús y sonido | pendiente | T04 | |
+| T11 Menús, sonido y exportar | pendiente | T04 | |
 | T12 Revisión | pendiente | todas | |

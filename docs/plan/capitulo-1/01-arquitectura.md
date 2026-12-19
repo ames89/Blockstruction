@@ -1,225 +1,301 @@
 # Arquitectura
 
-## Stack (versiones probadas el 2026-12-19)
+Esto es el juego final, no un prototipo. Se hace en **Godot 4.8** con
+**GDScript tipado**. Lo que se escriba aquí debe durar los cuatro capítulos.
 
-| Paquete | Versión | Para qué |
+## Stack (revisado el 2026-12-19)
+
+| Herramienta | Versión | Para qué |
 |---|---|---|
-| `three` | ^0.187.0 | Dibujo 3D |
-| `typescript` | ^7.1.2 | Tipos (`strict: true`) |
-| `vite` | ^8.4.4 | Servidor y build |
-| `vitest` | ^5.1.2 | Pruebas unitarias |
-| `@playwright/test` | ^1.66.1 | Pruebas en navegador |
-| `eslint` + `typescript-eslint` | última | Lint |
-| `@types/three` | la que empareje con `three` | Tipos de three |
+| Godot | 4.8-stable (salió el 10 dic 2026) | Motor. Versión estándar, no la de .NET |
+| GDScript | con tipos estáticos | Todo el código |
+| Física | Jolt (la física 3D incluida en Godot) | Colisiones del jugador, enemigos y terreno |
+| GUT | la última 9.x que funcione con 4.8 | Pruebas. Se copia en `addons/gut/` |
+| gdtoolkit | 4.x (`pip install "gdtoolkit==4.*"`) | `gdlint` y `gdformat` |
 
-Nada más. Sin motor de física (las colisiones son propias), sin framework de UI
-(el HUD es DOM simple), sin librerías de sonido.
+Nada más. Sin plugins de voxels (el terreno es propio), sin C#, sin assets
+comprados. Texturas y sonidos se generan por código.
 
-Si una versión falla al instalar, usa la última estable de esa librería y anótalo
-en `aprendizajes.md`.
+Si GUT no funciona con 4.8, prueba GdUnit4 y anótalo en `aprendizajes.md`.
 
-## Carpetas
+### Godot en la nube de Claude Code
+
+Godot 4.8 corre aquí en modo headless (probado). `tools/get_godot.sh` lo baja a
+`.godot-bin/` (ignorado por git):
+
+```bash
+curl -sL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+unzip -oq /tmp/g.zip -d .godot-bin/
+```
+
+Para capturas con imagen real: `xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64
+--rendering-driver opengl3 --audio-driver Dummy --path . ...` (también probado).
+Sin `xvfb-run` no hay imagen: `--headless` no dibuja.
+
+## Plataformas y renderizado
+
+| Plataforma | Renderizador | Notas |
+|---|---|---|
+| PC (Windows, Linux, macOS) | Forward+ | Teclado y ratón, mando |
+| Móvil (Android, iOS) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
+
+No hay versión web: Godot web solo usa Compatibility y no vale la pena para
+este juego.
+
+## Carpetas (`res://`)
 
 ```
-index.html
+project.godot
+addons/gut/                     # copiado, no se edita
 src/
-  main.ts                 # arranca todo, lee parámetros de URL
-  core/                   # lógica pura. NO importa three
-    config.ts             # TODOS los números (ver 02-valores.md)
-    types.ts              # Vec3, BlockId, VoxelKind, InputState, etc.
-    rng.ts                # PRNG con semilla (mulberry32)
-    events.ts             # bus de eventos tipado
-    math.ts               # vec3, clamp, lerp, aabb
-    bag.ts                # bolsa de voxels y Relicario
-    huella.ts             # contador oculto
-    save.ts               # guardar / cargar en localStorage
-  world/                  # NO importa three
-    blocks.ts             # tabla de bloques
-    grid.ts               # VoxelGrid por trozos de 16³
-    raycast.ts            # DDA sobre la cuadrícula
-    collide.ts            # esfera y cajas contra la cuadrícula
-    damage.ts             # daño acumulado de bloques
-  game/                   # NO importa three
-    loop.ts               # paso fijo 1/60 s
-    world-state.ts        # todo el estado del juego en un objeto
-    player.ts             # controlador de la esfera (máquina de estados)
-    glider.ts
-    weapons.ts            # bastón
-    forms.ts              # rueda rápida, formas desbloqueadas
-    pickups.ts            # voxels sueltos, imán
-    noise.ts              # ruido al minar
-    checkpoints.ts
-    triggers.ts           # volúmenes que disparan eventos
-    updrafts.ts           # corrientes de aire
-    enemies/              # base.ts, soldier.ts, thief.ts, turret.ts, bird.ts
-    boss/collector.ts
-    story/                # eco.ts, brisa.ts, fragments.ts, chapas.ts
-    map.ts                # niebla del mapa y baliza
-  render/                 # SOLO aquí se importa three
-    renderer.ts           # escena, luces, niebla, calidad
-    textures.ts           # atlas 16×16 generado por código
-    chunk-mesher.ts       # mallas por trozo con caras ocultas eliminadas
-    player-view.ts        # esfera + cubitos pegados + alas + bastón
-    pickups-view.ts       # InstancedMesh
-    enemies-view.ts
-    fx.ts                 # partículas, destellos, sacudida de cámara
-    landmark.ts           # la Aguja en el horizonte
-    camera.ts
-  ui/                     # DOM. Puede importar three solo si lo necesita
-    hud.ts  wheel.ts  radio.ts  hints.ts  map-screen.ts
-    choice.ts  menus.ts  touch.ts  end-screen.ts
+  core/                         # lógica pura: RefCounted, sin nodos de escena
+    cfg.gd                      # TODOS los números (ver 02-valores.md)
+    types.gd                    # enums: BlockId, VoxelKind, etc.
+    rng.gd                      # envoltura de RandomNumberGenerator con semilla
+    bag.gd                      # bolsa de voxels y Relicario
+    huella.gd
+    save_data.gd                # serializar / deserializar a Dictionary
+  world/
+    blocks.gd                   # tabla de bloques (pura)
+    voxel_grid.gd               # cuadrícula por trozos de 16³ (pura)
+    voxel_raycast.gd            # DDA sobre la cuadrícula (pura)
+    block_damage.gd             # daño acumulado (pura)
+    chunk_mesher.gd             # ArrayMesh por trozo (pura: devuelve arrays)
+    chunk_collider.gd           # cajas fusionadas por trozo (pura: devuelve AABBs)
+    voxel_world.gd / .tscn      # nodo: crea MeshInstance3D y StaticBody3D por trozo
+  player/
+    player.gd / .tscn           # CharacterBody3D + máquina de estados
+    player_motor.gd             # reglas de movimiento (pura, recibe contactos)
+    glider.gd  staff.gd  forms.gd
+    player_view.gd              # esfera, cubitos pegados, alas, bastón
+  camera/orbit_camera.gd / .tscn
   input/
-    keyboard.ts  mouse.ts  touch.ts  gamepad.ts  input.ts
-  audio/
-    sfx.ts                # efectos sintetizados con WebAudio
-  levels/cap1/
-    build.ts              # genera la cuadrícula del nivel (03-mapa.md)
-    entities.ts           # lista de entidades con coordenadas
-    texts.ts              # todos los textos del jugador (04-historia.md)
-    script.ts             # qué evento dispara qué
-  debug/
-    hooks.ts              # window.__game
+    input_router.gd             # autoload: junta teclado, ratón, táctil, mando
+    touch_controls.tscn
+  pickups/pickup_system.gd      # pickups en MultiMeshInstance3D
+  enemies/
+    enemy_base.gd
+    soldier.tscn  thief.tscn  turret.tscn  bird.tscn
+  boss/collector.tscn
+  gameplay/
+    noise.gd  checkpoints.gd  triggers.gd  updrafts.gd  kill_volume.gd  map_fog.gd
+  story/eco.gd  brisa.tscn  fragments.gd  chapas.gd
+  ui/                           # Control + Theme
+    hud.tscn  wheel.tscn  radio.tscn  hints.tscn  map_screen.tscn  choice.tscn
+    terminal.tscn  pause_menu.tscn  title.tscn  settings.tscn  end_screen.tscn
+    theme.tres
+  audio/sfx.gd                  # autoload: sonidos generados por código
+  autoload/
+    event_bus.gd                # señales globales
+    game.gd                     # estado de la partida (GameState)
+    save_system.gd
+    debug.gd                    # consola y argumentos de línea de comandos
+levels/cap1/
+  build_cap1.gd                 # genera la cuadrícula (03-mapa.md)
+  entities.gd                   # lista de entidades
+  texts.gd                      # todos los textos del jugador (04-historia.md)
+  story_script.gd               # qué evento dispara qué
+  cap1.tscn                     # escena del nivel
+  cap1.voxels                   # cuadrícula horneada (generada por tools/bake_cap1.gd)
+assets/
+  atlas.png                     # generado por tools/gen_atlas.gd
+tools/
+  get_godot.sh  check.sh  test.sh  shot.sh
+  gen_atlas.gd  bake_cap1.gd  map_png.gd
 tests/
-  unit/                   # vitest, corre en Node
-  e2e/                    # playwright
+  unit/                         # GUT, lógica pura, rápido
+  integration/                  # GUT, escenas reales con física
+  scenes/                       # escenas de prueba: movement, glide, arena, boss...
 ```
 
-## Reglas de dependencia
+## Reglas de código
 
-```
-core ← world ← game ← (render, ui, audio) ← main
-input → produce InputState → game lo consume
-levels/cap1 usa core, world y game
-```
+- **Tipos siempre.** `var speed: float = 0.0`, `func f(a: int) -> Vector3:`. En
+  `project.godot`, las advertencias de GDScript `untyped_declaration`,
+  `unsafe_*` e `inferred_declaration` van como error.
+- **Lógica pura aparte.** Lo que está marcado "pura" no extiende `Node` (extiende
+  `RefCounted` o usa funciones `static`). Así se prueba sin escena.
+- **Nodos delgados.** Los nodos leen la entrada, llaman a la lógica pura y
+  mueven el dibujo. Las reglas viven en la parte pura.
+- **Números en `cfg.gd`.** Clases internas con constantes, con los nombres de
+  `02-valores.md`:
 
-`game` nunca llama a `render`. `render` lee el estado de `game` cada cuadro.
-Los efectos (sonido, partículas) se piden por el bus de eventos.
+  ```gdscript
+  class_name Cfg
 
-## Bucle de juego
+  class Player:
+      const RADIUS: float = 0.5
+      const GRAVITY: float = 26.0
+  ```
 
-- Simulación a paso fijo `DT = 1/60` s, con acumulador. Máximo 5 pasos por
-  cuadro; si hay más, se descartan (evita la espiral de la muerte).
-- El dibujo interpola entre el estado anterior y el actual.
-- `requestAnimationFrame` solo dibuja. Toda la lógica pasa por `step(input)`.
-- Pausa: el bucle deja de llamar a `step`, pero sigue dibujando.
-- Cámara lenta de la rueda rápida: `step` recibe `dt * TIME_SCALE`.
+  Se usa así: `Cfg.Player.GRAVITY`.
+- **Aleatoriedad** solo con `src/core/rng.gd` y semilla. Nunca `randf()` global.
+- **Física a 60 Hz** (`physics/common/physics_ticks_per_second = 60`). Todo el
+  juego va en `_physics_process`. `_process` solo dibuja e interpola.
+- **Señales globales** en `EventBus`. Lista cerrada; agrega las nuevas ahí.
+- **Nombres:** archivos y nodos en `snake_case`, clases en `PascalCase`.
+- **Escenas pequeñas.** Una escena por cosa (jugador, enemigo, menú). El nivel
+  las instancia.
 
-## Tipos clave (`src/core/types.ts`)
+## Autoloads
 
-```ts
-export interface Vec3 { x: number; y: number; z: number }
+| Nombre | Archivo | Qué hace |
+|---|---|---|
+| `EventBus` | `src/autoload/event_bus.gd` | Señales globales |
+| `Game` | `src/autoload/game.gd` | `GameState` de la partida: bolsa, banderas, huella, tiempo |
+| `InputRouter` | `src/input/input_router.gd` | Produce un `InputState` por paso de física |
+| `SaveSystem` | `src/autoload/save_system.gd` | Guardar y cargar en `user://` |
+| `Sfx` | `src/audio/sfx.gd` | Escucha `EventBus` y suena |
+| `Debug` | `src/autoload/debug.gd` | Argumentos y consola |
 
-export const enum BlockId {
-  Air = 0, Grass = 1, Dirt = 2, Stone = 3, Wood = 4, Leaves = 5,
-  Crystal = 6, RuinMetal = 7, Basalt = 8, Fragile = 9, Vent = 10,
-  GridCube = 11, Sand = 12,
-}
+## Señales de `EventBus`
 
-export type VoxelKind = 'generic' | 'crystal' | 'brisa';
-
-export interface InputState {
-  moveX: number; moveZ: number;      // -1..1, relativo a la cámara
-  camYawDelta: number; camPitchDelta: number;
-  jumpHeld: boolean; jumpPressed: boolean;
-  dashHeld: boolean; dashPressed: boolean;
-  attackPressed: boolean;
-  poundPressed: boolean;
-  interactPressed: boolean;
-  wheelHeld: boolean; wheelAim: { x: number; y: number }; // -1..1
-  quickForm: 0 | 1 | 2;              // 0 nada, 1 esfera, 2 bastón
-  mapPressed: boolean; pausePressed: boolean; respawnPressed: boolean;
-}
-```
-
-`*Pressed` es verdadero solo en el primer paso en que se presiona.
-
-## Estado del juego
-
-Todo el estado vive en un solo objeto `WorldState` (`src/game/world-state.ts`):
-jugador, bolsa, enemigos, pickups, banderas de historia, mapa, huella, tiempo.
-Debe poder serializarse a JSON (sin clases con ciclos). Así el guardado y las
-pruebas son fáciles.
-
-## Bus de eventos (`src/core/events.ts`)
-
-Lista cerrada de eventos. Agrega los nuevos aquí.
-
-```ts
-type GameEvent =
-  | { t: 'jump' } | { t: 'dash' } | { t: 'wallJump' } | { t: 'land'; speed: number }
-  | { t: 'pound'; at: Vec3 } | { t: 'blockHit'; at: Vec3; block: BlockId }
-  | { t: 'blockBreak'; at: Vec3; block: BlockId }
-  | { t: 'pickup'; kind: VoxelKind } | { t: 'hurt'; amount: number }
-  | { t: 'death' } | { t: 'respawn'; cp: string } | { t: 'checkpoint'; cp: string }
-  | { t: 'glideStart' } | { t: 'glideEnd'; reason: string }
-  | { t: 'attack' } | { t: 'weaponBreak' }
-  | { t: 'enemyHit'; id: string } | { t: 'enemyDie'; id: string; at: Vec3 }
-  | { t: 'radio'; line: string } | { t: 'hint'; id: string }
-  | { t: 'story'; flag: string } | { t: 'chapterEnd' };
+```gdscript
+signal jumped
+signal dashed
+signal wall_jumped
+signal landed(speed: float)
+signal pounded(at: Vector3)
+signal block_hit(at: Vector3i, block: int)
+signal block_broken(at: Vector3i, block: int)
+signal picked_up(kind: int)
+signal hurt(amount: int)
+signal died(reason: String)
+signal respawned(cp: String)
+signal checkpoint_reached(cp: String)
+signal glide_started
+signal glide_ended(reason: String)
+signal attacked
+signal weapon_broken
+signal enemy_hit(id: String)
+signal enemy_died(id: String, at: Vector3)
+signal radio(line_id: String)
+signal hint(hint_id: String)
+signal story(flag: String)
+signal chapter_ended
 ```
 
-## Ganchos de depuración (`window.__game`)
+## Entrada
 
-Activos con `?debug=1` o en `npm run dev`. Las pruebas e2e los usan.
+Acciones del `InputMap` (definidas en `project.godot`): `move_left`,
+`move_right`, `move_forward`, `move_back`, `jump`, `dash`, `pound`, `attack`,
+`interact`, `wheel`, `form_1`, `form_2`, `map`, `pause`, `respawn`,
+`cam_left`, `cam_right`. Teclas y botones en T03.
 
-```ts
-window.__game = {
-  ready: boolean,                 // true cuando el nivel cargó
-  state(): WorldState,            // copia profunda
-  step(frames: number, input?: Partial<InputState>): void, // pausa el bucle real y avanza
-  resume(): void,
-  teleport(x: number, y: number, z: number): void,
-  setVoxels(generic: number, crystal?: number): void,
-  unlock(form: 'staff' | 'glider'): void,
-  gotoCheckpoint(id: string): void,
-  events: GameEvent[],            // últimos 200 eventos
-  fps(): number,
-}
+`InputRouter` arma cada paso un `InputState` (`src/core/types.gd`):
+
+```gdscript
+class InputState:
+    var move: Vector2          # -1..1, relativo a la cámara
+    var cam_delta: Vector2     # radianes este paso
+    var jump_held: bool
+    var jump_pressed: bool     # solo el primer paso
+    var dash_held: bool
+    var dash_pressed: bool
+    var attack_pressed: bool
+    var pound_pressed: bool
+    var interact_pressed: bool
+    var wheel_held: bool
+    var wheel_aim: Vector2
+    var quick_form: int        # 0 nada, 1 esfera, 2 bastón
+    var map_pressed: bool
+    var pause_pressed: bool
+    var respawn_pressed: bool
 ```
 
-Parámetros de URL: `?debug=1`, `?cp=CP2` (empezar en ese punto de control),
-`?seed=1`, `?quality=low|high`, `?nosave=1` (no leer ni escribir guardado),
-`?mute=1`.
+Las pruebas pueden inyectar un `InputState` con `InputRouter.override(state)`.
+
+## Terreno de voxels
+
+- `VoxelGrid`: `PackedByteArray` por trozo de 16³; solo se crean los trozos con
+  algo. Fuera del mundo cuenta como sólido.
+- Dibujo: un `MeshInstance3D` por trozo con `ArrayMesh`, solo caras visibles,
+  UV del atlas, oclusión ambiental por vértice en el color. Bloques que brillan
+  en una segunda superficie con material sin sombreado.
+- Colisión: un `StaticBody3D` por trozo con `BoxShape3D` fusionadas (cajas
+  grandes que cubren los bloques sólidos; algoritmo voraz por capas). Es más
+  estable que una malla de triángulos a 30 m/s.
+- Al romper un bloque: se rehace la malla y la colisión de ese trozo (y del
+  vecino si está en el borde). Máximo 4 trozos por cuadro.
+- Carga del nivel: lee `cap1.voxels` (horneado), arma los trozos en hilos con
+  `WorkerThreadPool` y los agrega a la escena en el hilo principal.
+- Si el mallado en GDScript es lento (más de 8 ms por trozo), anótalo en
+  `aprendizajes.md`. La salida prevista es pasar solo `chunk_mesher` a una
+  GDExtension en C++ en un capítulo posterior.
+
+## Jugador
+
+- `CharacterBody3D` con `SphereShape3D` de radio 0.5. `move_and_slide` con
+  `floor_max_angle = 45°`, `floor_snap_length = 0.2`.
+- Las reglas (velocidades, estados, tiempos) están en `player_motor.gd`, pura:
+  recibe `InputState`, contactos (suelo, pared, techo) y `delta`, y devuelve la
+  velocidad deseada y eventos. `player.gd` la aplica con `move_and_slide` y lee
+  los contactos de vuelta.
+- Subir escalón de 1 bloque: con `test_move` hacia arriba y adelante.
+- La esfera visible gira según la distancia recorrida (la física no la hace
+  rodar).
+
+## Argumentos y depuración
+
+Argumentos después de `--`:
+
+```bash
+godot --path . -- --cp=CP2 --seed=1 --nosave --mute --quality=low --scene=movement
+```
+
+`Debug` (activo en builds de depuración):
+
+- F1 abre una consola: `tp x y z`, `voxels 30 5`, `unlock staff|glider`,
+  `cp CP3`, `kill all`, `flag glider_unlocked true`, `fps`.
+- F2 muestra colisiones, trozos y entidades.
+- `Debug.run_command(text)` lo mismo desde pruebas.
 
 ## Pruebas
 
-- **Unitarias (`tests/unit`, vitest, Node):** todo lo de `core`, `world` y `game`.
-  Para el movimiento, crea una cuadrícula pequeña en la prueba, simula N pasos
-  con entradas fijas y compara posiciones con los valores de `02-valores.md`,
-  con tolerancia de ±5 %.
-- **Navegador (`tests/e2e`, Playwright):** abre `/?debug=1&nosave=1&mute=1`,
-  espera `__game.ready`, usa `step()` para avanzar. Cada prueba falla si hay
-  errores en la consola.
-- `npm run check` = `tsc --noEmit && eslint . && vitest run`.
-- `npm run e2e` = `vite build && playwright test --trace off` contra `vite preview`.
-- Capturas para revisión humana: `deviceScaleFactor: 2`, en `tests/e2e/shots/`
-  (ignorada por git).
+- **Unitarias (`tests/unit`):** todo lo puro. Rápidas.
+- **Integración (`tests/integration`):** instancian escenas de `tests/scenes/` o
+  `levels/cap1/cap1.tscn`, inyectan entrada con `InputRouter.override`, avanzan
+  con `await wait_physics_frames(n)` y comprueban estado y señales
+  (`watch_signals`).
+- **Ojo:** Godot headless a veces termina con código 0 aunque algo falló.
+  `tools/test.sh` revisa la salida de GUT y falla si ve `FAILED`, `ERROR` o
+  `SCRIPT ERROR`.
+- Comandos:
+
+  ```bash
+  tools/check.sh        # gdformat --check + gdlint + pruebas unitarias
+  tools/test.sh         # unitarias + integración
+  tools/shot.sh <escena> <archivo.png> [args]   # captura con xvfb
+  ```
+
+- Capturas en `tests/shots/` (ignorada por git), a 1280×720.
 
 ## Rendimiento
 
 | Medida | Meta |
 |---|---|
-| FPS en portátil común, calidad alta | 60 |
+| FPS en PC común, calidad alta | 60 |
 | FPS en móvil medio, calidad baja | 30 o más |
-| Llamadas de dibujo | menos de 150 |
-| Rehacer la malla de un trozo | menos de 4 ms |
-| Carga inicial hasta `ready` | menos de 3 s en escritorio |
-| Peso del build (gzip) | menos de 1 MB |
+| Rehacer malla y colisión de un trozo | menos de 8 ms |
+| Carga del capítulo | menos de 5 s en PC |
+| Llamadas de dibujo | menos de 300 |
 
 ## Calidad gráfica
 
 | | Baja | Alta |
 |---|---|---|
-| `pixelRatio` | 1 | `min(devicePixelRatio, 2)` |
-| Sombras | no | sí, una luz direccional, mapa 2048 |
+| Escala 3D | 0.75 | 1.0 |
+| Sombras | no | sí, una luz direccional |
+| SSAO | no | sí |
 | Niebla | 60 m | 110 m |
-| Antialias | no | sí |
+| MSAA | no | 2× |
 | Partículas máximas | 150 | 600 |
 
-Por defecto: baja en táctil, alta en escritorio. Cambia en ajustes.
+Por defecto: baja en móvil, alta en PC. Se cambia en ajustes.
 
-## Publicación
+## CI
 
-GitHub Actions: en cada PR corre `check` y `e2e`. En cada push a `main`
-construye y publica `dist/` en GitHub Pages. `vite.config.ts` usa
-`base: '/Blockstruction/'`.
+GitHub Actions (`.github/workflows/ci.yml`): en cada PR y push a `main`, baja
+Godot 4.8 headless, importa el proyecto (`--headless --import`), corre
+`tools/check.sh` y `tools/test.sh`. Las exportaciones a Windows, Linux y Android
+llegan en T11.

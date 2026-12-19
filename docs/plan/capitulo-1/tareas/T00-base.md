@@ -1,63 +1,69 @@
-# T00 — Base del repo, bucle de juego y CI
+# T00 — Base del proyecto Godot, herramientas y CI
 
 **Depende de:** nada. **Lee:** `01-arquitectura.md` completo.
 
 ## Objetivo
 
-Un proyecto Vite + TypeScript que abre una página con un cielo, un piso plano de
-prueba y un contador de FPS en modo depuración. Con pruebas y CI funcionando.
+Un proyecto Godot 4.8 que abre una escena con cielo, un piso de prueba y FPS en
+pantalla, con pruebas, lint y CI funcionando.
 
 ## Pasos
 
-1. `npm init`, instala las dependencias de `01-arquitectura.md`. `package.json`
-   con `"type": "module"` y los scripts `dev`, `build`, `preview`, `check`, `e2e`.
-2. `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `target: ES2022`,
-   `moduleResolution: bundler`.
-3. `eslint.config.js` con `typescript-eslint` recomendado y una regla
-   `no-restricted-imports` que prohíba importar `three` desde `src/core`,
-   `src/world` y `src/game`.
-4. `vite.config.ts` con `base: '/Blockstruction/'`.
-5. Crea las carpetas de `01-arquitectura.md` con un `index.ts` vacío donde haga falta.
-6. `src/core/config.ts`: copia **todas** las tablas de `02-valores.md` como
-   objetos `as const`. Esto se hace ahora, una vez, para que las demás tareas no
-   lo tengan que hacer.
-7. `src/core/rng.ts` (mulberry32 con `next()`, `range(a, b)`, `int(a, b)`),
-   `src/core/math.ts`, `src/core/events.ts` (con la lista de eventos de la
-   arquitectura), `src/core/types.ts`.
-8. `src/game/loop.ts`: paso fijo con acumulador, máximo 5 pasos, `pause()`,
-   `resume()`, `timeScale`. Probado en unitarias con un reloj falso.
-9. `src/render/renderer.ts`: escena con cielo degradado (#9fc4e8 arriba a
-   #e8d9c0 en el horizonte), luz ambiental + direccional, niebla según calidad,
-   un plano gris de 64 × 64 para probar. Se adapta al tamaño de la ventana.
-10. `src/debug/hooks.ts`: `window.__game` con `ready`, `step`, `resume`, `events`,
-    `fps`. El resto de funciones existen pero lanzan `not implemented`.
-11. `src/main.ts`: lee los parámetros de URL de la arquitectura.
-12. `index.html`: canvas a pantalla completa, `<div id="ui">` encima, meta
-    viewport para móvil (`user-scalable=no`), sin márgenes, fondo negro.
-13. `.github/workflows/ci.yml`: en PR y push corre `npm ci`, `npm run check`,
-    `npx playwright install --with-deps chromium`, `npm run e2e`.
-14. `.github/workflows/pages.yml`: en push a `main`, `npm ci && npm run build` y
-    publica `dist/` con `actions/deploy-pages`.
-15. `.gitignore`: `node_modules`, `dist`, `tests/e2e/shots`, `test-results`,
-    `playwright-report`.
-16. `playwright.config.ts`: un proyecto Chromium escritorio (1280×720) y uno
-    móvil (`devices['Pixel 7']`). `webServer` con `vite preview --port 4173`.
+1. `tools/get_godot.sh`: baja Godot 4.8-stable Linux a `.godot-bin/` (comando en
+   `01-arquitectura.md`). Si ya existe, no hace nada.
+2. `project.godot` (créalo con el editor headless o a mano):
+   - Nombre "Blockstruction", escena principal `res://src/main.tscn`.
+   - `physics/common/physics_ticks_per_second = 60`.
+   - Física 3D: Jolt.
+   - Renderizador Forward+, y `rendering_method.mobile = "mobile"`.
+   - Ventana 1280×720, estirado `canvas_items`, aspecto `expand`.
+   - Advertencias de GDScript `untyped_declaration`, `inferred_declaration`,
+     `unsafe_property_access`, `unsafe_method_access`, `unsafe_cast`,
+     `unsafe_call_argument` como **error**.
+   - El `InputMap` completo de T03 (se define aquí para no tocar
+     `project.godot` en cada tarea).
+   - Autoloads de `01-arquitectura.md` (archivos con lo mínimo).
+3. Copia GUT 9.x en `addons/gut/` y actívalo.
+4. Crea las carpetas de `01-arquitectura.md`.
+5. `src/core/cfg.gd`: copia **todas** las tablas de `02-valores.md` como clases
+   internas con constantes tipadas. Esto se hace ahora, una vez.
+6. `src/core/types.gd` (enums `BlockId`, `VoxelKind`, clase `InputState`),
+   `src/core/rng.gd`, `src/autoload/event_bus.gd` (todas las señales de la
+   arquitectura).
+7. `src/main.tscn`: `WorldEnvironment` con cielo procedural (arriba #9fc4e8,
+   horizonte #e8d9c0), niebla según calidad, `DirectionalLight3D`, un piso
+   `CSGBox3D` gris de 64 × 1 × 64 y una cámara. Un `Label` con FPS si `--fps` o
+   en depuración.
+8. `src/autoload/debug.gd`: lee argumentos (`OS.get_cmdline_user_args()`) de la
+   arquitectura; consola F1 con `run_command()`. Por ahora solo `fps` y `help`.
+9. `tools/check.sh`: `gdformat --check src levels tools tests` + `gdlint src
+   levels tools tests` + pruebas unitarias con GUT.
+10. `tools/test.sh`: importa (`--headless --import`), corre `tests/unit` y
+    `tests/integration` con
+    `--headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/<dir> -gexit`, y
+    falla si la salida tiene `FAILED`, `ERROR` o `SCRIPT ERROR`.
+11. `tools/shot.sh <escena> <png> [args]`: `xvfb-run` + `--rendering-driver
+    opengl3 --audio-driver Dummy`, espera 30 cuadros y guarda la imagen del
+    viewport (usa un script `tools/shot_runner.gd`).
+12. `.gitignore`: `.godot/`, `.godot-bin/`, `tests/shots/`, `*.import` **no**
+    (los `.import` sí se suben), `export/`.
+13. `.github/workflows/ci.yml`: Ubuntu, Python con `gdtoolkit==4.*`,
+    `tools/get_godot.sh`, `tools/check.sh`, `tools/test.sh`.
+14. `README.md` del repo: qué es, cómo abrirlo en Godot 4.8, comandos.
 
 ## Criterios de aceptación
 
-- [ ] `npm run check` pasa con al menos una prueba del bucle (5 pasos máximo,
-      acumulador correcto, `timeScale` aplicado).
-- [ ] `npm run e2e` abre la página, espera `__game.ready === true`, comprueba que
-      no hay errores en consola y que `__game.step(60)` avanza 60 pasos.
-- [ ] Importar `three` desde `src/core` hace fallar el lint (pruébalo y quítalo).
-- [ ] `config.ts` tiene todas las constantes de `02-valores.md`.
-- [ ] El README del repo explica en 10 líneas qué es y cómo correrlo.
+- [ ] `tools/check.sh` y `tools/test.sh` pasan con una prueba de `rng.gd`
+      (misma semilla → misma secuencia) y una de integración que carga
+      `main.tscn` y avanza 60 cuadros de física.
+- [ ] Una prueba que falle a propósito hace fallar `tools/test.sh` (pruébalo y
+      quítala).
+- [ ] Una variable sin tipo en `src/` da error al importar (pruébalo y quítala).
+- [ ] `cfg.gd` tiene todas las constantes de `02-valores.md`.
+- [ ] `tools/shot.sh res://src/main.tscn tests/shots/main.png` produce una imagen
+      con el cielo y el piso.
+- [ ] El CI pasa en el PR.
 
 ## Fuera de alcance
 
-Mundo de bloques, jugador, controles. Solo el esqueleto.
-
-## Nota para Angel
-
-Para que GitHub Pages funcione, hay que activarlo una vez en
-Settings → Pages → Source: GitHub Actions.
+Terreno, jugador, controles. Solo el esqueleto.
