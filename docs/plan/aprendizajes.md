@@ -44,3 +44,40 @@ Formato:
     en otra pasada y todo sale más claro que en el juego (Forward+). No ajustes
     luces ni colores mirando esas capturas con sombras; con `--quality=low` (sin
     sombras) el tono se parece mucho más al real.
+
+## T01 — Mundo de bloques (2026-12-18)
+- Qué me costó: el mallado en GDScript. La primera versión tardaba 13 ms por un
+  trozo a medio llenar. Quedó en ~3 ms (terreno a medio llenar, con vecinos) y
+  ~18 ms en el peor caso (50 % de bloques sueltos al azar), así que **el peor
+  caso no cumple los 8 ms**; el terreno real sí. Lo que más ayudó:
+  - Copiar el trozo con un borde de 1 bloque (18³) y leer vecinos por índice, no
+    con `grid.is_solid()` por cara.
+  - Todo en un solo bucle con tablas precalculadas (`ChunkMesher.prepare()`) y
+    arreglos locales. Una función por cara costaba 2× más.
+  - Saltar filas enterradas con `PackedByteArray.find(0)` (nativo).
+  - Ojo: asignar un `PackedArray` de un objeto a una variable local y escribirle
+    lo copia entero en cada escritura (copy-on-write).
+- Qué no decía el plan:
+  - Un `RigidBody3D` dormido no nota que el suelo desaparece. La prueba usa
+    `can_sleep = false`. Para el jugador (`CharacterBody3D`) no aplica.
+  - Un cambio en una esquina del trozo marca hasta 8 trozos sucios (la oclusión
+    ambiental lee diagonales), no solo el vecino de la cara.
+  - Los números de los tiles, el ruido del atlas y la oclusión ambiental no
+    estaban en `02-valores.md`: los agregué (`Cfg.Atlas`, `Cfg.Mesher`,
+    `Cfg.Streaming`).
+  - `BlockDamage.hit` no cambia la cuadrícula: devuelve `BROKEN` y quien llama
+    quita el bloque (T06 necesita el id antes para soltar voxels).
+  - `PackedByteArray.find()` no tiene límite final; compara el índice devuelto.
+  - `_get` en un script que extiende `SceneTree` choca con `Object._get`.
+- Qué cambié del plan (archivo y por qué): `02-valores.md`, sección de BLOCKS y
+  nueva sección ATLAS/MESHER/STREAMING, porque todo número vive en `cfg.gd`.
+- Consejo para el siguiente:
+  - Si T08 ve lenta la carga, el mallado es el candidato a GDExtension (ver
+    `01-arquitectura.md`). `VoxelWorld.build_all()` ya usa `WorkerThreadPool`.
+  - `VoxelWorld._physics_process` rehace máx. 4 trozos sucios por cuadro; para
+    romper bloques solo llama `world.set_block(p, AIR)`.
+  - `tools/gen_atlas.gd` regenera `assets/atlas.png`:
+    `godot --headless --script tools/gen_atlas.gd`.
+  - Los 3 tiles de grietas (14–16) están en el atlas pero todavía nadie los
+    dibuja sobre el bloque; T06 decide cómo (`BlockDamage.crack_level`).
+

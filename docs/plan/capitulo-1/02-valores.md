@@ -186,6 +186,12 @@ Se ve como partículas que suben.
 | 11 | GridCube | sí | 2 | 2 | 2 genérico | #6b4fa3 con líneas de cuadrícula, brilla |
 | 12 | Sand | sí | 1 | 1 | 1 genérico | #cdb67a |
 
+En `cfg.gd` (`Cfg.Blocks`) la tabla son arreglos paralelos indexados por id:
+`SOLID`, `STAFF_HITS`, `POUND_HITS`, `DROP_KIND`, `DROP_MIN`, `DROP_MAX`,
+`BASE_COLOR`, y (agregados en T01) `COUNT`, `NAMES`, `EMISSIVE` (Crystal y
+GridCube) y `TILE_TOP`, `TILE_SIDE`, `TILE_BOTTOM` (índices en el atlas).
+`src/world/blocks.gd` (`BlockDefs`) los junta en una `Def` por bloque.
+
 El golpe al suelo rompe el bloque bajo la esfera y sus 8 vecinos de la misma
 capa (3×3). El bastón rompe un bloque a la vez. El daño acumulado de un bloque
 se borra si pasan `BLOCK_DAMAGE_RESET = 10` s sin golpes. Un bloque dañado
@@ -319,6 +325,25 @@ al morir.
 | `CHUNK` | 16 |
 | `SIZE_X`, `SIZE_Y`, `SIZE_Z` | 288, 64, 128 |
 | `SEED` | 1 |
+
+## ATLAS, MESHER y STREAMING (agregados en T01)
+
+| Constante | Valor |
+|---|---|
+| `Atlas.TILE_SIZE` | 16 px |
+| `Atlas.COLUMNS`, `Atlas.ROWS` | 8, 3 (atlas de 128 × 48) |
+| `Atlas.TILE_COUNT` | 17: 14 de bloques (0–13) + 3 de grietas (14–16) |
+| `Atlas.CRACK_FIRST_TILE`, `Atlas.CRACK_LEVELS` | 14, 3 |
+| `Atlas.NOISE_AMOUNT` | 0.08 (±8 % de brillo por píxel) |
+| `Atlas.SEED_OFFSET` | 100 (semilla del atlas = `World.SEED` + 100) |
+| `Atlas.UV_INSET` | 0.001 (evita que un tile sangre en el vecino) |
+| `Mesher.AO_LEVELS` | 1.0, 0.85, 0.7, 0.55 (oclusión ambiental, 4 niveles) |
+| `Streaming.MAX_DIRTY_PER_FRAME` | 4 trozos |
+| `Streaming.BUILD_BUDGET_MS` | 8 ms por trozo |
+
+Tiles: 0 grass_top, 1 grass_side, 2 dirt, 3 stone, 4 wood_top, 5 wood_side,
+6 leaves, 7 crystal, 8 ruin_metal, 9 basalt, 10 fragile, 11 vent, 12 grid_cube,
+13 sand, 14–16 grietas nivel 1–3.
 
 ## QUALITY — calidad gráfica
 
