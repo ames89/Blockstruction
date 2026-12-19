@@ -9,7 +9,7 @@ Cambia solo la fila de tu tarea.
 |---|---|---|---|
 | T00 Base del repo | hecha (#4) | — | |
 | T01 Mundo de bloques | hecha (#5) | T00 | |
-| T02 Movimiento | pendiente | T00 | |
+| T02 Movimiento | hecha (cap1/T02-movimiento) | T00 | |
 | T03 Cámara y controles | pendiente | T01, T02 | |
 | T04 Voxels y vida | pendiente | T03 | |
 | T05 Planeador | pendiente | T04 | |

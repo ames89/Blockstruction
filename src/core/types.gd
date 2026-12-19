@@ -28,7 +28,7 @@ enum VoxelKind {
 
 ## Player input for one physics step.
 class InputState:
-	var move: Vector2 = Vector2.ZERO  ## -1..1, camera relative
+	var move: Vector2 = Vector2.ZERO  ## -1..1, camera relative; x right, y back
 	var cam_delta: Vector2 = Vector2.ZERO  ## radians this step
 	var jump_held: bool = false
 	var jump_pressed: bool = false  ## first step only

@@ -35,6 +35,7 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `STEP_UP_HEIGHT` | 1.0 | sube sola un escalón de 1 bloque al rodar (como el autosalto de Minecraft). Obstáculos de 2 o más piden salto |
 | `STEP_UP_MIN_SPEED` | 1.5 | m/s mínimos hacia el escalón |
 | `STEP_UP_TIME` | 0.08 | s que tarda en subirlo (se ve suave) |
+| `STEP_UP_HEADROOM` | 2.0 | m de aire sobre el escalón para poder subirlo |
 | `JUMP_SPEED` | 9.2 | m/s (prototipo 1) |
 | `JUMP_HOLD_TIME` | 0.22 | s que dura el efecto de mantener |
 | `JUMP_HOLD_GRAVITY_SCALE` | 0.85 | gravedad mientras se mantiene y sube |
@@ -47,16 +48,20 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `DASH_COOLDOWN` | 0.4 | (prototipo 1) |
 | `DASH_EXIT_KEEP` | 0.55 | velocidad que conserva al salir (prototipo 1) |
 | `DASH_BUFFER` | 0.12 | (prototipo 1) |
+| `DASH_DIR_MIN_SPEED` | 0.5 | m/s; más lento y sin entrada, el dash va hacia la cámara |
 | `AIR_DASHES` | 1 | se recarga en suelo o salto de pared (prototipo 1) |
 | `DASH_CAMERA_FREEZE` | 0.05 | s que la cámara deja de seguir al hacer dash |
-| `WALL_JUMP_H` | 10.0 | m/s horizontal. Prototipo 1 usaba 7; se sentía corto |
+| `WALL_JUMP_H` | 10.4 | m/s horizontal. Prototipo 1 usaba 7; se sentía corto. T02: con 10.0 se separaba 3.8 m |
 | `WALL_JUMP_V` | 10.8 | m/s vertical. Prototipo 1 usaba 9.2 (+17 %) |
 | `WALL_JUMP_WINDOW` | 0.14 | s tras tocar pared (prototipo 1) |
 | `WALL_JUMP_LOCK` | 0.15 | s con control reducido tras rebotar |
 | `WALL_JUMP_LOCK_ACCEL` | 0.5 | aceleración aérea durante el bloqueo |
 | `WALL_SAME_REGRAB` | 0.25 | s sin poder pegarse a la misma pared |
+| `WALL_SAME_DOT` | 0.9 | dos normales con producto punto mayor son la misma pared |
 | `WALL_SLIDE_MAX_FALL` | 3.5 | (prototipo 1) |
 | `WALL_MIN_NORMAL_H` | 0.7 | componente horizontal mínima de la normal para contar como pared |
+| `FLOOR_SNAP` | 0.2 | m (de `01-arquitectura.md`) |
+| `FLOOR_MAX_ANGLE` | 45 | grados (de `01-arquitectura.md`) |
 | `POUND_HANG` | 0.12 | s quieto en el aire antes de caer |
 | `POUND_SPEED` | 30 | m/s hacia abajo, sin control horizontal |
 | `POUND_BOUNCE` | 4 | m/s hacia arriba al aterrizar |

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[node name="Steps" type="Node3D"]
+
+[node name="Floor" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, 0)
+use_collision = true
+size = Vector3(64, 1, 64)
+
+[node name="Step1" type="CSGBox3D" parent="."]
+position = Vector3(8, 0.5, 0)
+use_collision = true
+size = Vector3(8, 1, 4)
+
+[node name="Step2" type="CSGBox3D" parent="."]
+position = Vector3(8, 1, 6)
+use_collision = true
+size = Vector3(8, 2, 4)
+
+[node name="Step3" type="CSGBox3D" parent="."]
+position = Vector3(8, 1.5, 12)
+use_collision = true
+size = Vector3(8, 3, 4)

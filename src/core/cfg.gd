@@ -15,6 +15,8 @@ class Player:
 	const STEP_UP_HEIGHT: float = 1.0
 	const STEP_UP_MIN_SPEED: float = 1.5
 	const STEP_UP_TIME: float = 0.08
+	## Air needed above the step, measured from its top.
+	const STEP_UP_HEADROOM: float = 2.0
 	const JUMP_SPEED: float = 9.2
 	const JUMP_HOLD_TIME: float = 0.22
 	const JUMP_HOLD_GRAVITY_SCALE: float = 0.85
@@ -27,16 +29,22 @@ class Player:
 	const DASH_COOLDOWN: float = 0.4
 	const DASH_EXIT_KEEP: float = 0.55
 	const DASH_BUFFER: float = 0.12
+	## Below this horizontal speed, a dash without input follows the camera.
+	const DASH_DIR_MIN_SPEED: float = 0.5
 	const AIR_DASHES: int = 1
 	const DASH_CAMERA_FREEZE: float = 0.05
-	const WALL_JUMP_H: float = 10.0
+	const WALL_JUMP_H: float = 10.4
 	const WALL_JUMP_V: float = 10.8
 	const WALL_JUMP_WINDOW: float = 0.14
 	const WALL_JUMP_LOCK: float = 0.15
 	const WALL_JUMP_LOCK_ACCEL: float = 0.5
 	const WALL_SAME_REGRAB: float = 0.25
+	## Two wall normals with a dot product above this are the same wall.
+	const WALL_SAME_DOT: float = 0.9
 	const WALL_SLIDE_MAX_FALL: float = 3.5
 	const WALL_MIN_NORMAL_H: float = 0.7
+	const FLOOR_SNAP: float = 0.2
+	const FLOOR_MAX_ANGLE: float = deg_to_rad(45.0)
 	const POUND_HANG: float = 0.12
 	const POUND_SPEED: float = 30.0
 	const POUND_BOUNCE: float = 4.0
