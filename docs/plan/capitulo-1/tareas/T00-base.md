@@ -7,6 +7,10 @@
 Un proyecto Godot 4.8 que abre una escena con cielo, un piso de prueba y FPS en
 pantalla, con pruebas, lint y CI funcionando.
 
+Se desarrolla en **macOS**; el CI corre en Linux. El juego se exporta a
+**Android, Linux y Windows** (no a macOS). Los builds se hacen en T11; aquí solo
+se deja el proyecto listo para ellos.
+
 ## Pasos
 
 1. `tools/godot_path.sh`: función que devuelve la ruta de Godot en el orden de
@@ -23,6 +27,9 @@ pantalla, con pruebas, lint y CI funcionando.
    - `physics/common/physics_ticks_per_second = 60`.
    - Física 3D: Jolt.
    - Renderizador Forward+, y `rendering_method.mobile = "mobile"`.
+   - `rendering/textures/vram_compression/import_etc2_astc = true` (Android) e
+     `import_s3tc_bptc = true` (Windows y Linux), para que los `.import` sirvan
+     en las tres plataformas.
    - Ventana 1280×720, estirado `canvas_items`, aspecto `expand`.
    - Advertencias de GDScript `untyped_declaration`, `inferred_declaration`,
      `unsafe_property_access`, `unsafe_method_access`, `unsafe_cast`,
@@ -49,15 +56,16 @@ pantalla, con pruebas, lint y CI funcionando.
     `tests/integration` con
     `--headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/<dir> -gexit`, y
     falla si la salida tiene `FAILED`, `ERROR` o `SCRIPT ERROR`.
-11. `tools/shot.sh <escena> <png> [args]`: abre la escena, espera 30 cuadros y
-    guarda la imagen del viewport (usa `tools/shot_runner.gd`). En Linux sin
-    pantalla usa `xvfb-run -a` + `--rendering-driver opengl3 --audio-driver
-    Dummy`; en macOS corre directo.
+11. `tools/shot.sh <escena> <png> [args]`: abre la escena con
+    `--rendering-driver opengl3 --audio-driver Dummy`, espera 30 cuadros y guarda
+    la imagen del viewport (usa `tools/shot_runner.gd`). En Linux sin pantalla
+    usa `xvfb-run -a`; en macOS corre directo y abre una ventana un momento.
 11b. `tools/play.sh [-- args]`: abre el juego con los argumentos dados.
-12. `.gitignore`: `.godot/`, `.godot-bin/`, `tests/shots/`, `*.import` **no**
-    (los `.import` sí se suben), `export/`.
+12. `.gitignore`: `.godot/`, `.godot-bin/`, `.venv/`, `tests/shots/`, `*.import`
+    **no** (los `.import` sí se suben), `export/`.
 13. `.github/workflows/ci.yml`: Ubuntu, Python con `gdtoolkit==4.*`,
-    `tools/get_godot.sh`, `tools/check.sh`, `tools/test.sh`.
+    `tools/get_godot.sh`, `tools/check.sh`, `tools/test.sh`. Es la prueba de
+    que los scripts también corren en Linux.
 14. `README.md` del repo: qué es, cómo abrirlo en Godot 4.8, comandos.
 
 ## Criterios de aceptación
@@ -71,10 +79,11 @@ pantalla, con pruebas, lint y CI funcionando.
 - [ ] `cfg.gd` tiene todas las constantes de `02-valores.md`.
 - [ ] `tools/shot.sh res://src/main.tscn tests/shots/main.png` produce una imagen
       con el cielo y el piso.
-- [ ] El CI pasa en el PR.
+- [ ] El CI (Linux) pasa en el PR.
 - [ ] Los scripts funcionan en macOS con Godot en `/Applications` (si no puedes
       probarlo, revisa que no usen nada exclusivo de Linux y dilo en el PR).
 
 ## Fuera de alcance
 
-Terreno, jugador, controles. Solo el esqueleto.
+Terreno, jugador, controles, `export_presets.cfg` y builds (T11). Solo el
+esqueleto.

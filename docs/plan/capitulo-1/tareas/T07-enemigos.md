@@ -51,7 +51,7 @@ Cuatro enemigos y dos élites que pelean con voxels. Pelear de cerca paga.
 - [ ] Integración: un golpe al suelo cerca de un Soldado en reposo lo alerta.
 - [ ] Integración: en `arena.tscn` con solo el Soldado, 3 golpes de bastón lo
       matan y aparecen 8 pickups.
-- [ ] 20 enemigos a la vez a 60 FPS en PC (mídelo con xvfb y anótalo; en la nube
+- [ ] 20 enemigos a la vez a 60 FPS en PC (mídelo en macOS y anótalo; en la nube
       sin GPU puede dar menos, dilo en el PR).
 
 ## Fuera de alcance

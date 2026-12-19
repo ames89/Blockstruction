@@ -11,7 +11,7 @@ Esto es el juego final, no un prototipo. Se hace en **Godot 4.8** con
 | GDScript | con tipos estáticos | Todo el código |
 | Física | Jolt (la física 3D incluida en Godot) | Colisiones del jugador, enemigos y terreno |
 | GUT | la última 9.x que funcione con 4.8 | Pruebas. Se copia en `addons/gut/` |
-| gdtoolkit | 4.x (`pipx install "gdtoolkit==4.*"`) | `gdlint` y `gdformat` |
+| gdtoolkit | 4.x, en un virtualenv `.venv/` (comandos en `AGENTS.md`) | `gdlint` y `gdformat` |
 
 Nada más. Sin plugins de voxels (el terreno es propio), sin C#, sin assets
 comprados. Texturas y sonidos se generan por código.
@@ -20,10 +20,10 @@ Si GUT no funciona con 4.8, prueba GdUnit4 y anótalo en `aprendizajes.md`.
 
 ### Dónde corre Godot
 
-En una Mac, Godot 4.8 se instala normal en `/Applications` y los scripts lo
-encuentran solos (ver `AGENTS.md`). En Linux y en la nube de Claude Code,
-Godot 4.8 corre en modo headless (probado). `tools/get_godot.sh` lo baja a
-`.godot-bin/` (ignorado por git):
+Se desarrolla en macOS; el CI y los agentes en la nube usan Linux. En una Mac,
+Godot 4.8 se instala normal en `/Applications` y los scripts lo encuentran solos
+(ver `AGENTS.md`). En Linux, `tools/get_godot.sh` lo baja a `.godot-bin/`
+(ignorado por git):
 
 ```bash
 curl -sL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
@@ -38,8 +38,11 @@ dibuja. En Mac las capturas salen directo, sin xvfb.
 
 | Plataforma | Renderizador | Notas |
 |---|---|---|
-| PC (Windows, Linux, macOS) | Forward+ | Teclado y ratón, mando |
-| Móvil (Android, iOS) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
+| PC (Windows, Linux) | Forward+ | Teclado y ratón, mando |
+| Móvil (Android) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
+
+Se publica para Windows, Linux y Android. macOS es solo la máquina de
+desarrollo: el juego corre ahí desde Godot, pero no se exporta.
 
 No hay versión web: Godot web solo usa Compatibility y no vale la pena para
 este juego.
@@ -267,7 +270,7 @@ godot --path . -- --cp=CP2 --seed=1 --nosave --mute --quality=low --scene=moveme
   ```bash
   tools/check.sh        # gdformat --check + gdlint + pruebas unitarias
   tools/test.sh         # unitarias + integración
-  tools/shot.sh <escena> <archivo.png> [args]   # captura real (xvfb en Linux)
+  tools/shot.sh <escena> <archivo.png> [args]   # captura real (xvfb solo en Linux)
   ```
 
 - Capturas en `tests/shots/` (ignorada por git), a 1280×720.

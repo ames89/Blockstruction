@@ -77,9 +77,17 @@ encuentren:
 
 | Dónde trabajas | Qué hacer una vez |
 |---|---|
-| Mac (Intel o Apple Silicon) | Instala Godot 4.8 estándar (no .NET) en `/Applications`. `brew install pipx && pipx ensurepath && pipx install "gdtoolkit==4.*"` (abre una terminal nueva después). No uses `pip3`: macOS lo bloquea. No uses `get_godot.sh` |
-| Linux o la nube de Claude Code | `tools/get_godot.sh` y `pipx install "gdtoolkit==4.*"` (o `pip install` si tu Python lo permite) |
+| Mac (Intel o Apple Silicon) | Instala Godot 4.8 estándar (no .NET) en `/Applications`. Crea el virtualenv (abajo). No uses `get_godot.sh` |
+| Linux o la nube de Claude Code | `tools/get_godot.sh` y crea el virtualenv (abajo) |
 | Windows | Usa WSL y sigue la fila de Linux, o define `GODOT` |
+
+`gdtoolkit` (`gdlint` y `gdformat`) va en un virtualenv del repo, una vez por
+copia. No uses `pip3` fuera del virtualenv: macOS lo bloquea.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install "gdtoolkit==4.*"
+```
 
 Antes de la primera prueba en una copia nueva del repo, importa el proyecto una
 vez: `tools/test.sh` lo hace solo.
@@ -92,6 +100,9 @@ tools/test.sh            # unitarias + integración
 tools/shot.sh <escena> <salida.png> [args]   # captura real
 tools/play.sh -- --cp=CP1                    # jugar desde un punto de control
 ```
+
+En cada terminal nueva, corre `source .venv/bin/activate` antes de
+`tools/check.sh`, para que encuentre `gdlint` y `gdformat`.
 
 En Mac, `tools/shot.sh` abre una ventana un momento y saca la captura. En Linux
 sin pantalla usa `xvfb-run`.
