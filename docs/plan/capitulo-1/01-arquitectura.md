@@ -18,9 +18,11 @@ comprados. Texturas y sonidos se generan por código.
 
 Si GUT no funciona con 4.8, prueba GdUnit4 y anótalo en `aprendizajes.md`.
 
-### Godot en la nube de Claude Code
+### Dónde corre Godot
 
-Godot 4.8 corre aquí en modo headless (probado). `tools/get_godot.sh` lo baja a
+En una Mac, Godot 4.8 se instala normal en `/Applications` y los scripts lo
+encuentran solos (ver `AGENTS.md`). En Linux y en la nube de Claude Code,
+Godot 4.8 corre en modo headless (probado). `tools/get_godot.sh` lo baja a
 `.godot-bin/` (ignorado por git):
 
 ```bash
@@ -28,9 +30,9 @@ curl -sL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.
 unzip -oq /tmp/g.zip -d .godot-bin/
 ```
 
-Para capturas con imagen real: `xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64
---rendering-driver opengl3 --audio-driver Dummy --path . ...` (también probado).
-Sin `xvfb-run` no hay imagen: `--headless` no dibuja.
+Para capturas en Linux sin pantalla: `xvfb-run -a <godot> --rendering-driver
+opengl3 --audio-driver Dummy --path . ...` (también probado). `--headless` no
+dibuja. En Mac las capturas salen directo, sin xvfb.
 
 ## Plataformas y renderizado
 
@@ -100,7 +102,7 @@ levels/cap1/
 assets/
   atlas.png                     # generado por tools/gen_atlas.gd
 tools/
-  get_godot.sh  check.sh  test.sh  shot.sh
+  godot_path.sh  get_godot.sh  check.sh  test.sh  shot.sh  play.sh
   gen_atlas.gd  bake_cap1.gd  map_png.gd
 tests/
   unit/                         # GUT, lógica pura, rápido
@@ -265,7 +267,7 @@ godot --path . -- --cp=CP2 --seed=1 --nosave --mute --quality=low --scene=moveme
   ```bash
   tools/check.sh        # gdformat --check + gdlint + pruebas unitarias
   tools/test.sh         # unitarias + integración
-  tools/shot.sh <escena> <archivo.png> [args]   # captura con xvfb
+  tools/shot.sh <escena> <archivo.png> [args]   # captura real (xvfb en Linux)
   ```
 
 - Capturas en `tests/shots/` (ignorada por git), a 1280×720.

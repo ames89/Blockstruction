@@ -60,19 +60,48 @@ todavía habla de un prototipo en Three.js: eso ya no aplica).
 - **Tamaño de PR:** una tarea por PR. Si una tarea te queda grande, divídela en
   subtareas `TNNa`, `TNNb` en `estado.md` y haz la primera.
 
-## Comandos
+## Antes de empezar: ¿ya existe `tools/`?
+
+La carpeta `tools/` y los scripts de abajo **todavía no existen** al inicio. Los
+crea la tarea T00. Si `tools/` no está, tu tarea es T00: hazla primero.
+
+## Dónde corre Godot
+
+Los scripts de `tools/` buscan Godot en este orden y usan el primero que
+encuentren:
+
+1. La variable `GODOT` (ruta al ejecutable).
+2. `godot` en el `PATH`.
+3. En macOS: `/Applications/Godot.app/Contents/MacOS/Godot`.
+4. `.godot-bin/Godot_v4.8-stable_linux.x86_64` (lo baja `tools/get_godot.sh`).
+
+| Dónde trabajas | Qué hacer una vez |
+|---|---|
+| Mac (Intel o Apple Silicon) | Instala Godot 4.8 estándar (no .NET) en `/Applications`. `pip3 install "gdtoolkit==4.*"`. No uses `get_godot.sh` |
+| Linux o la nube de Claude Code | `tools/get_godot.sh` y `pip install "gdtoolkit==4.*"` |
+| Windows | Usa WSL y sigue la fila de Linux, o define `GODOT` |
+
+Antes de la primera prueba en una copia nueva del repo, importa el proyecto una
+vez: `tools/test.sh` lo hace solo.
+
+## Comandos (existen desde T00)
 
 ```bash
-tools/get_godot.sh       # baja Godot 4.8 a .godot-bin/ (una vez por máquina)
 tools/check.sh           # formato + lint + pruebas unitarias
 tools/test.sh            # unitarias + integración
-tools/shot.sh <escena> <salida.png> [args]   # captura real con xvfb
-.godot-bin/Godot_v4.8-stable_linux.x86_64 --path . -- --cp=CP1   # jugar
+tools/shot.sh <escena> <salida.png> [args]   # captura real
+tools/play.sh -- --cp=CP1                    # jugar desde un punto de control
 ```
+
+En Mac, `tools/shot.sh` abre una ventana un momento y saca la captura. En Linux
+sin pantalla usa `xvfb-run`.
 
 `tools/test.sh` falla si la salida de GUT tiene `FAILED`, `ERROR` o
 `SCRIPT ERROR`, porque Godot headless a veces termina con código 0 aunque algo
 falló. No confíes solo en el código de salida.
+
+También puedes abrir el proyecto en el editor de Godot (Importar →
+`project.godot`) para mirar escenas. Los agentes no necesitan el editor.
 
 ## Plantilla de PR
 

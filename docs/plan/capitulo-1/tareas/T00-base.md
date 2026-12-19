@@ -9,8 +9,15 @@ pantalla, con pruebas, lint y CI funcionando.
 
 ## Pasos
 
-1. `tools/get_godot.sh`: baja Godot 4.8-stable Linux a `.godot-bin/` (comando en
-   `01-arquitectura.md`). Si ya existe, no hace nada.
+1. `tools/godot_path.sh`: función que devuelve la ruta de Godot en el orden de
+   `AGENTS.md` (`$GODOT`, `godot` en el PATH, `/Applications/Godot.app/...` en
+   macOS, `.godot-bin/`). Si no encuentra nada, imprime cómo instalarlo y sale
+   con error. Todos los demás scripts la usan.
+   `tools/get_godot.sh`: solo Linux. Baja Godot 4.8-stable a `.godot-bin/`
+   (comando en `01-arquitectura.md`). En macOS imprime "Instala Godot 4.8 en
+   /Applications" y sale. Si ya existe, no hace nada.
+   Los scripts usan `bash` y funcionan en macOS (bash 3.2 y BSD `sed`: nada de
+   `sed -i` sin sufijo, nada de `readarray`).
 2. `project.godot` (créalo con el editor headless o a mano):
    - Nombre "Blockstruction", escena principal `res://src/main.tscn`.
    - `physics/common/physics_ticks_per_second = 60`.
@@ -42,9 +49,11 @@ pantalla, con pruebas, lint y CI funcionando.
     `tests/integration` con
     `--headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/<dir> -gexit`, y
     falla si la salida tiene `FAILED`, `ERROR` o `SCRIPT ERROR`.
-11. `tools/shot.sh <escena> <png> [args]`: `xvfb-run` + `--rendering-driver
-    opengl3 --audio-driver Dummy`, espera 30 cuadros y guarda la imagen del
-    viewport (usa un script `tools/shot_runner.gd`).
+11. `tools/shot.sh <escena> <png> [args]`: abre la escena, espera 30 cuadros y
+    guarda la imagen del viewport (usa `tools/shot_runner.gd`). En Linux sin
+    pantalla usa `xvfb-run -a` + `--rendering-driver opengl3 --audio-driver
+    Dummy`; en macOS corre directo.
+11b. `tools/play.sh [-- args]`: abre el juego con los argumentos dados.
 12. `.gitignore`: `.godot/`, `.godot-bin/`, `tests/shots/`, `*.import` **no**
     (los `.import` sí se suben), `export/`.
 13. `.github/workflows/ci.yml`: Ubuntu, Python con `gdtoolkit==4.*`,
@@ -63,6 +72,8 @@ pantalla, con pruebas, lint y CI funcionando.
 - [ ] `tools/shot.sh res://src/main.tscn tests/shots/main.png` produce una imagen
       con el cielo y el piso.
 - [ ] El CI pasa en el PR.
+- [ ] Los scripts funcionan en macOS con Godot en `/Applications` (si no puedes
+      probarlo, revisa que no usen nada exclusivo de Linux y dilo en el PR).
 
 ## Fuera de alcance
 
