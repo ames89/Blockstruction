@@ -1,24 +1,37 @@
 extends Node
-## Saves and loads the run in user://save_v1.json. Respects --nosave.
+## Saves and loads the run in user://save_v1.json, at checkpoints and on pause.
+## With --nosave it never touches the file.
 
 const SAVE_PATH: String = "user://save_v1.json"
 
+var path: String = SAVE_PATH  ## tests point this at their own file
 
-func save_game() -> bool:
+
+func _physics_process(_delta: float) -> void:
+	if Input.is_action_just_pressed(InputRouter.PAUSE):
+		save_on_pause()
+
+
+## Saves the current bag. Does nothing before the first checkpoint.
+func save_on_pause() -> bool:
+	return not Game.current_cp.is_empty() and save_game(true)
+
+
+func save_game(live_bag: bool = false) -> bool:
 	if Debug.has_arg("nosave"):
 		return false
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(Game.to_save_data().to_dict()))
+	file.store_string(JSON.stringify(Game.to_save_data(live_bag).to_dict()))
 	file.close()
 	return true
 
 
 func load_game() -> SaveData:
-	if Debug.has_arg("nosave") or not FileAccess.file_exists(SAVE_PATH):
+	if Debug.has_arg("nosave") or not FileAccess.file_exists(path):
 		return null
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return null
 	var text: String = file.get_as_text()
@@ -31,9 +44,9 @@ func load_game() -> SaveData:
 
 
 func has_save() -> bool:
-	return not Debug.has_arg("nosave") and FileAccess.file_exists(SAVE_PATH)
+	return not Debug.has_arg("nosave") and FileAccess.file_exists(path)
 
 
 func delete_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

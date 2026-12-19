@@ -146,8 +146,15 @@ Formato:
   `DROP_PICKUP_DELAY` y constantes visuales de pickups, cubitos, checkpoint y
   HUD.
 - Consejo para el siguiente:
-  - `SaveSystem.save_game()` / `load_game()` respetan `--nosave`. Las pruebas
-    que guardan deben usar `SaveSystem.delete_save()` en `before_each` y
-    `after_each`.
+  - `SaveSystem` no toca el archivo con `--nosave`. Las pruebas que guardan deben
+    cambiar `SaveSystem.path` a un archivo propio: si no, borran la partida real.
+    Las que abren `movement.tscn` sin guardar deben activar `nosave`.
+  - JSON convierte los enteros en `float`. `SaveData` los restaura en bloques y
+    celdas, pero no dentro de `flags`.
+  - T09: reaparecer es `CheckpointNode.respawn_player(player, inicio, razon)` y
+    `camera.snap()`. Al cargar, llámalo sin razón después de `apply_save_data`.
+  - T09: `bag.add(RELIC, 12)` desplaza voxels si la bolsa está llena; hoy
+    desaparecen, no se sueltan como pickups.
+  - T11: `SaveSystem` ya guarda al pulsar `pause` si hay punto de control.
   - T05/T06/T07: `player.hurt(amount, from)` ya respeta
     `motor.is_attack_invulnerable()` y `player.is_hurt_invulnerable()`.

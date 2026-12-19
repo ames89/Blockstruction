@@ -53,6 +53,16 @@ func restore_bag_for_respawn(min_voxels: int) -> void:
 	bag.restore(restored.snapshot())
 
 
+## What a death does to the bag: a fall costs FALL_PENALTY, a hit goes back to
+## the snapshot. Any other reason (manual respawn) leaves it alone.
+func apply_death(reason: String, min_voxels: int) -> void:
+	match reason:
+		"fall":
+			bag.remove(Cfg.Player.FALL_PENALTY)
+		"hit":
+			restore_bag_for_respawn(min_voxels)
+
+
 func set_flag(flag_name: String, value: Variant = true) -> void:
 	flags[flag_name] = value
 
@@ -71,10 +81,12 @@ func is_pickup_collected(id: String) -> bool:
 	return not id.is_empty() and collected_pickups.has(id)
 
 
-func to_save_data() -> SaveData:
+## `live_bag` saves the bag as it is now instead of the checkpoint snapshot, so it
+## matches the pickups collected since then.
+func to_save_data(live_bag: bool = false) -> SaveData:
 	var data: SaveData = SaveData.new()
 	data.checkpoint = current_cp
-	data.bag = bag_snapshot.duplicate(true)
+	data.bag = bag.snapshot() if live_bag else bag_snapshot.duplicate(true)
 	data.flags = flags.duplicate(true)
 	data.collected_pickups = collected_pickups.duplicate()
 	data.dead_enemies = dead_enemies.duplicate()

@@ -80,6 +80,17 @@ func is_attack_invulnerable() -> bool:
 	)
 
 
+## Throws the sphere back after a hit, cancelling a pound and any jump in progress.
+func knock_back(push: Vector3) -> void:
+	state = State.AIR
+	velocity = push
+	_pound_hang = 0.0
+	_pound_falling = false
+	_time_since_floor = INF
+	_time_since_jump = INF
+	_jump_cut_done = true
+
+
 func kill() -> void:
 	state = State.DEAD
 	velocity = Vector3.ZERO
@@ -89,7 +100,8 @@ func step(
 	input: Types.InputState, delta: float, contacts: Contacts, cam_yaw: float = 0.0
 ) -> Result:
 	var result: Result = Result.new()
-	# GLIDE (T05) and HURT (T04) are not implemented yet; DEAD never moves.
+	# GLIDE (T05) is not implemented yet. HURT is unused: a hit goes back to AIR
+	# through knock_back(). DEAD never moves.
 	if state == State.DEAD:
 		return result
 

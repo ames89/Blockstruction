@@ -59,3 +59,17 @@ func test_normal_fall_at_max_speed_not_invulnerable() -> void:
 		_step()
 	assert_almost_eq(motor.velocity.y, -Cfg.Player.MAX_FALL_SPEED, 0.01)
 	assert_false(motor.is_attack_invulnerable())
+
+
+func test_hit_during_pound_hang_knocks_back() -> void:
+	_leave_floor()
+	_step()
+	input.pound_pressed = true
+	_step()
+	assert_eq(motor.state, PlayerMotor.State.POUND)
+	motor.knock_back(Vector3(-Cfg.Player.HURT_KNOCKBACK_H, Cfg.Player.HURT_KNOCKBACK_V, 0.0))
+	var result: PlayerMotor.Result = _step()
+	assert_eq(motor.state, PlayerMotor.State.AIR)
+	assert_lt(result.velocity.x, 0.0)
+	assert_gt(result.velocity.y, 0.0)
+	assert_false(motor.is_attack_invulnerable())

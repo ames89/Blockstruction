@@ -16,7 +16,6 @@ const LOOSE_VOXEL_COUNT: int = 20
 @onready var _player: PlayerBody = $Player
 @onready var _camera: OrbitCamera = $OrbitCamera
 @onready var _pickups: PickupSystem = $PickupSystem
-@onready var _checkpoint: CheckpointNode = $Checkpoint0
 
 
 func _ready() -> void:
@@ -27,10 +26,7 @@ func _ready() -> void:
 	var save: SaveData = SaveSystem.load_game()
 	if save != null:
 		Game.apply_save_data(save)
-	if save != null and save.checkpoint == _checkpoint.id:
-		_player.position = _checkpoint.spawn_position()
-	else:
-		_player.position = SPAWN
+	CheckpointNode.respawn_player(_player, SPAWN)
 	_spawn_loose_voxels()
 	EventBus.died.connect(_on_died)
 
@@ -72,17 +68,10 @@ func _spawn_loose_voxels() -> void:
 		_pickups.spawn(Types.VoxelKind.GENERIC, pos, Vector3.ZERO, -1.0, "mv_%d" % i)
 
 
-func _respawn() -> void:
-	var target: Vector3 = (
-		_checkpoint.spawn_position() if Game.current_cp == _checkpoint.id else SPAWN
-	)
-	_player.respawn_at(target)
+func _respawn(reason: String = "") -> void:
+	CheckpointNode.respawn_player(_player, SPAWN, reason)
 	_camera.snap()
 
 
 func _on_died(reason: String) -> void:
-	if reason == "fall":
-		Game.bag.remove(Cfg.Player.FALL_PENALTY)
-	else:
-		Game.restore_bag_for_respawn(_checkpoint.min_voxels)
-	_respawn()
+	_respawn(reason)

@@ -30,3 +30,14 @@ func test_round_trip_preserves_state() -> void:
 func test_wrong_version_returns_null() -> void:
 	var data: Dictionary = {"version": SaveData.VERSION + 1, "checkpoint": "CP1"}
 	assert_null(SaveData.from_dict(data))
+
+
+func test_blocks_and_cells_stay_int_through_json() -> void:
+	var save: SaveData = SaveData.new()
+	save.changed_blocks = [[10, 5, 20, 0]]
+	save.revealed_cells = [[1, 2]]
+	var parsed: Variant = JSON.parse_string(JSON.stringify(save.to_dict()))
+	var data: Dictionary = parsed
+	var loaded: SaveData = SaveData.from_dict(data)
+	assert_eq(loaded.changed_blocks, save.changed_blocks)
+	assert_eq(loaded.revealed_cells, save.revealed_cells)

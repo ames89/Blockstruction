@@ -2,22 +2,34 @@ extends GutTest
 
 const SCENE: PackedScene = preload("res://tests/scenes/movement.tscn")
 
+## Never the real save: these tests delete the file.
+const TEST_SAVE: String = "user://test_save.json"
+const FAR: Vector3 = Vector3(20.5, 6.5, 55.5)
+
 var _saved_nosave: String = ""
 
 
 func before_each() -> void:
 	_saved_nosave = Debug.get_arg("nosave")
-	Debug.set_arg("nosave", "true")
-	Game.reset()
+	SaveSystem.path = TEST_SAVE
+	_allow_save()
 	SaveSystem.delete_save()
+	Debug.set_arg("nosave")
+	Game.reset()
 	InputRouter.clear_override()
 
 
 func after_each() -> void:
 	InputRouter.clear_override()
+	_allow_save()
 	SaveSystem.delete_save()
+	SaveSystem.path = SaveSystem.SAVE_PATH
 	Debug.set_arg("nosave", _saved_nosave)
 	Game.reset()
+
+
+func _allow_save() -> void:
+	Debug.set_arg("nosave", "")
 
 
 func _spawn_scene() -> Node3D:
@@ -95,9 +107,12 @@ func test_collect_spike_and_drop_expiry() -> void:
 
 
 func test_checkpoint_persists_across_reload() -> void:
-	Debug.set_arg("nosave", "")
-	Game.bag.add(Types.VoxelKind.GENERIC, 12)
+	_allow_save()
 	var scene1: Node3D = _spawn_scene()
+	(scene1.get_node("PickupSystem") as PickupSystem).clear()
+	await wait_physics_frames(2)
+	assert_eq(Game.current_cp, "", "the start is not a checkpoint")
+	Game.bag.add(Types.VoxelKind.GENERIC, 12)
 	var player1: PlayerBody = scene1.get_node("Player") as PlayerBody
 	var cp1: CheckpointNode = scene1.get_node("Checkpoint0") as CheckpointNode
 	player1.global_position = cp1.global_position
@@ -118,3 +133,80 @@ func test_checkpoint_persists_across_reload() -> void:
 	assert_eq(Game.bag.total(), 12)
 	assert_almost_eq(player2.global_position.x, cp2.spawn_position().x, 0.2)
 	assert_almost_eq(player2.global_position.z, cp2.spawn_position().z, 0.2)
+
+
+func test_checkpoint_saves_again_on_return_but_not_on_respawn() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	var cp: CheckpointNode = scene.get_node("Checkpoint0") as CheckpointNode
+	(scene.get_node("PickupSystem") as PickupSystem).clear()
+	player.respawn_at(cp.spawn_position())
+	await wait_physics_frames(2)
+	assert_eq(Game.current_cp, "CP0")
+	player.respawn_at(FAR)
+	await wait_physics_frames(2)
+	Game.bag.add(Types.VoxelKind.GENERIC, 20)
+	player.respawn_at(cp.spawn_position())
+	await wait_physics_frames(2)
+	assert_eq(_snapshot_generic(), 20)
+
+	# A fall comes back here with 5 less, without lowering the snapshot.
+	player.respawn_at(FAR)
+	await wait_physics_frames(2)
+	watch_signals(EventBus)
+	player.global_position.y = Cfg.Player.KILL_Y - 1.0
+	await wait_physics_frames(3)
+	assert_signal_emitted_with_parameters(EventBus, "respawned", ["CP0"])
+	assert_eq(Game.bag.total(), 20 - Cfg.Player.FALL_PENALTY)
+	assert_eq(_snapshot_generic(), 20)
+
+
+func test_only_the_last_checkpoint_stays_lit() -> void:
+	var first: CheckpointNode = CheckpointNode.new()
+	var second: CheckpointNode = CheckpointNode.new()
+	second.id = "CP1"
+	add_child_autofree(first)
+	add_child_autofree(second)
+	first.activate()
+	second.activate()
+	assert_false(first._active)
+	assert_true(second._active)
+
+
+func test_pause_saves_the_current_bag() -> void:
+	_allow_save()
+	assert_false(SaveSystem.save_on_pause(), "no checkpoint yet")
+	Game.current_cp = "CP0"
+	Game.bag.add(Types.VoxelKind.GENERIC, 7)
+	Input.action_press(InputRouter.PAUSE)
+	await wait_physics_frames(2)
+	Input.action_release(InputRouter.PAUSE)
+	var save: SaveData = SaveSystem.load_game()
+	assert_not_null(save)
+	Game.apply_save_data(save)
+	assert_eq(Game.bag.total(), 7)
+
+
+func test_nosave_keeps_the_file() -> void:
+	_allow_save()
+	assert_true(SaveSystem.save_game())
+	Debug.set_arg("nosave")
+	SaveSystem.delete_save()
+	assert_true(FileAccess.file_exists(TEST_SAVE))
+
+
+func test_scatter_speed_range() -> void:
+	var pickups: PickupSystem = PickupSystem.new()
+	add_child_autofree(pickups)
+	pickups.scatter(Vector3.ZERO, {Types.VoxelKind.GENERIC: 100})
+	for pickup: PickupSystem.Pickup in pickups._pickups:
+		assert_between(
+			pickup.vel.length(),
+			Cfg.Bag.SCATTER_SPEED_MIN - 0.001,
+			Cfg.Bag.SCATTER_SPEED_MAX + 0.001
+		)
+
+
+func _snapshot_generic() -> int:
+	var value: int = Game.bag_snapshot["generic"]
+	return value

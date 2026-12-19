@@ -63,7 +63,7 @@ func _build_ball() -> void:
 
 
 func _build_cubes() -> void:
-	var rng: Rng = Rng.new(Cfg.World.SEED + 300)
+	var rng: Rng = Rng.new(Cfg.World.SEED + Cfg.View.CUBES_SEED_OFFSET)
 	var radius: float = Cfg.Player.RADIUS + Cfg.View.ATTACHED_CUBE_OFFSET
 	for _i: int in Cfg.Bag.ATTACHED_CUBES_MAX:
 		var z: float = rng.range_float(-1.0, 1.0)

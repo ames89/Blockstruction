@@ -1,6 +1,9 @@
 class_name CheckpointNode
 extends Node3D
-## Light pillar checkpoint: activates within RADIUS, saves bag snapshot and game.
+## Light pillar checkpoint: each time the player comes within RADIUS it saves the
+## bag snapshot and the game. Also holds the respawn rule.
+
+const GROUP: StringName = &"checkpoints"
 
 @export var id: String = "CP0"
 @export var min_voxels: int = 0
@@ -8,9 +11,13 @@ extends Node3D
 var _pillar: MeshInstance3D = MeshInstance3D.new()
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 var _active: bool = false
+var _inside: bool = false  ## the player was in range on the previous step
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	EventBus.checkpoint_reached.connect(_on_checkpoint_reached)
+	EventBus.respawned.connect(_on_respawned)
 	_build_pillar()
 	_set_active(Game.current_cp == id)
 
@@ -20,20 +27,48 @@ func _physics_process(_delta: float) -> void:
 	if not (player is Node3D):
 		return
 	var dist: float = (player as Node3D).global_position.distance_to(global_position)
-	if dist <= Cfg.Checkpoint.RADIUS and Game.current_cp != id:
+	var inside: bool = dist <= Cfg.Checkpoint.RADIUS
+	if inside and not _inside:
 		activate()
+	_inside = inside
 
 
 func activate() -> void:
 	Game.current_cp = id
 	Game.take_bag_snapshot()
 	SaveSystem.save_game()
-	_set_active(true)
 	EventBus.checkpoint_reached.emit(id)
 
 
 func spawn_position() -> Vector3:
-	return global_position + Vector3.UP * (Cfg.Player.RADIUS + 0.5)
+	return global_position + Vector3.UP * (Cfg.Player.RADIUS + Cfg.Checkpoint.SPAWN_LIFT)
+
+
+## The checkpoint to come back to, or null before reaching the first one.
+static func find_current(tree: SceneTree) -> CheckpointNode:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		if node is CheckpointNode and (node as CheckpointNode).id == Game.current_cp:
+			return node as CheckpointNode
+	return null
+
+
+## Puts the player back at the current checkpoint, or at `fallback` without one.
+## `reason` is the one from EventBus.died; empty for a manual respawn.
+static func respawn_player(player: PlayerBody, fallback: Vector3, reason: String = "") -> void:
+	var current: CheckpointNode = find_current(player.get_tree())
+	Game.apply_death(reason, current.min_voxels if current != null else 0)
+	player.respawn_at(current.spawn_position() if current != null else fallback)
+	EventBus.respawned.emit(Game.current_cp)
+
+
+func _on_checkpoint_reached(reached: String) -> void:
+	_set_active(reached == id)
+
+
+## Coming back here is not a new visit: it must not save over the snapshot.
+func _on_respawned(cp: String) -> void:
+	_set_active(cp == id)
+	_inside = cp == id
 
 
 func _set_active(active: bool) -> void:

@@ -127,6 +127,7 @@ class View:
 	const ATTACHED_CUBE_SIZE: float = 0.18
 	const ATTACHED_CUBE_OFFSET: float = 0.06
 	const HURT_BLINK_RATE: float = 16.0
+	const CUBES_SEED_OFFSET: int = 300
 
 
 class Bag:
@@ -144,11 +145,15 @@ class Bag:
 	const MINED_LIFETIME: float = 8.0
 	const SCATTER_SPEED_MIN: float = 4.0
 	const SCATTER_SPEED_MAX: float = 6.0
+	const SCATTER_SPREAD: float = 0.7  ## sideways speed per unit of upward speed
+	const SEED_OFFSET: int = 200
 	const PICKUP_SIZE: float = 0.3
 	const PICKUP_BOB_HEIGHT: float = 0.12
 	const PICKUP_BOB_SPEED: float = 3.0
 	const PICKUP_SPIN_SPEED: float = 2.0
 	const PICKUP_BOUNCE: float = 0.4
+	const PICKUP_REST_SPEED: float = 1.5
+	const PICKUP_FRICTION: float = 8.0
 	const PICKUP_BLINK_RATE: float = 12.0
 	const GENERIC_COLOR: Color = Color("#f2a93b")
 	const CRYSTAL_COLOR: Color = Color("#7fd8ff")
@@ -390,6 +395,7 @@ class Boss:
 ## minVoxels is per checkpoint and lives with the level data (03-mapa.md).
 class Checkpoint:
 	const RADIUS: float = 2.5
+	const SPAWN_LIFT: float = 0.5
 	const PILLAR_HEIGHT: float = 6.0
 	const PILLAR_RADIUS: float = 0.45
 	const IDLE_COLOR: Color = Color(0.5, 0.85, 1.0, 0.25)
@@ -400,6 +406,9 @@ class Hud:
 	const HURT_FLASH_TIME: float = 0.3
 	const HURT_SHAKE_PX: float = 8.0
 	const EMPTY_BLINK_RATE: float = 4.0
+	const NORMAL_COLOR: Color = Color.WHITE
+	const HURT_COLOR: Color = Color(1.0, 0.25, 0.25)
+	const SEED_OFFSET: int = 400
 
 
 class Map:

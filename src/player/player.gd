@@ -76,7 +76,7 @@ func hurt(amount: int, from: Vector3) -> bool:
 		away = Vector3.BACK
 	else:
 		away = away.normalized()
-	motor.velocity = away * Cfg.Player.HURT_KNOCKBACK_H + Vector3.UP * Cfg.Player.HURT_KNOCKBACK_V
+	motor.knock_back(away * Cfg.Player.HURT_KNOCKBACK_H + Vector3.UP * Cfg.Player.HURT_KNOCKBACK_V)
 	velocity = motor.velocity
 	_contacts.on_floor = false
 	_hurt_invuln = Cfg.Player.HURT_INVULN

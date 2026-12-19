@@ -57,7 +57,7 @@ script = ExtResource("6")
 [node name="Hud" parent="." instance=ExtResource("7")]
 
 [node name="Checkpoint0" type="Node3D" parent="."]
-position = Vector3(20.5, 6, 40.5)
+position = Vector3(28.5, 6, 45.5)
 script = ExtResource("8")
 id = "CP0"
 min_voxels = 0

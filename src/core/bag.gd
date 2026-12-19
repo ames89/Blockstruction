@@ -32,6 +32,7 @@ func get_count(kind: int) -> int:
 
 
 ## Adds up to `n` voxels clamped to capacity; returns how many actually fit.
+## Relicario voxels always get in: they push out others, in LOSE_ORDER.
 func add(kind: int, n: int) -> int:
 	if n <= 0:
 		return 0
@@ -39,6 +40,7 @@ func add(kind: int, n: int) -> int:
 		var relic_room: int = maxi(0, Cfg.Bag.CAPACITY - relic)
 		var relic_added: int = mini(n, relic_room)
 		relic += relic_added
+		remove(total() - capacity())
 		return relic_added
 	var room: int = maxi(0, capacity() - total())
 	var added: int = mini(n, room)

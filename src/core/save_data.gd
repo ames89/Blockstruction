@@ -60,14 +60,28 @@ static func from_dict(data: Dictionary) -> SaveData:
 	var raw_blocks: Variant = data.get("changed_blocks", [])
 	if raw_blocks is Array:
 		var blocks_arr: Array = raw_blocks
-		save.changed_blocks = blocks_arr.duplicate(true)
+		save.changed_blocks = _read_int_rows(blocks_arr)
 	var raw_cells: Variant = data.get("revealed_cells", [])
 	if raw_cells is Array:
 		var cells_arr: Array = raw_cells
-		save.revealed_cells = cells_arr.duplicate(true)
+		save.revealed_cells = _read_int_rows(cells_arr)
 	save.huella = _read_int(data.get("huella", 0), 0)
 	save.time = _read_float(data.get("time", 0.0), 0.0)
 	return save
+
+
+## JSON turns every number into a float; blocks and cells are rows of ints.
+static func _read_int_rows(rows: Array) -> Array:
+	var result: Array = []
+	for row: Variant in rows:
+		if not (row is Array):
+			continue
+		var values: Array = row
+		var ints: Array = []
+		for value: Variant in values:
+			ints.append(_read_int(value, 0))
+		result.append(ints)
+	return result
 
 
 static func _read_int(value: Variant, fallback: int) -> int:

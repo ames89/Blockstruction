@@ -61,3 +61,13 @@ func test_respawn_bag_uses_max_of_snapshot_and_min() -> void:
 	var high_snap: Dictionary = {"generic": 15, "crystal": 2, "brisa": 0, "relic": 0}
 	var restored_high: VoxelBag = Game.compute_respawn_bag(high_snap, 10)
 	assert_eq(restored_high.total(), 17)
+
+
+func test_relic_pushes_out_voxels_when_full() -> void:
+	var bag: VoxelBag = VoxelBag.new()
+	bag.add(Types.VoxelKind.GENERIC, 5)
+	bag.add(Types.VoxelKind.CRYSTAL, 94)
+	assert_eq(bag.add(Types.VoxelKind.RELIC, 12), 12)
+	assert_eq(bag.total(), bag.capacity())
+	assert_eq(bag.generic, 0)
+	assert_eq(bag.crystal, 87)

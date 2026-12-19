@@ -7,7 +7,7 @@ const KIND_COUNT: int = 4
 
 var grid: VoxelGrid = null
 var target: Node3D = null
-var _rng: Rng = Rng.new(Cfg.World.SEED + 200)
+var _rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
 var _pickups: Array[Pickup] = []
 var _meshes: Array[MultiMeshInstance3D] = []
 
@@ -73,7 +73,9 @@ func scatter(pos: Vector3, counts: Dictionary, lifetime: float = Cfg.Bag.DROP_LI
 			var speed: float = _rng.range_float(
 				Cfg.Bag.SCATTER_SPEED_MIN, Cfg.Bag.SCATTER_SPEED_MAX
 			)
-			var vel: Vector3 = Vector3(cos(angle) * speed * 0.7, speed, sin(angle) * speed * 0.7)
+			var spread: float = Cfg.Bag.SCATTER_SPREAD
+			var direction: Vector3 = Vector3(cos(angle) * spread, 1.0, sin(angle) * spread)
+			var vel: Vector3 = direction.normalized() * speed
 			spawn(
 				kind,
 				pos + Vector3.UP * Cfg.Bag.PICKUP_SIZE,
@@ -152,10 +154,11 @@ func _step_voxel_physics(pickup: Pickup, delta: float) -> void:
 	var next_y: float = pickup.pos.y + pickup.vel.y * delta
 	if pickup.vel.y < 0.0 and _is_solid_at(Vector3(pickup.pos.x, next_y - half, pickup.pos.z)):
 		pickup.pos.y = floorf(next_y - half) + 1.0 + half
-		if absf(pickup.vel.y) < 1.5:
+		if absf(pickup.vel.y) < Cfg.Bag.PICKUP_REST_SPEED:
+			var keep: float = maxf(0.0, 1.0 - Cfg.Bag.PICKUP_FRICTION * delta)
 			pickup.vel.y = 0.0
-			pickup.vel.x *= maxf(0.0, 1.0 - 8.0 * delta)
-			pickup.vel.z *= maxf(0.0, 1.0 - 8.0 * delta)
+			pickup.vel.x *= keep
+			pickup.vel.z *= keep
 		else:
 			pickup.vel.y = -pickup.vel.y * Cfg.Bag.PICKUP_BOUNCE
 	else:
