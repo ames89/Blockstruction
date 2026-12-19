@@ -1,0 +1,313 @@
+# Valores del capítulo 1
+
+Unidades: metros, segundos, radianes. 1 bloque = 1 m. La esfera mide 1 m de
+diámetro. Cada tabla es una sección de `src/core/config.ts` con el mismo nombre
+de constante. Los valores marcados **(prototipo 1)** ya se probaron; los demás
+son propuesta y se ajustan en T12.
+
+Ejemplo de cómo se escribe en código:
+
+```ts
+export const PLAYER = {
+  RADIUS: 0.5,
+  GRAVITY: 26,
+  // ...
+} as const;
+```
+
+## PLAYER — movimiento
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `RADIUS` | 0.5 | (prototipo 1) |
+| `GRAVITY` | 26 | m/s² (prototipo 1) |
+| `MAX_FALL_SPEED` | 30 | m/s |
+| `ROLL_SPEED` | 8.5 | m/s (prototipo 1) |
+| `GROUND_ACCEL` | 12 | por segundo: `v += (target - v) * min(1, ACCEL*dt)` (prototipo 1) |
+| `AIR_ACCEL` | 3.5 | (prototipo 1) |
+| `AIR_ACCEL_NO_INPUT` | 0.4 | conserva inercia (prototipo 1) |
+| `STEP_UP_HEIGHT` | 1.0 | sube sola un escalón de 1 bloque al rodar (como el autosalto de Minecraft). Obstáculos de 2 o más piden salto |
+| `STEP_UP_MIN_SPEED` | 1.5 | m/s mínimos hacia el escalón |
+| `STEP_UP_TIME` | 0.08 | s que tarda en subirlo (se ve suave) |
+| `JUMP_SPEED` | 9.2 | m/s (prototipo 1) |
+| `JUMP_HOLD_TIME` | 0.22 | s que dura el efecto de mantener |
+| `JUMP_HOLD_GRAVITY_SCALE` | 0.85 | gravedad mientras se mantiene y sube |
+| `JUMP_CUT_SCALE` | 0.93 | al soltar antes de `JUMP_CUT_WINDOW`, `vy *= JUMP_CUT_SCALE` |
+| `JUMP_CUT_WINDOW` | 0.08 | s |
+| `COYOTE_TIME` | 0.10 | (prototipo 1) |
+| `JUMP_BUFFER` | 0.14 | (prototipo 1) |
+| `DASH_SPEED` | 21 | (prototipo 1) |
+| `DASH_TIME` | 0.16 | vy = 0 durante el dash (prototipo 1) |
+| `DASH_COOLDOWN` | 0.4 | (prototipo 1) |
+| `DASH_EXIT_KEEP` | 0.55 | velocidad que conserva al salir (prototipo 1) |
+| `DASH_BUFFER` | 0.12 | (prototipo 1) |
+| `AIR_DASHES` | 1 | se recarga en suelo o salto de pared (prototipo 1) |
+| `DASH_CAMERA_FREEZE` | 0.05 | s que la cámara deja de seguir al hacer dash |
+| `WALL_JUMP_H` | 10.0 | m/s horizontal. Prototipo 1 usaba 7; se sentía corto |
+| `WALL_JUMP_V` | 10.8 | m/s vertical. Prototipo 1 usaba 9.2 (+17 %) |
+| `WALL_JUMP_WINDOW` | 0.14 | s tras tocar pared (prototipo 1) |
+| `WALL_JUMP_LOCK` | 0.15 | s con control reducido tras rebotar |
+| `WALL_JUMP_LOCK_ACCEL` | 0.5 | aceleración aérea durante el bloqueo |
+| `WALL_SAME_REGRAB` | 0.25 | s sin poder pegarse a la misma pared |
+| `WALL_SLIDE_MAX_FALL` | 3.5 | (prototipo 1) |
+| `WALL_MIN_NORMAL_H` | 0.7 | componente horizontal mínima de la normal para contar como pared |
+| `POUND_HANG` | 0.12 | s quieto en el aire antes de caer |
+| `POUND_SPEED` | 30 | m/s hacia abajo, sin control horizontal |
+| `POUND_BOUNCE` | 4 | m/s hacia arriba al aterrizar |
+| `POUND_RADIUS` | 2.0 | daño a enemigos alrededor del impacto |
+| `POUND_COOLDOWN` | 0.3 | |
+| `STOMP_MIN_FALL` | 4 | m/s de caída para pisar a un enemigo |
+| `STOMP_BOUNCE` | 9 | m/s |
+| `KILL_Y` | 0 | por debajo vuelve al punto de control |
+| `FALL_PENALTY` | 5 | voxels que pierde al caer al vacío |
+| `HURT_INVULN` | 1.0 | s invulnerable tras un golpe |
+| `HURT_KNOCKBACK_H` | 6 | m/s |
+| `HURT_KNOCKBACK_V` | 4 | m/s |
+
+Alturas esperadas (las prueba T02): salto soltado en el primer paso ≈ 1.4 m,
+salto sin efecto de mantener ≈ 1.63 m (prototipo 1), salto mantenido completo
+≈ 1.85 m (+15 %). Dash ≈ 3.4 m. Salto de pared sube ≈ 2.2 m y se separa ≈ 4 m de
+la pared al llegar a la cima (prototipo 1: ≈ 2.5 m). Si los
+números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
+`JUMP_CUT_SCALE` y `WALL_JUMP_*` hasta que las den, y anota los valores finales.
+
+## CAMERA
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `DISTANCE` | 9 | (prototipo 1) |
+| `FOV` | 60 | grados (prototipo 1) |
+| `DISTANCE_PORTRAIT` | 10.5 | pantalla vertical (prototipo 1) |
+| `FOV_PORTRAIT` | 72 | (prototipo 1) |
+| `PITCH_MIN` / `PITCH_MAX` | 0.05 / 1.2 | (prototipo 1) |
+| `PITCH_START` | 0.38 | (prototipo 1) |
+| `LOOK_OFFSET_Y` | 0.8 | (prototipo 1) |
+| `MOUSE_SENS` | 0.005 | rad/px (prototipo 1) |
+| `TOUCH_SENS` | 0.008 | rad/px (prototipo 1) |
+| `KEY_ROTATE_SPEED` | 2 | rad/s con Q / E (prototipo 1) |
+| `GAMEPAD_ROTATE_SPEED` | 3 | rad/s |
+| `MIN_DISTANCE` | 2 | al chocar con bloques se acerca hasta aquí |
+| `FOLLOW_LERP` | 12 | por segundo |
+| `SHAKE_POUND` | 0.15 s, 0.25 m | |
+| `SHAKE_HURT` | 0.2 s, 0.2 m | |
+| `SHAKE_BOSS_SLAM` | 0.4 s, 0.5 m | |
+
+## BAG — voxels
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `CAPACITY` | 99 | genéricos + cristal + Relicario |
+| `START_GENERIC` | 0 | |
+| `MAGNET_RADIUS` | 3.2 | (prototipo 1) |
+| `PICKUP_RADIUS` | 1.0 | (prototipo 1) |
+| `MAGNET_ACCEL` | 40 | m/s², velocidad máxima 14 m/s |
+| `ATTACHED_CUBES_MAX` | 40 | cubitos pegados a la esfera (prototipo 1) |
+| `LOOT_LIFETIME` | 3.0 | s, botín de enemigos (parpadea el último 0.8 s) |
+| `DROP_LIFETIME` | 3.0 | s, voxels que sueltas al recibir un golpe |
+| `MINED_LIFETIME` | 8.0 | s, voxels de bloques rotos |
+| `SCATTER_SPEED` | 4 a 6 | m/s al soltarse |
+| `LOSE_ORDER` | genérico, luego cristal, luego Brisa | el Relicario nunca se pierde |
+
+Regla de daño: al recibir un golpe de N, pierdes `min(N, voxels)` y se sueltan
+como pickups. Si tenías 0 voxels al recibir el golpe, mueres.
+
+Regla de muerte: reapareces en el último punto de control con
+`max(voxelsAlGuardar, cp.minVoxels)`. Los enemigos vivos de la zona vuelven a su
+inicio con vida completa. Los enemigos muertos siguen muertos. Los bloques rotos
+siguen rotos.
+
+## GLIDER — planeador
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `MIN_VOXELS` | 8 | (prototipo 1) |
+| `SPEED` | 10.5 | m/s constante (prototipo 1) |
+| `DURATION_BASE` | 1 | s (prototipo 1) |
+| `DURATION_PER_VOXEL` | 0.1 | s por voxel efectivo (prototipo 1) |
+| `DURATION_MAX` | 7 | s (prototipo 1) |
+| `DURATION_MAX_BRISA` | 8 | s con Alas de Brisa |
+| `CRYSTAL_WEIGHT` | 2 | un voxel de cristal cuenta doble para la duración |
+| `BRISA_WEIGHT` | 2 | igual para voxels de Brisa usados |
+| `LIFT_START` | 0.6 | m/s hacia arriba al abrir (prototipo 1) |
+| `SINK_ACCEL` | 5 | m/s² (prototipo 1) |
+| `SINK_MAX` | 1.6 | m/s (prototipo 1) |
+| `WINGS_CUBES_MAX` | 40 | (prototipo 1) |
+
+Voxels efectivos = genéricos + 2 × cristal (+ 2 × Brisa si se usaron).
+Duración = `min(max, 1 + 0.1 × efectivos)`.
+
+Tamaños (por voxels totales, sin pesos):
+
+| Voxels | Tamaño | Giro (rad/s) | Efecto de corrientes |
+|---|---|---|---|
+| 8 a 14 | Pequeño, 0.6× alas | 1.2 | 0.4× |
+| 15 a 24 | Mediano, 0.8× alas | 2.4 | 0.75× |
+| 25 o más | Grande, 1.0× alas | 2.8 | 1.0× |
+
+Activación (prototipo 1): dash en el aire con 8 o más voxels; al terminar el
+dash, si sigue en el aire, se abren las alas. Se suelta con salto, al tocar
+suelo, al chocar de frente con una pared (normal contra la dirección > 0.7), al
+recibir daño o al acabarse el tiempo. Si toca la pared de lado (≤ 0.7), se
+suelta y queda en estado de pared, así puede encadenar un salto de pared.
+
+## UPDRAFT — corrientes de aire
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `GLIDE_ACCEL` | 14 | m/s² hacia arriba mientras planea dentro |
+| `GLIDE_MAX_UP` | 6 | m/s hacia arriba (× efecto del tamaño) |
+| `PAUSE_TIMER` | true | el tiempo de planeo no baja dentro de la corriente |
+| `SPHERE_GRAVITY_SCALE` | 0.3 | la esfera sin planear cae más lento dentro |
+
+Cada corriente es un cilindro con `radius` y `height` que da `03-mapa.md`.
+Se ve como partículas que suben.
+
+## BLOCKS — tabla de bloques
+
+| Id | Nombre | Sólido | Golpes bastón | Golpes al suelo | Suelta | Color base |
+|---|---|---|---|---|---|---|
+| 0 | Air | no | — | — | — | — |
+| 1 | Grass | sí | 1 | 1 | 1–2 genérico | #5c9e3c arriba, tierra a los lados |
+| 2 | Dirt | sí | 1 | 1 | 1–2 genérico | #7a5232 |
+| 3 | Stone | sí | 3 | 3 | 1 genérico | #8a8d91 |
+| 4 | Wood | sí | 2 | 2 | 2 genérico | #8b6a3e, anillos arriba |
+| 5 | Leaves | sí | 1 | 1 | 1 genérico | #3f7d32 en cubos |
+| 6 | Crystal | sí | 4 | 5 | 2–3 cristal | #7fd8ff, brilla un poco |
+| 7 | RuinMetal | sí | ∞ | ∞ | — | #5b5f66 con remaches |
+| 8 | Basalt | sí | ∞ | ∞ | — | #2b2b33, límite del mundo |
+| 9 | Fragile | sí | 1 | 1 | 1 genérico | piedra con grietas |
+| 10 | Vent | sí | ∞ | ∞ | — | rejilla metálica oscura |
+| 11 | GridCube | sí | 2 | 2 | 2 genérico | #6b4fa3 con líneas de cuadrícula, brilla |
+| 12 | Sand | sí | 1 | 1 | 1 genérico | #cdb67a |
+
+El golpe al suelo rompe el bloque bajo la esfera y sus 8 vecinos de la misma
+capa (3×3). El bastón rompe un bloque a la vez. El daño acumulado de un bloque
+se borra si pasan `BLOCK_DAMAGE_RESET = 10` s sin golpes. Un bloque dañado
+muestra grietas (3 niveles).
+
+## NOISE — ruido
+
+| Constante | Valor |
+|---|---|
+| `PER_STAFF_HIT` | 1.5 |
+| `PER_POUND` | 3 |
+| `PER_BLOCK_BREAK` | 0.5 |
+| `MAX` | 10 |
+| `DECAY` | 1 por segundo |
+| `ALERT_RADIUS_BASE` | 8 m |
+| `ALERT_RADIUS_PER_NOISE` | 2 m |
+
+Cada paso, los enemigos en reposo dentro de `8 + 2 × ruido` del jugador pasan a
+alerta y van hacia donde se hizo el último ruido. El HUD muestra un ícono de
+oreja con 3 barras (ruido > 0, > 3.5, > 7).
+
+## STAFF — bastón
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `ARM_COST` | 4 | voxels que salen de la bolsa al armarlo (diseño) |
+| `HITS_PER_VOXEL` | 2 | pierde 1 voxel del bastón cada 2 impactos (diseño) |
+| `DAMAGE` | 1 | |
+| `REACH` | 1.7 | m desde el centro de la esfera |
+| `ARC` | 110° | delante de la cámara, en el plano XZ |
+| `BLOCK_RAY` | 2.2 | m; rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
+| `ACTIVE_TIME` | 0.12 | s |
+| `COOLDOWN` | 0.32 | s entre golpes |
+| `FINISHER_LOOT_MULT` | 1.5 | si el golpe que mata es del bastón, botín × 1.5 redondeado arriba |
+
+Solo los impactos cuentan para el desgaste; golpear el aire no cuesta. Un golpe
+que da a un enemigo no rompe bloque. Al desarmar (rueda → esfera), los voxels
+que queden en el bastón vuelven a la bolsa. Al llegar a 0, se rompe; armarlo de
+nuevo cuesta otra vez 4.
+
+## ATTACK — ataques sin arma
+
+| Ataque | Daño | Nota |
+|---|---|---|
+| Dash contra enemigo | 1 | rebota hacia atrás a 6 m/s y recarga el dash |
+| Pisotón | 1 | caer sobre un enemigo a más de 4 m/s |
+| Golpe al suelo | 2 | en radio de 2 m |
+
+Sensación de golpe: `HITSTOP = 0.05` s (la simulación se congela), destello
+blanco del enemigo de 0.08 s.
+
+## ENEMIES
+
+| Enemigo | Vida | Velocidad | Daño | Botín | Detección |
+|---|---|---|---|---|---|
+| Soldado | 3 | 2.5 patrulla, 5.5 persecución | 3 | 5 | 14 m, cono de 120°, línea de vista |
+| Ladrón | 2 | 7 hacia ti, 9 huyendo | roba 5 | 4 + lo robado | 10 m, sin cono |
+| Torreta | 4 | fija, gira 3 rad/s | 3 por bala | 5 | 20 m, línea de vista |
+| Ave | 2 | 6 patrulla, 16 en picada | 3 y te saca del planeador | 4 | 18 m, solo si estás en el aire > 0.6 s o planeando |
+| Soldado élite | 6 | igual | 4 | 10 + fragmento | igual |
+| Torreta élite | 8 | igual | 4 por bala | 10 + fragmento | igual |
+
+Detalles:
+
+- **Soldado:** patrulla entre dos puntos. Al verte persigue. A menos de 1.8 m
+  carga 0.45 s (brilla), golpea 0.15 s con arco de 90° y alcance 1.6 m, espera
+  1.2 s. Al recibir daño se aturde 0.3 s. Pierde el rastro si no te ve en 4 s
+  y vuelve a patrullar.
+- **Ladrón:** está medio enterrado hasta que te acercas a 10 m. Corre hacia ti.
+  Al tocarte roba `min(5, voxels)` y huye. Si no lo matas en 6 s, se entierra y
+  lo robado se pierde.
+- **Torreta:** sobre pilares. Aviso de 0.4 s (brilla) y dispara cada 1.8 s una
+  bala de voxel a 14 m/s, radio 0.25, dura 3 s. El bastón destruye las balas.
+- **Ave:** vuela en círculo de 8 m de radio, 8 m sobre su ancla. Chilla 0.5 s y
+  se lanza en picada hacia tu posición prevista a 0.3 s. Luego sube y espera
+  2.5 s.
+- **Élite:** mismo comportamiento, avisos 20 % más cortos, cuerpo gris oscuro
+  con el símbolo del Consejo (un círculo con un arco horizontal dentro) en una
+  cara. El élite tiene 1.25× el tamaño.
+
+Todos los enemigos están hechos de cubos (`GridCube` morado) y estallan en voxels
+al morir.
+
+## BOSS — el Colector
+
+| Constante | Valor |
+|---|---|
+| `SIZE` | 7 × 10 × 7 voxels |
+| `TURN_SPEED` | 0.8 rad/s |
+| `CORE_HP` | 6 cada núcleo, 3 núcleos |
+| `CORE_HIT_DROP` | 2 voxels genéricos por golpe |
+| `SLAM_TELEGRAPH` | 1.0 s |
+| `SLAM_DAMAGE` | 8 si te aplasta (radio 3 m frente a él) |
+| `WAVE_SPEED` | 10 m/s, alto 0.8 m, hasta 16 m |
+| `WAVE_DAMAGE` | 5 |
+| `BURST_COUNT` | 5 balas en abanico de 60° |
+| `BURST_INTERVAL` | 3 s (fases 2 y 3) |
+| `BURST_DAMAGE` | 3 |
+| `MAX_BIRDS` | 2 vivas (fase 2) |
+| `CRUMBLE_TIME` | 3 s para que caiga el anillo exterior (fase 3) |
+| `DEATH_LOOT` | 40 genéricos + 15 cristal, duran 6 s |
+
+## CHECKPOINT
+
+| Constante | Valor |
+|---|---|
+| `RADIUS` | 2.5 m (columna de luz) |
+| `minVoxels` | por punto, en `03-mapa.md` |
+
+## MAP
+
+| Constante | Valor |
+|---|---|
+| `CELL` | 4 m por celda |
+| `REVEAL_RADIUS` | 12 m |
+| `BEACON_COST` | 10 voxels |
+
+## WHEEL — rueda rápida
+
+| Constante | Valor |
+|---|---|
+| `TIME_SCALE` | 0.25 mientras está abierta |
+| `DEADZONE` | 0.35 |
+
+## WORLD
+
+| Constante | Valor |
+|---|---|
+| `CHUNK` | 16 |
+| `SIZE_X`, `SIZE_Y`, `SIZE_Z` | 288, 64, 128 |
+| `SEED` | 1 |
