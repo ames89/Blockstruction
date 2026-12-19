@@ -176,6 +176,30 @@ class Blocks:
 		Color("#cdb67a"),
 	]
 
+	const COUNT: int = 13
+	const NAMES: Array[String] = [
+		"Air",
+		"Grass",
+		"Dirt",
+		"Stone",
+		"Wood",
+		"Leaves",
+		"Crystal",
+		"RuinMetal",
+		"Basalt",
+		"Fragile",
+		"Vent",
+		"GridCube",
+		"Sand",
+	]
+	## Atlas tile indices (see Atlas.TILE_*). Air uses tile 0 and is never drawn.
+	const TILE_TOP: Array[int] = [0, 0, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13]
+	const TILE_SIDE: Array[int] = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+	const TILE_BOTTOM: Array[int] = [0, 2, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13]
+	const EMISSIVE: Array[bool] = [
+		false, false, false, false, false, false, true, false, false, false, false, true, false
+	]
+
 
 ## The NOISE table. Not called Noise because that is a native Godot class.
 class NoiseLevel:
@@ -319,6 +343,32 @@ class World:
 	const SIZE_Y: int = 64
 	const SIZE_Z: int = 128
 	const SEED: int = 1
+
+
+## Texture atlas: tiles are laid out left to right, top to bottom.
+class Atlas:
+	const TILE_SIZE: int = 16
+	const COLUMNS: int = 8
+	const ROWS: int = 3
+	const TILE_COUNT: int = 17
+	const CRACK_FIRST_TILE: int = 14
+	const CRACK_LEVELS: int = 3
+	const NOISE_AMOUNT: float = 0.08
+	const SEED_OFFSET: int = 100
+	const PATH: String = "res://assets/atlas.png"
+	## Atlas uv inset so nearest sampling never bleeds into a neighbor tile.
+	const UV_INSET: float = 0.001
+
+
+class Mesher:
+	## Vertex color multiplier per ambient occlusion level (0 = fully open).
+	const AO_LEVELS: Array[float] = [1.0, 0.85, 0.7, 0.55]
+	const EMISSIVE_ENERGY: float = 1.0
+
+
+class Streaming:
+	const MAX_DIRTY_PER_FRAME: int = 4
+	const BUILD_BUDGET_MS: float = 8.0
 
 
 class Quality:
