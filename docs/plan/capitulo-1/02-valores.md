@@ -72,6 +72,8 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `KILL_Y` | 0 | por debajo vuelve al punto de control |
 | `FALL_PENALTY` | 5 | voxels que pierde al caer al vacío |
 | `HURT_INVULN` | 1.0 | s invulnerable tras un golpe |
+| `DASH_INVULN_EXTRA` | 0.05 | s invulnerable después de terminar el dash |
+| `POUND_INVULN_EXTRA` | 0.1 | s invulnerable después del impacto del golpe al suelo |
 | `HURT_KNOCKBACK_H` | 6 | m/s |
 | `HURT_KNOCKBACK_V` | 4 | m/s |
 
@@ -243,9 +245,23 @@ nuevo cuesta otra vez 4.
 
 | Ataque | Daño | Nota |
 |---|---|---|
-| Dash contra enemigo | 1 | rebota hacia atrás a 6 m/s y recarga el dash |
+| Dash contra enemigo | 1 | rebota hacia atrás a 6 m/s y recarga el dash aéreo (no la espera `DASH_COOLDOWN`) |
 | Pisotón | 1 | caer sobre un enemigo a más de 4 m/s |
 | Golpe al suelo | 2 | en radio de 2 m |
+
+El ataque se detecta por el **estado** del jugador (`DASH`, `POUND`), nunca por
+la velocidad: el dash va a 21 m/s y una caída larga también llega a 30 m/s.
+
+Invencible al atacar (no recibe daño, retroceso ni robo):
+
+- **Dash:** todo el estado `DASH` y `DASH_INVULN_EXTRA` después, también si
+  termina antes por rebotar en un enemigo. Sirve para esquivar.
+- **Golpe al suelo:** desde que empieza a caer hasta `POUND_INVULN_EXTRA` después
+  del impacto. Durante `POUND_HANG` sigue vulnerable.
+- **Pisotón:** no da invencibilidad.
+- Caer al vacío (`KILL_Y`) mata siempre.
+
+No usa el parpadeo de `HURT_INVULN`. Si coinciden, vale la que termine después.
 
 Sensación de golpe: `HITSTOP = 0.05` s (la simulación se congela), destello
 blanco del enemigo de 0.08 s.
