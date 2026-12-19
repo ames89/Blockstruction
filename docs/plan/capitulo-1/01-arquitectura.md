@@ -11,33 +11,41 @@ Esto es el juego final, no un prototipo. Se hace en **Godot 4.8** con
 | GDScript | con tipos estáticos | Todo el código |
 | Física | Jolt (la física 3D incluida en Godot) | Colisiones del jugador, enemigos y terreno |
 | GUT | la última 9.x que funcione con 4.8 | Pruebas. Se copia en `addons/gut/` |
-| gdtoolkit | 4.x (`pip install "gdtoolkit==4.*"`) | `gdlint` y `gdformat` |
+| gdtoolkit | 4.x, en un virtualenv `.venv/` (comandos en `AGENTS.md`) | `gdlint` y `gdformat` |
 
 Nada más. Sin plugins de voxels (el terreno es propio), sin C#, sin assets
 comprados. Texturas y sonidos se generan por código.
 
 Si GUT no funciona con 4.8, prueba GdUnit4 y anótalo en `aprendizajes.md`.
 
-### Godot en la nube de Claude Code
+### Godot en cada máquina
 
-Godot 4.8 corre aquí en modo headless (probado). `tools/get_godot.sh` lo baja a
-`.godot-bin/` (ignorado por git):
+Se desarrolla en macOS; el CI y los agentes en la nube usan Linux.
+`tools/get_godot.sh` baja el zip que toca a `.godot-bin/` (ignorado por git) y
+crea `.godot-bin/godot`, que es el comando que se usa en todas partes.
 
-```bash
-curl -sL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-unzip -oq /tmp/g.zip -d .godot-bin/
-```
+| `uname -s` / `uname -m` | Zip | Binario dentro del zip |
+|---|---|---|
+| `Darwin` / `arm64` | `Godot_v4.8-stable_macos.arm64.zip` | `Godot.app/Contents/MacOS/Godot` |
+| `Darwin` / `x86_64` | `Godot_v4.8-stable_macos.x86_64.zip` | `Godot.app/Contents/MacOS/Godot` |
+| `Linux` / `x86_64` | `Godot_v4.8-stable_linux.x86_64.zip` | `Godot_v4.8-stable_linux.x86_64` |
 
-Para capturas con imagen real: `xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64
---rendering-driver opengl3 --audio-driver Dummy --path . ...` (también probado).
-Sin `xvfb-run` no hay imagen: `--headless` no dibuja.
+Los zips están en `https://github.com/godotengine/godot/releases/download/4.8-stable/`.
+
+Para capturas con imagen real: `.godot-bin/godot --rendering-driver opengl3
+--audio-driver Dummy --path . ...`. En macOS se corre directo y abre una ventana;
+en Linux sin pantalla va precedido de `xvfb-run -a`. `--headless` no dibuja en
+ningún sistema.
 
 ## Plataformas y renderizado
 
 | Plataforma | Renderizador | Notas |
 |---|---|---|
-| PC (Windows, Linux, macOS) | Forward+ | Teclado y ratón, mando |
-| Móvil (Android, iOS) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
+| PC (Windows, Linux) | Forward+ | Teclado y ratón, mando |
+| Móvil (Android) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
+
+Se publica para Windows, Linux y Android. macOS es solo la máquina de
+desarrollo: el juego corre ahí desde Godot, pero no se exporta.
 
 No hay versión web: Godot web solo usa Compatibility y no vale la pena para
 este juego.
@@ -265,7 +273,7 @@ godot --path . -- --cp=CP2 --seed=1 --nosave --mute --quality=low --scene=moveme
   ```bash
   tools/check.sh        # gdformat --check + gdlint + pruebas unitarias
   tools/test.sh         # unitarias + integración
-  tools/shot.sh <escena> <archivo.png> [args]   # captura con xvfb
+  tools/shot.sh <escena> <archivo.png> [args]   # captura real (xvfb solo en Linux)
   ```
 
 - Capturas en `tests/shots/` (ignorada por git), a 1280×720.

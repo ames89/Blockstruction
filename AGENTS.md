@@ -63,12 +63,19 @@ todavía habla de un prototipo en Three.js: eso ya no aplica).
 ## Comandos
 
 ```bash
-tools/get_godot.sh       # baja Godot 4.8 a .godot-bin/ (una vez por máquina)
+# gdtoolkit (gdlint y gdformat) en un virtualenv, una vez por máquina:
+python3 -m venv .venv && source .venv/bin/activate
+pip install "gdtoolkit==4.*"
+
+tools/get_godot.sh       # baja Godot 4.8 (macOS o Linux) a .godot-bin/ (una vez por máquina)
 tools/check.sh           # formato + lint + pruebas unitarias
 tools/test.sh            # unitarias + integración
-tools/shot.sh <escena> <salida.png> [args]   # captura real con xvfb
-.godot-bin/Godot_v4.8-stable_linux.x86_64 --path . -- --cp=CP1   # jugar
+tools/shot.sh <escena> <salida.png> [args]   # captura real (xvfb solo en Linux)
+.godot-bin/godot --path . -- --cp=CP1   # jugar
 ```
+
+En cada terminal nueva, corre `source .venv/bin/activate` antes de
+`tools/check.sh`, para que encuentre `gdlint` y `gdformat`.
 
 `tools/test.sh` falla si la salida de GUT tiene `FAILED`, `ERROR` o
 `SCRIPT ERROR`, porque Godot headless a veces termina con código 0 aunque algo
