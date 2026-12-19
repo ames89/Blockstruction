@@ -60,6 +60,7 @@ class Player:
 	const POUND_INVULN_EXTRA: float = 0.1
 	const HURT_KNOCKBACK_H: float = 6.0
 	const HURT_KNOCKBACK_V: float = 4.0
+	const HURT_LOCK_TIME: float = 0.25
 
 
 class Camera:

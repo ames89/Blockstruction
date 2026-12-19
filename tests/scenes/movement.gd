@@ -9,7 +9,7 @@ const SPAWN: Vector3 = Vector3(20.5, TOP + 1.5, 40.5)
 const SHAFT: Vector3 = Vector3(10.5, TOP + 1.5, 40.5)
 const SPIKE_POS: Vector3i = Vector3i(25, TOP + 1, 40)
 const SPIKE_DAMAGE: int = 3
-const SPIKE_HIT_DIST: float = 1.15
+const SPIKE_HIT_MARGIN: float = 0.08
 const LOOSE_VOXEL_COUNT: int = 20
 
 @onready var _world: VoxelWorld = $VoxelWorld
@@ -34,9 +34,10 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _player.last_input.respawn_pressed:
 		_respawn()
-	var spike_center: Vector3 = Vector3(SPIKE_POS) + Vector3(0.5, 0.5, 0.5)
-	if _player.global_position.distance_to(spike_center) <= SPIKE_HIT_DIST:
-		_player.hurt(SPIKE_DAMAGE, spike_center)
+	var spike_box: AABB = AABB(Vector3(SPIKE_POS), Vector3.ONE)
+	var closest: Vector3 = _player.global_position.clamp(spike_box.position, spike_box.end)
+	if _player.global_position.distance_to(closest) <= Cfg.Player.RADIUS + SPIKE_HIT_MARGIN:
+		_player.hurt(SPIKE_DAMAGE, spike_box.get_center())
 
 
 func _build_terrain() -> void:

@@ -61,6 +61,20 @@ func test_normal_fall_at_max_speed_not_invulnerable() -> void:
 	assert_false(motor.is_attack_invulnerable())
 
 
+func test_hurt_lock_ignores_input_during_knockback() -> void:
+	_stand()
+	motor.apply_hurt(Vector3(-Cfg.Player.HURT_KNOCKBACK_H, Cfg.Player.HURT_KNOCKBACK_V, 0.0))
+	assert_eq(motor.state, PlayerMotor.State.HURT)
+	input.move = Vector2.RIGHT
+	input.jump_pressed = true
+	_leave_floor()
+	_step()
+	assert_eq(motor.state, PlayerMotor.State.HURT)
+	assert_almost_eq(motor.velocity.x, -Cfg.Player.HURT_KNOCKBACK_H, 0.01)
+	_run(Cfg.Player.HURT_LOCK_TIME)
+	assert_ne(motor.state, PlayerMotor.State.HURT)
+
+
 func test_hit_during_pound_hang_knocks_back() -> void:
 	_leave_floor()
 	_step()

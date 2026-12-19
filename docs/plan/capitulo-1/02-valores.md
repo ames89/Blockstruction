@@ -76,6 +76,7 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `POUND_INVULN_EXTRA` | 0.1 | s invulnerable después del impacto del golpe al suelo |
 | `HURT_KNOCKBACK_H` | 6 | m/s |
 | `HURT_KNOCKBACK_V` | 4 | m/s |
+| `HURT_LOCK_TIME` | 0.25 | s sin control de movimiento tras recibir un golpe |
 
 Alturas esperadas (las prueba T02): salto soltado en el primer paso ≈ 1.4 m,
 salto sin efecto de mantener ≈ 1.63 m (prototipo 1), salto mantenido completo

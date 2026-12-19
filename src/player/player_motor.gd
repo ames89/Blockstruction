@@ -46,6 +46,7 @@ var _pound_hang: float = 0.0
 var _pound_cooldown: float = 0.0
 var _pound_falling: bool = false
 var _pound_invuln: float = 0.0
+var _hurt_lock: float = 0.0
 
 
 ## Back to a standing start, for respawns and tests.
@@ -67,6 +68,18 @@ func reset() -> void:
 	_pound_cooldown = 0.0
 	_pound_falling = false
 	_pound_invuln = 0.0
+	_hurt_lock = 0.0
+
+
+## Starts hurt knockback: ignores player input until HURT_LOCK_TIME expires.
+func apply_hurt(knockback: Vector3) -> void:
+	state = State.HURT
+	velocity = knockback
+	_hurt_lock = Cfg.Player.HURT_LOCK_TIME
+	_jump_buffer = 0.0
+	_dash_buffer = 0.0
+	_time_since_jump = INF
+	_pound_falling = false
 
 
 ## Attack invulnerability (pure): active during DASH (+ extra) and during
@@ -107,6 +120,12 @@ func step(
 
 	_tick_timers(input, delta)
 	_read_contacts(contacts, result)
+	if _hurt_lock > 0.0:
+		state = State.HURT
+		var old_hurt_vy: float = velocity.y
+		velocity.y = maxf(old_hurt_vy - Cfg.Player.GRAVITY * delta, -Cfg.Player.MAX_FALL_SPEED)
+		result.velocity = Vector3(velocity.x, (old_hurt_vy + velocity.y) * 0.5, velocity.z)
+		return result
 	if state == State.POUND:
 		_step_pound(delta, result)
 		return result
@@ -155,6 +174,7 @@ func _tick_timers(input: Types.InputState, delta: float) -> void:
 	_dash_invuln = maxf(_dash_invuln - delta, 0.0)
 	_pound_cooldown = maxf(_pound_cooldown - delta, 0.0)
 	_pound_invuln = maxf(_pound_invuln - delta, 0.0)
+	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
 
 
 func _read_contacts(contacts: Contacts, result: Result) -> void:
