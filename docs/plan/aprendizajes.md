@@ -129,3 +129,25 @@ Formato:
   - T04: reaparecer es `player.respawn_at(p)` y `camera.snap()`.
   - T09/T11: USAR se muestra con `TouchControls.set_usable(true)`. La sacudida
     del jefe es `camera.shake(...)`.
+
+## T04 — Voxels y vida (2026-12-19)
+- Qué me costó:
+  - En Godot 4.8 estricto, `Bag` y `Checkpoint` chocan con las clases internas
+    `Cfg.Bag` y `Cfg.Checkpoint`; quedaron como `VoxelBag` y `CheckpointNode`.
+  - Los casteos de `Variant` (`int(v)`, `as Dictionary`, `assert_eq(dict.get(...))`)
+    son error con los warnings activos; hay que estrechar con `is` o asignar a
+    una variable tipada.
+  - Sin espera al soltar voxels, `PickupSystem` los re-recogía en el mismo
+    cuadro del golpe (`DROP_PICKUP_DELAY = 0.5`).
+- Qué no decía el plan: no especificaba demora de recogida en voxels soltados ni
+  colores de Brisa/Relicario (`Cfg.Bag.BRISA_COLOR`, `RELIC_COLOR`), ni tamaños
+  y tiempos de pilar/HUD (`Cfg.Checkpoint`, `Cfg.Hud`, `Cfg.View`).
+- Qué cambié del plan (archivo y por qué): `src/core/cfg.gd` y `02-valores.md`:
+  `DROP_PICKUP_DELAY` y constantes visuales de pickups, cubitos, checkpoint y
+  HUD.
+- Consejo para el siguiente:
+  - `SaveSystem.save_game()` / `load_game()` respetan `--nosave`. Las pruebas
+    que guardan deben usar `SaveSystem.delete_save()` en `before_each` y
+    `after_each`.
+  - T05/T06/T07: `player.hurt(amount, from)` ya respeta
+    `motor.is_attack_invulnerable()` y `player.is_hurt_invulnerable()`.

@@ -7,22 +7,40 @@ const TOP: int = 5  ## y of the grass layer; the floor surface is at TOP + 1
 const SPAWN: Vector3 = Vector3(20.5, TOP + 1.5, 40.5)
 ## Center of the shaft floor. Its inside spans x 9..11, z 39..41.
 const SHAFT: Vector3 = Vector3(10.5, TOP + 1.5, 40.5)
+const SPIKE_POS: Vector3i = Vector3i(25, TOP + 1, 40)
+const SPIKE_DAMAGE: int = 3
+const SPIKE_HIT_DIST: float = 1.15
+const LOOSE_VOXEL_COUNT: int = 20
 
 @onready var _world: VoxelWorld = $VoxelWorld
 @onready var _player: PlayerBody = $Player
 @onready var _camera: OrbitCamera = $OrbitCamera
+@onready var _pickups: PickupSystem = $PickupSystem
+@onready var _checkpoint: CheckpointNode = $Checkpoint0
 
 
 func _ready() -> void:
 	_build_terrain()
 	_world.build_all()
-	_player.position = SPAWN
+	_pickups.grid = _world.grid
+	_pickups.target = _player
+	var save: SaveData = SaveSystem.load_game()
+	if save != null:
+		Game.apply_save_data(save)
+	if save != null and save.checkpoint == _checkpoint.id:
+		_player.position = _checkpoint.spawn_position()
+	else:
+		_player.position = SPAWN
+	_spawn_loose_voxels()
 	EventBus.died.connect(_on_died)
 
 
 func _physics_process(_delta: float) -> void:
 	if _player.last_input.respawn_pressed:
 		_respawn()
+	var spike_center: Vector3 = Vector3(SPIKE_POS) + Vector3(0.5, 0.5, 0.5)
+	if _player.global_position.distance_to(spike_center) <= SPIKE_HIT_DIST:
+		_player.hurt(SPIKE_DAMAGE, spike_center)
 
 
 func _build_terrain() -> void:
@@ -44,12 +62,27 @@ func _build_terrain() -> void:
 	# Pit with a Fragile lid.
 	grid.fill_box(Vector3i(22, TOP - 3, 48), Vector3i(25, TOP - 1, 51), Types.BlockId.AIR)
 	grid.fill_box(Vector3i(22, TOP, 48), Vector3i(25, TOP, 51), Types.BlockId.FRAGILE)
+	# Spike block (GridCube) that deals 3 damage on contact.
+	grid.set_block(SPIKE_POS, Types.BlockId.GRID_CUBE)
+
+
+func _spawn_loose_voxels() -> void:
+	for i: int in LOOSE_VOXEL_COUNT:
+		var pos: Vector3 = Vector3(14.5 + (i % 5) * 1.4, TOP + 1.5, 33.5 + int(i / 5.0) * 1.4)
+		_pickups.spawn(Types.VoxelKind.GENERIC, pos, Vector3.ZERO, -1.0, "mv_%d" % i)
 
 
 func _respawn() -> void:
-	_player.respawn_at(SPAWN)
+	var target: Vector3 = (
+		_checkpoint.spawn_position() if Game.current_cp == _checkpoint.id else SPAWN
+	)
+	_player.respawn_at(target)
 	_camera.snap()
 
 
-func _on_died(_reason: String) -> void:
+func _on_died(reason: String) -> void:
+	if reason == "fall":
+		Game.bag.remove(Cfg.Player.FALL_PENALTY)
+	else:
+		Game.restore_bag_for_respawn(_checkpoint.min_voxels)
 	_respawn()

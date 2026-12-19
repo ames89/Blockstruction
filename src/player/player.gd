@@ -12,6 +12,7 @@ var _contacts: PlayerMotor.Contacts = PlayerMotor.Contacts.new()
 var _step_time: float = 0.0  ## time left of the current step up
 var _step_from: Vector3 = Vector3.ZERO
 var _step_to: Vector3 = Vector3.ZERO
+var _hurt_invuln: float = 0.0
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_hurt_invuln = maxf(_hurt_invuln - delta, 0.0)
 	last_input = InputRouter.read()
 	var result: PlayerMotor.Result = motor.step(last_input, delta, _contacts, cam_yaw)
 	_emit_events(result)
@@ -46,7 +48,40 @@ func respawn_at(at: Vector3) -> void:
 	velocity = Vector3.ZERO
 	global_position = at
 	_step_time = 0.0
+	_hurt_invuln = 0.0
 	_contacts = PlayerMotor.Contacts.new()
+
+
+func is_hurt_invulnerable() -> bool:
+	return _hurt_invuln > 0.0
+
+
+## Applies damage following BAG rules. Returns false if ignored (invulnerable or dead).
+func hurt(amount: int, from: Vector3) -> bool:
+	if motor.state == PlayerMotor.State.DEAD:
+		return false
+	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
+		return false
+	if Game.bag.total() == 0:
+		motor.kill()
+		EventBus.died.emit("hit")
+		return true
+	var lost: Dictionary = Game.bag.remove(amount)
+	var pickups: Node = get_tree().get_first_node_in_group(PickupSystem.GROUP)
+	if pickups is PickupSystem:
+		(pickups as PickupSystem).scatter(global_position, lost, Cfg.Bag.DROP_LIFETIME)
+	var away: Vector3 = global_position - from
+	away.y = 0.0
+	if away.length_squared() < 0.0001:
+		away = Vector3.BACK
+	else:
+		away = away.normalized()
+	motor.velocity = away * Cfg.Player.HURT_KNOCKBACK_H + Vector3.UP * Cfg.Player.HURT_KNOCKBACK_V
+	velocity = motor.velocity
+	_contacts.on_floor = false
+	_hurt_invuln = Cfg.Player.HURT_INVULN
+	EventBus.hurt.emit(amount)
+	return true
 
 
 func _emit_events(result: PlayerMotor.Result) -> void:

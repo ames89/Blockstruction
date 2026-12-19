@@ -124,6 +124,9 @@ class View:
 	const SHADOW_ALPHA: float = 0.5
 	const SHADOW_MAX_DROP: float = 20.0
 	const SHADOW_LIFT: float = 0.02
+	const ATTACHED_CUBE_SIZE: float = 0.18
+	const ATTACHED_CUBE_OFFSET: float = 0.06
+	const HURT_BLINK_RATE: float = 16.0
 
 
 class Bag:
@@ -137,9 +140,20 @@ class Bag:
 	const LOOT_LIFETIME: float = 3.0
 	const LOOT_BLINK_TIME: float = 0.8
 	const DROP_LIFETIME: float = 3.0
+	const DROP_PICKUP_DELAY: float = 0.5
 	const MINED_LIFETIME: float = 8.0
 	const SCATTER_SPEED_MIN: float = 4.0
 	const SCATTER_SPEED_MAX: float = 6.0
+	const PICKUP_SIZE: float = 0.3
+	const PICKUP_BOB_HEIGHT: float = 0.12
+	const PICKUP_BOB_SPEED: float = 3.0
+	const PICKUP_SPIN_SPEED: float = 2.0
+	const PICKUP_BOUNCE: float = 0.4
+	const PICKUP_BLINK_RATE: float = 12.0
+	const GENERIC_COLOR: Color = Color("#f2a93b")
+	const CRYSTAL_COLOR: Color = Color("#7fd8ff")
+	const BRISA_COLOR: Color = Color("#7fffd4")
+	const RELIC_COLOR: Color = Color("#ffe066")
 	## The Relicario is never lost, so RELIC is not listed.
 	const LOSE_ORDER: Array[Types.VoxelKind] = [
 		Types.VoxelKind.GENERIC,
@@ -376,6 +390,16 @@ class Boss:
 ## minVoxels is per checkpoint and lives with the level data (03-mapa.md).
 class Checkpoint:
 	const RADIUS: float = 2.5
+	const PILLAR_HEIGHT: float = 6.0
+	const PILLAR_RADIUS: float = 0.45
+	const IDLE_COLOR: Color = Color(0.5, 0.85, 1.0, 0.25)
+	const ACTIVE_COLOR: Color = Color(1.0, 0.85, 0.35, 0.4)
+
+
+class Hud:
+	const HURT_FLASH_TIME: float = 0.3
+	const HURT_SHAKE_PX: float = 8.0
+	const EMPTY_BLINK_RATE: float = 4.0
 
 
 class Map:

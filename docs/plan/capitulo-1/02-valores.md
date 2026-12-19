@@ -149,6 +149,7 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `ATTACHED_CUBES_MAX` | 40 | cubitos pegados a la esfera (prototipo 1) |
 | `LOOT_LIFETIME` | 3.0 | s, botín de enemigos (parpadea el último 0.8 s) |
 | `DROP_LIFETIME` | 3.0 | s, voxels que sueltas al recibir un golpe |
+| `DROP_PICKUP_DELAY` | 0.5 | s antes de que el imán o el jugador recojan un voxel soltado (T04) |
 | `MINED_LIFETIME` | 8.0 | s, voxels de bloques rotos |
 | `SCATTER_SPEED` | 4 a 6 | m/s al soltarse |
 | `LOSE_ORDER` | genérico, luego cristal, luego Brisa | el Relicario nunca se pierde |
