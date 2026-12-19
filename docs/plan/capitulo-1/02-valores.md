@@ -193,6 +193,8 @@ muestra grietas (3 niveles).
 
 ## NOISE — ruido
 
+En `cfg.gd` la clase es `Cfg.NoiseLevel`: Godot ya tiene una clase nativa `Noise`.
+
 | Constante | Valor |
 |---|---|
 | `PER_STAFF_HIT` | 1.5 |
@@ -317,3 +319,13 @@ al morir.
 | `CHUNK` | 16 |
 | `SIZE_X`, `SIZE_Y`, `SIZE_Z` | 288, 64, 128 |
 | `SEED` | 1 |
+
+## QUALITY — calidad gráfica
+
+Los números de la tabla "Calidad gráfica" de `01-arquitectura.md`.
+
+| Constante | Baja (`LOW_`) | Alta (`HIGH_`) |
+|---|---|---|
+| `SCALE_3D` | 0.75 | 1.0 |
+| `FOG_DISTANCE` | 60 m | 110 m |
+| `MAX_PARTICLES` | 150 | 600 |
