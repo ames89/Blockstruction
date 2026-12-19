@@ -1,0 +1,6 @@
+.godot/
+.godot-bin/
+.venv/
+tests/shots/
+export/
+.DS_Store

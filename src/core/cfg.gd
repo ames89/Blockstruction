@@ -1,0 +1,330 @@
+class_name Cfg
+## Every tunable number of the game. Names and values mirror
+## docs/plan/capitulo-1/02-valores.md: change both files together.
+## Units: meters, seconds, radians, voxels.
+
+
+class Player:
+	const RADIUS: float = 0.5
+	const GRAVITY: float = 26.0
+	const MAX_FALL_SPEED: float = 30.0
+	const ROLL_SPEED: float = 8.5
+	const GROUND_ACCEL: float = 12.0
+	const AIR_ACCEL: float = 3.5
+	const AIR_ACCEL_NO_INPUT: float = 0.4
+	const STEP_UP_HEIGHT: float = 1.0
+	const STEP_UP_MIN_SPEED: float = 1.5
+	const STEP_UP_TIME: float = 0.08
+	const JUMP_SPEED: float = 9.2
+	const JUMP_HOLD_TIME: float = 0.22
+	const JUMP_HOLD_GRAVITY_SCALE: float = 0.85
+	const JUMP_CUT_SCALE: float = 0.93
+	const JUMP_CUT_WINDOW: float = 0.08
+	const COYOTE_TIME: float = 0.10
+	const JUMP_BUFFER: float = 0.14
+	const DASH_SPEED: float = 21.0
+	const DASH_TIME: float = 0.16
+	const DASH_COOLDOWN: float = 0.4
+	const DASH_EXIT_KEEP: float = 0.55
+	const DASH_BUFFER: float = 0.12
+	const AIR_DASHES: int = 1
+	const DASH_CAMERA_FREEZE: float = 0.05
+	const WALL_JUMP_H: float = 10.0
+	const WALL_JUMP_V: float = 10.8
+	const WALL_JUMP_WINDOW: float = 0.14
+	const WALL_JUMP_LOCK: float = 0.15
+	const WALL_JUMP_LOCK_ACCEL: float = 0.5
+	const WALL_SAME_REGRAB: float = 0.25
+	const WALL_SLIDE_MAX_FALL: float = 3.5
+	const WALL_MIN_NORMAL_H: float = 0.7
+	const POUND_HANG: float = 0.12
+	const POUND_SPEED: float = 30.0
+	const POUND_BOUNCE: float = 4.0
+	const POUND_RADIUS: float = 2.0
+	const POUND_COOLDOWN: float = 0.3
+	const STOMP_MIN_FALL: float = 4.0
+	const STOMP_BOUNCE: float = 9.0
+	const KILL_Y: float = 0.0
+	const FALL_PENALTY: int = 5
+	const HURT_INVULN: float = 1.0
+	const HURT_KNOCKBACK_H: float = 6.0
+	const HURT_KNOCKBACK_V: float = 4.0
+
+
+class Camera:
+	const DISTANCE: float = 9.0
+	const FOV: float = deg_to_rad(60.0)
+	const DISTANCE_PORTRAIT: float = 10.5
+	const FOV_PORTRAIT: float = deg_to_rad(72.0)
+	const PITCH_MIN: float = 0.05
+	const PITCH_MAX: float = 1.2
+	const PITCH_START: float = 0.38
+	const LOOK_OFFSET_Y: float = 0.8
+	const MOUSE_SENS: float = 0.005
+	const TOUCH_SENS: float = 0.008
+	const KEY_ROTATE_SPEED: float = 2.0
+	const GAMEPAD_ROTATE_SPEED: float = 3.0
+	const MIN_DISTANCE: float = 2.0
+	const FOLLOW_LERP: float = 12.0
+	const SHAKE_POUND_TIME: float = 0.15
+	const SHAKE_POUND_AMOUNT: float = 0.25
+	const SHAKE_HURT_TIME: float = 0.2
+	const SHAKE_HURT_AMOUNT: float = 0.2
+	const SHAKE_BOSS_SLAM_TIME: float = 0.4
+	const SHAKE_BOSS_SLAM_AMOUNT: float = 0.5
+
+
+class Bag:
+	const CAPACITY: int = 99
+	const START_GENERIC: int = 0
+	const MAGNET_RADIUS: float = 3.2
+	const PICKUP_RADIUS: float = 1.0
+	const MAGNET_ACCEL: float = 40.0
+	const MAGNET_MAX_SPEED: float = 14.0
+	const ATTACHED_CUBES_MAX: int = 40
+	const LOOT_LIFETIME: float = 3.0
+	const LOOT_BLINK_TIME: float = 0.8
+	const DROP_LIFETIME: float = 3.0
+	const MINED_LIFETIME: float = 8.0
+	const SCATTER_SPEED_MIN: float = 4.0
+	const SCATTER_SPEED_MAX: float = 6.0
+	## The Relicario is never lost, so RELIC is not listed.
+	const LOSE_ORDER: Array[Types.VoxelKind] = [
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.CRYSTAL,
+		Types.VoxelKind.BRISA,
+	]
+
+
+class Glider:
+	const MIN_VOXELS: int = 8
+	const SPEED: float = 10.5
+	const DURATION_BASE: float = 1.0
+	const DURATION_PER_VOXEL: float = 0.1
+	const DURATION_MAX: float = 7.0
+	const DURATION_MAX_BRISA: float = 8.0
+	const CRYSTAL_WEIGHT: int = 2
+	const BRISA_WEIGHT: int = 2
+	const LIFT_START: float = 0.6
+	const SINK_ACCEL: float = 5.0
+	const SINK_MAX: float = 1.6
+	const WINGS_CUBES_MAX: int = 40
+	## Sizes by total voxels (unweighted). Small starts at MIN_VOXELS.
+	const MEDIUM_MIN_VOXELS: int = 15
+	const LARGE_MIN_VOXELS: int = 25
+	const SMALL_WING_SCALE: float = 0.6
+	const MEDIUM_WING_SCALE: float = 0.8
+	const LARGE_WING_SCALE: float = 1.0
+	const SMALL_TURN_SPEED: float = 1.2
+	const MEDIUM_TURN_SPEED: float = 2.4
+	const LARGE_TURN_SPEED: float = 2.8
+	const SMALL_UPDRAFT_SCALE: float = 0.4
+	const MEDIUM_UPDRAFT_SCALE: float = 0.75
+	const LARGE_UPDRAFT_SCALE: float = 1.0
+	## Above this, the hit is head-on and ends the glide; below, it grabs the wall.
+	const HEAD_ON_NORMAL: float = 0.7
+
+
+class Updraft:
+	const GLIDE_ACCEL: float = 14.0
+	const GLIDE_MAX_UP: float = 6.0
+	const PAUSE_TIMER: bool = true
+	const SPHERE_GRAVITY_SCALE: float = 0.3
+
+
+## Arrays are indexed by Types.BlockId.
+class Blocks:
+	const UNBREAKABLE: int = -1
+	const BLOCK_DAMAGE_RESET: float = 10.0
+	const SOLID: Array[bool] = [
+		false, true, true, true, true, true, true, true, true, true, true, true, true
+	]
+	const STAFF_HITS: Array[int] = [-1, 1, 1, 3, 2, 1, 4, -1, -1, 1, -1, 2, 1]
+	const POUND_HITS: Array[int] = [-1, 1, 1, 3, 2, 1, 5, -1, -1, 1, -1, 2, 1]
+	const DROP_KIND: Array[Types.VoxelKind] = [
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.CRYSTAL,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+		Types.VoxelKind.GENERIC,
+	]
+	const DROP_MIN: Array[int] = [0, 1, 1, 1, 2, 1, 2, 0, 0, 1, 0, 2, 1]
+	const DROP_MAX: Array[int] = [0, 2, 2, 1, 2, 1, 3, 0, 0, 1, 0, 2, 1]
+	## Air is transparent. Fragile reuses the Stone color; the plan gives no hex
+	## for Vent ("dark metal grille"), so it uses a darker RuinMetal.
+	const BASE_COLOR: Array[Color] = [
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color("#5c9e3c"),
+		Color("#7a5232"),
+		Color("#8a8d91"),
+		Color("#8b6a3e"),
+		Color("#3f7d32"),
+		Color("#7fd8ff"),
+		Color("#5b5f66"),
+		Color("#2b2b33"),
+		Color("#8a8d91"),
+		Color("#3a3d42"),
+		Color("#6b4fa3"),
+		Color("#cdb67a"),
+	]
+
+
+## The NOISE table. Not called Noise because that is a native Godot class.
+class NoiseLevel:
+	const PER_STAFF_HIT: float = 1.5
+	const PER_POUND: float = 3.0
+	const PER_BLOCK_BREAK: float = 0.5
+	const MAX: float = 10.0
+	const DECAY: float = 1.0
+	const ALERT_RADIUS_BASE: float = 8.0
+	const ALERT_RADIUS_PER_NOISE: float = 2.0
+	## The HUD ear lights one bar above each threshold.
+	const BAR_1: float = 0.0
+	const BAR_2: float = 3.5
+	const BAR_3: float = 7.0
+
+
+class Staff:
+	const ARM_COST: int = 4
+	const HITS_PER_VOXEL: int = 2
+	const DAMAGE: int = 1
+	const REACH: float = 1.7
+	const ARC: float = deg_to_rad(110.0)
+	const BLOCK_RAY: float = 2.2
+	const BLOCK_RAY_PITCH_MAX: float = deg_to_rad(45.0)
+	const ACTIVE_TIME: float = 0.12
+	const COOLDOWN: float = 0.32
+	const FINISHER_LOOT_MULT: float = 1.5
+
+
+class Attack:
+	const DASH_DAMAGE: int = 1
+	const DASH_REBOUND: float = 6.0
+	## Stomp fall speed and pound radius live in Player.
+	const STOMP_DAMAGE: int = 1
+	const POUND_DAMAGE: int = 2
+	const HITSTOP: float = 0.05
+	const FLASH_TIME: float = 0.08
+
+
+class Enemies:
+	const SOLDIER_HP: int = 3
+	const SOLDIER_PATROL_SPEED: float = 2.5
+	const SOLDIER_CHASE_SPEED: float = 5.5
+	const SOLDIER_DAMAGE: int = 3
+	const SOLDIER_LOOT: int = 5
+	const SOLDIER_SIGHT: float = 14.0
+	const SOLDIER_SIGHT_CONE: float = deg_to_rad(120.0)
+	const SOLDIER_ATTACK_RANGE: float = 1.8
+	const SOLDIER_TELEGRAPH: float = 0.45
+	const SOLDIER_ATTACK_TIME: float = 0.15
+	const SOLDIER_ATTACK_ARC: float = deg_to_rad(90.0)
+	const SOLDIER_ATTACK_REACH: float = 1.6
+	const SOLDIER_ATTACK_COOLDOWN: float = 1.2
+	const SOLDIER_STUN: float = 0.3
+	const SOLDIER_LOSE_SIGHT_TIME: float = 4.0
+
+	const THIEF_HP: int = 2
+	const THIEF_CHASE_SPEED: float = 7.0
+	const THIEF_FLEE_SPEED: float = 9.0
+	const THIEF_STEAL: int = 5
+	const THIEF_LOOT: int = 4
+	const THIEF_SIGHT: float = 10.0
+	const THIEF_ESCAPE_TIME: float = 6.0
+
+	const TURRET_HP: int = 4
+	const TURRET_TURN_SPEED: float = 3.0
+	const TURRET_DAMAGE: int = 3
+	const TURRET_LOOT: int = 5
+	const TURRET_SIGHT: float = 20.0
+	const TURRET_TELEGRAPH: float = 0.4
+	const TURRET_FIRE_INTERVAL: float = 1.8
+	const TURRET_BULLET_SPEED: float = 14.0
+	const TURRET_BULLET_RADIUS: float = 0.25
+	const TURRET_BULLET_LIFETIME: float = 3.0
+
+	const BIRD_HP: int = 2
+	const BIRD_PATROL_SPEED: float = 6.0
+	const BIRD_DIVE_SPEED: float = 16.0
+	const BIRD_DAMAGE: int = 3
+	const BIRD_LOOT: int = 4
+	const BIRD_SIGHT: float = 18.0
+	const BIRD_MIN_AIR_TIME: float = 0.6
+	const BIRD_CIRCLE_RADIUS: float = 8.0
+	const BIRD_CIRCLE_HEIGHT: float = 8.0
+	const BIRD_TELEGRAPH: float = 0.5
+	const BIRD_PREDICT_TIME: float = 0.3
+	const BIRD_COOLDOWN: float = 2.5
+
+	const ELITE_SOLDIER_HP: int = 6
+	const ELITE_SOLDIER_DAMAGE: int = 4
+	const ELITE_TURRET_HP: int = 8
+	const ELITE_TURRET_DAMAGE: int = 4
+	const ELITE_LOOT: int = 10
+	const ELITE_TELEGRAPH_SCALE: float = 0.8
+	const ELITE_SIZE_SCALE: float = 1.25
+
+
+class Boss:
+	const SIZE: Vector3i = Vector3i(7, 10, 7)
+	const TURN_SPEED: float = 0.8
+	const CORE_HP: int = 6
+	const CORE_COUNT: int = 3
+	const CORE_HIT_DROP: int = 2
+	const SLAM_TELEGRAPH: float = 1.0
+	const SLAM_DAMAGE: int = 8
+	const SLAM_RADIUS: float = 3.0
+	const WAVE_SPEED: float = 10.0
+	const WAVE_HEIGHT: float = 0.8
+	const WAVE_RANGE: float = 16.0
+	const WAVE_DAMAGE: int = 5
+	const BURST_COUNT: int = 5
+	const BURST_ARC: float = deg_to_rad(60.0)
+	const BURST_INTERVAL: float = 3.0
+	const BURST_DAMAGE: int = 3
+	const MAX_BIRDS: int = 2
+	const CRUMBLE_TIME: float = 3.0
+	const DEATH_LOOT_GENERIC: int = 40
+	const DEATH_LOOT_CRYSTAL: int = 15
+	const DEATH_LOOT_LIFETIME: float = 6.0
+
+
+## minVoxels is per checkpoint and lives with the level data (03-mapa.md).
+class Checkpoint:
+	const RADIUS: float = 2.5
+
+
+class Map:
+	const CELL: float = 4.0
+	const REVEAL_RADIUS: float = 12.0
+	const BEACON_COST: int = 10
+
+
+class Wheel:
+	const TIME_SCALE: float = 0.25
+	const DEADZONE: float = 0.35
+
+
+class World:
+	const CHUNK: int = 16
+	const SIZE_X: int = 288
+	const SIZE_Y: int = 64
+	const SIZE_Z: int = 128
+	const SEED: int = 1
+
+
+class Quality:
+	const LOW_SCALE_3D: float = 0.75
+	const HIGH_SCALE_3D: float = 1.0
+	const LOW_FOG_DISTANCE: float = 60.0
+	const HIGH_FOG_DISTANCE: float = 110.0
+	const LOW_MAX_PARTICLES: int = 150
+	const HIGH_MAX_PARTICLES: int = 600

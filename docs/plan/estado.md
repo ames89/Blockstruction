@@ -7,7 +7,7 @@ Cambia solo la fila de tu tarea.
 
 | Tarea | Estado | Depende de | Notas |
 |---|---|---|---|
-| T00 Base del repo | pendiente | — | |
+| T00 Base del repo | hecha (#4) | — | |
 | T01 Mundo de bloques | pendiente | T00 | |
 | T02 Movimiento | pendiente | T00 | |
 | T03 Cámara y controles | pendiente | T01, T02 | |
