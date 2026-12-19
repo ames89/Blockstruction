@@ -63,6 +63,14 @@ func get_arg(arg_name: String, default_value: String = "") -> String:
 	return _args.get(arg_name, default_value)
 
 
+## Turns an argument on for tests; an empty value removes it.
+func set_arg(arg_name: String, value: String = FLAG_ON) -> void:
+	if value.is_empty():
+		_args.erase(arg_name)
+	else:
+		_args[arg_name] = value
+
+
 ## Runs a console command and returns the text to show.
 func run_command(text: String) -> String:
 	var words: PackedStringArray = text.strip_edges().split(" ", false)

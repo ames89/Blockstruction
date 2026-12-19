@@ -104,6 +104,38 @@ números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
 | `SHAKE_POUND` | 0.15 s, 0.25 m | |
 | `SHAKE_HURT` | 0.2 s, 0.2 m | |
 | `SHAKE_BOSS_SLAM` | 0.4 s, 0.5 m | |
+| `COLLISION_RADIUS` | 0.3 | m, esfera que impide que la cámara entre en bloques |
+| `COLLISION_PITCH_STEP` | 0.1 | rad; si a `MIN_DISTANCE` aún choca, la cámara sube en pasos así |
+| `DISTANCE_RECOVER_LERP` | 6 | por segundo, al alejarse de nuevo |
+
+## TOUCH — controles táctiles
+
+Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `STICK_RADIUS` / `STICK_KNOB_RADIUS` | 55 / 24 | (prototipo 1) |
+| `STICK_ZONE` | 0.45 | fracción izquierda donde nace el joystick |
+| `LOOK_ZONE` | 0.5 | desde esta fracción, arrastrar gira la cámara |
+| `JUMP_SIZE` / `DASH_SIZE` | 92 / 72 | (prototipo 1) |
+| `ATTACK_SIZE` / `POUND_SIZE` / `INTERACT_SIZE` | 72 / 60 / 64 | GOLPE, ABAJO, USAR |
+| `MENU_SIZE` | 56 | MAPA, FORMA, pausa |
+| `MARGIN` / `GAP` | 24 / 14 | |
+| `IDLE_ALPHA` / `PRESSED_ALPHA` | 0.3 / 0.65 | |
+| `FONT_SIZE` | 14 | |
+| `PORTRAIT_REFERENCE` | 400 | en vertical sin teléfono, el lado corto vale esto |
+| `ANDROID_BASE_DPI` | 160 | dp de Android |
+
+## GAMEPAD y VIEW
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `Gamepad.STICK_DEADZONE` | 0.2 | eje vertical del stick derecho |
+| `View.COLOR_A` / `COLOR_B` | `#f2a93b` / `#fff1d0` | dos tonos de la esfera |
+| `View.TEXTURE_SIZE` | 32 | px |
+| `View.SHADOW_RADIUS` / `SHADOW_ALPHA` | 0.55 / 0.5 | sombra de contacto |
+| `View.SHADOW_MAX_DROP` | 20 | m; más alto no hay sombra |
+| `View.SHADOW_LIFT` | 0.02 | m sobre el suelo |
 
 ## BAG — voxels
 

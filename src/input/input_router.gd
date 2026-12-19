@@ -1,7 +1,47 @@
 extends Node
-## Builds one InputState per physics step. Real devices are added by T03.
+## Builds one InputState per physics step from keyboard, mouse, gamepad and touch.
+## Touch buttons press the same InputMap actions, so they need no extra path here.
+
+const ATTACK: StringName = &"attack"
+const PAUSE: StringName = &"pause"
+
+## Set by TouchControls while they are on screen. The mouse is never captured then.
+var touch_active: bool = false
+var touch_move: Vector2 = Vector2.ZERO
 
 var _override: Types.InputState = null
+var _look: Vector2 = Vector2.ZERO  ## radians piled up from mouse and touch
+var _attack_queued: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _input(event: InputEvent) -> void:
+	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion != null:
+		if captured:
+			add_look(motion.screen_relative, Cfg.Camera.MOUSE_SENS)
+		return
+	if event.is_action_pressed(PAUSE) and captured:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# A click only attacks once the mouse is captured: the first click captures,
+	# and clicks emulated from touches must not attack.
+	if event.is_action_pressed(ATTACK) and (captured or not event is InputEventMouseButton):
+		_attack_queued = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.pressed and not touch_active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Turns the camera by a drag in pixels.
+func add_look(pixels: Vector2, sensitivity: float) -> void:
+	_look += Vector2(-pixels.x, pixels.y) * sensitivity
 
 
 ## Makes read() return this state until clear_override(). Used by tests.
@@ -16,9 +56,57 @@ func clear_override() -> void:
 
 ## The input of this physics step. Call once per step.
 func read() -> Types.InputState:
-	var state: Types.InputState = Types.InputState.new()
+	var state: Types.InputState = _read_devices()
 	if _override == null:
 		return state
+	return _consume_override()
+
+
+func _read_devices() -> Types.InputState:
+	var state: Types.InputState = Types.InputState.new()
+	var keys: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	state.move = (keys + touch_move).limit_length(1.0)
+	state.cam_delta = _look + _rotation_from_axes() / Engine.physics_ticks_per_second
+	state.jump_held = Input.is_action_pressed(&"jump")
+	state.jump_pressed = Input.is_action_just_pressed(&"jump")
+	state.dash_held = Input.is_action_pressed(&"dash")
+	state.dash_pressed = Input.is_action_just_pressed(&"dash")
+	state.attack_pressed = _attack_queued
+	state.pound_pressed = Input.is_action_just_pressed(&"pound")
+	state.interact_pressed = Input.is_action_just_pressed(&"interact")
+	state.wheel_held = Input.is_action_pressed(&"wheel")
+	if Input.is_action_just_pressed(&"form_1"):
+		state.quick_form = 1
+	elif Input.is_action_just_pressed(&"form_2"):
+		state.quick_form = 2
+	state.map_pressed = Input.is_action_just_pressed(&"map")
+	state.pause_pressed = Input.is_action_just_pressed(PAUSE)
+	state.respawn_pressed = Input.is_action_just_pressed(&"respawn")
+	_look = Vector2.ZERO
+	_attack_queued = false
+	return state
+
+
+## Q/E and the right stick, in radians per second.
+func _rotation_from_axes() -> Vector2:
+	var turn: float = 0.0
+	var tilt: float = 0.0
+	for device: int in Input.get_connected_joypads():
+		var y: float = Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y)
+		if absf(y) > Cfg.Gamepad.STICK_DEADZONE:
+			tilt = y * Cfg.Camera.GAMEPAD_ROTATE_SPEED
+		var x: float = Input.get_joy_axis(device, JOY_AXIS_RIGHT_X)
+		if absf(x) > Cfg.Gamepad.STICK_DEADZONE:
+			turn = -x * Cfg.Camera.GAMEPAD_ROTATE_SPEED
+	if Input.is_physical_key_pressed(KEY_Q):
+		turn = Cfg.Camera.KEY_ROTATE_SPEED
+	elif Input.is_physical_key_pressed(KEY_E):
+		turn = -Cfg.Camera.KEY_ROTATE_SPEED
+	return Vector2(turn, tilt)
+
+
+func _consume_override() -> Types.InputState:
+	var state: Types.InputState = Types.InputState.new()
 	state.move = _override.move
 	state.cam_delta = _override.cam_delta
 	state.jump_held = _override.jump_held

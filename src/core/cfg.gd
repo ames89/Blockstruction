@@ -83,6 +83,47 @@ class Camera:
 	const SHAKE_HURT_AMOUNT: float = 0.2
 	const SHAKE_BOSS_SLAM_TIME: float = 0.4
 	const SHAKE_BOSS_SLAM_AMOUNT: float = 0.5
+	## Radius of the sphere cast that keeps the camera out of blocks.
+	const COLLISION_RADIUS: float = 0.3
+	const COLLISION_PITCH_STEP: float = 0.1
+	const DISTANCE_RECOVER_LERP: float = 6.0
+
+
+## Sizes in screen units (dp on phones, pixels on a landscape PC).
+class Touch:
+	const STICK_RADIUS: float = 55.0
+	const STICK_KNOB_RADIUS: float = 24.0
+	const STICK_ZONE: float = 0.45
+	const LOOK_ZONE: float = 0.5
+	const JUMP_SIZE: float = 92.0
+	const DASH_SIZE: float = 72.0
+	const ATTACK_SIZE: float = 72.0
+	const POUND_SIZE: float = 60.0
+	const INTERACT_SIZE: float = 64.0
+	const MENU_SIZE: float = 56.0
+	const MARGIN: float = 24.0
+	const GAP: float = 14.0
+	const IDLE_ALPHA: float = 0.3
+	const PRESSED_ALPHA: float = 0.65
+	const FONT_SIZE: float = 14.0
+	## Portrait without a phone (--touch on PC): the short side counts as this.
+	const PORTRAIT_REFERENCE: float = 400.0
+	const ANDROID_BASE_DPI: float = 160.0
+
+
+class Gamepad:
+	const STICK_DEADZONE: float = 0.2
+
+
+## Looks of the sphere.
+class View:
+	const COLOR_A: Color = Color("#f2a93b")
+	const COLOR_B: Color = Color("#fff1d0")
+	const TEXTURE_SIZE: int = 32
+	const SHADOW_RADIUS: float = 0.55
+	const SHADOW_ALPHA: float = 0.5
+	const SHADOW_MAX_DROP: float = 20.0
+	const SHADOW_LIFT: float = 0.02
 
 
 class Bag:
