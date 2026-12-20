@@ -34,8 +34,8 @@ pelear con voxels como vida y munición?**
 
 ## Fuera de alcance (capítulos siguientes)
 
-Taller, carro, bote, tanque, taladro, avión, voxels de metal, madera y goma, lanzar voxels como puente, restaurar zonas, el
-Vacío como mecánica, mapas falsos, modos contrarreloj, arena y retos, voces
+Taller, carro, bote, tanque, taladro, avión, voxels de metal, madera y goma,
+lanzar voxels como puente, restaurar zonas, el Vacío como mecánica, mapas falsos, modos contrarreloj, arena y retos, voces
 grabadas, música, consolas.
 
 ## Motor y stack

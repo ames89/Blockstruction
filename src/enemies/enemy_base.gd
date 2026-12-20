@@ -307,7 +307,7 @@ func _fire(player: PlayerBody) -> void:
 	var turret: TurretBrain = brain as TurretBrain
 	var muzzle: Vector3 = (
 		global_position
-		+ Vector3.UP * 0.4 * _scale()
+		+ Vector3.UP * Cfg.Enemies.TURRET_MUZZLE_HEIGHT * _scale()
 		+ TurretBrain.direction_of(turret.yaw) * Cfg.Enemies.TURRET_MUZZLE * _scale()
 	)
 	var bullet: TurretBullet = TurretBullet.new()
@@ -323,14 +323,14 @@ func _update_visuals(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	var glow: float = 0.0
 	if _flash > 0.0:
-		glow = 3.0
+		glow = Cfg.Enemies.FLASH_GLOW
 	elif brain.telegraph:
-		glow = 1.5
+		glow = Cfg.Enemies.TELEGRAPH_GLOW
 	_material.emission_energy_multiplier = glow
 	if brain is ThiefBrain:
 		var buried: bool = brain.state == ThiefBrain.State.BURIED
-		_sink = move_toward(_sink, 1.0 if buried else 0.0, delta * 6.0)
-		_parts.root.position.y = -_sink * Cfg.Enemies.THIEF_HEIGHT * 0.6
+		_sink = move_toward(_sink, 1.0 if buried else 0.0, delta * Cfg.Enemies.BURY_SPEED)
+		_parts.root.position.y = -_sink * Cfg.Enemies.THIEF_HEIGHT * Cfg.Enemies.BURY_DEPTH
 	elif brain is TurretBrain:
 		_parts.barrel.rotation.y = (brain as TurretBrain).yaw
 	elif brain is BirdBrain:

@@ -423,6 +423,11 @@ class Enemies:
 	const BIRD_CIRCLE_PULL: float = 2.0  ## 1/s, how hard the bird is pulled back onto its circle
 	const LOS_EYE_HEIGHT: float = 0.4  ## m above the center where sight rays start
 	const FRAGMENT_RADIUS: float = 0.8  ## m, pickup radius of a fragment
+	const FLASH_GLOW: float = 3.0  ## emission when hit
+	const TELEGRAPH_GLOW: float = 1.5  ## emission while an attack is announced
+	const BURY_SPEED: float = 6.0  ## 1/s, how fast the thief sinks or rises
+	const BURY_DEPTH: float = 0.6  ## fraction of its height the thief sinks
+	const TURRET_MUZZLE_HEIGHT: float = 0.4  ## m above the center where bullets leave
 	const FRAGMENT_SIZE: float = 0.45  ## m, side of the fragment cube
 	const FRAGMENT_COLOR: Color = Color(1.0, 0.35, 0.9)
 	const ELITE_COLOR: Color = Color(0.16, 0.16, 0.2)

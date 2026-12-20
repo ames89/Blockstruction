@@ -467,6 +467,9 @@ el mundo, su máscara es 0 y vuela moviendo `global_position`):
 | `BIRD_CIRCLE_PULL` | 2.0 | 1/s, atracción al círculo; el Ave va por la tangente y se corrige al radio y la altura. El nodo se coloca en el ancla y el Ave empieza ya arriba |
 | `LOS_EYE_HEIGHT` | 0.4 | m sobre el centro, de donde sale el rayo de visión |
 | `FRAGMENT_RADIUS` / `FRAGMENT_SIZE` / `FRAGMENT_COLOR` | 0.8 / 0.45 / `#ff59e6` | el fragmento, sin tiempo de vida |
+| `FLASH_GLOW` / `TELEGRAPH_GLOW` | 3.0 / 1.5 | brillo al recibir daño / al avisar un ataque |
+| `BURY_SPEED` / `BURY_DEPTH` | 6 / 0.6 | 1/s, velocidad con que el Ladrón se hunde; fracción de su alto que se hunde |
+| `TURRET_MUZZLE_HEIGHT` | 0.4 | m sobre el centro, de donde sale la bala |
 | `ELITE_COLOR` | `#292933` | gris oscuro del élite |
 | `BULLET_SIZE` / `BULLET_COLOR` | 0.3 / `#ff9926` | cubo de la bala |
 | `DEATH_HEIGHT` | 0.3 | m sobre el centro de donde estalla el botín |
