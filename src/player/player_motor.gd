@@ -5,7 +5,7 @@ extends RefCounted
 
 enum State { GROUND, AIR, DASH, WALL_SLIDE, POUND, GLIDE, HURT, DEAD }
 
-enum Event { JUMPED, DASHED, WALL_JUMPED, LANDED, POUNDED }
+enum Event { JUMPED, DASHED, WALL_JUMPED, LANDED, POUNDED, GLIDE_STARTED, GLIDE_ENDED }
 
 ## Absorbs float error when a timer is compared with a window.
 const EPSILON: float = 0.0001
@@ -17,17 +17,23 @@ class Contacts:
 	var floor_normal: Vector3 = Vector3.UP
 	var wall_normal: Vector3 = Vector3.ZERO  ## zero when touching no wall
 	var on_ceiling: bool = false
+	## Falling onto a floor that the jump buffer will still reach: the press is an
+	## early jump, not a request to open the wings.
+	var floor_soon: bool = false
 
 
 class Result:
 	var velocity: Vector3 = Vector3.ZERO  ## velocity to move with during this step
 	var events: Array[Event] = []
 	var landed_speed: float = 0.0  ## downward speed, with LANDED
+	var glide_ended_reason: String = ""
 
 
 var state: State = State.AIR
 var velocity: Vector3 = Vector3.ZERO
 var air_dashes: int = Cfg.Player.AIR_DASHES
+var air_glides: int = Cfg.Glider.AIR_GLIDES  ## recharges like the air dash
+var glider: PlayerGlider = PlayerGlider.new()
 
 var _jump_buffer: float = 0.0
 var _dash_buffer: float = 0.0
@@ -47,13 +53,20 @@ var _pound_cooldown: float = 0.0
 var _pound_falling: bool = false
 var _pound_invuln: float = 0.0
 var _hurt_lock: float = 0.0
+var _glider_unlocked: bool = false
+var _glider_generic: int = 0
+var _glider_crystal: int = 0
+var _glider_brisa: int = 0
+var _updraft_count: int = 0
 
 
-## Back to a standing start, for respawns and tests.
+## Back to a standing start, for respawns and tests. Keeps the updraft count: the
+## areas own it, and they report the exit when the body teleports out.
 func reset() -> void:
 	state = State.AIR
 	velocity = Vector3.ZERO
 	air_dashes = Cfg.Player.AIR_DASHES
+	air_glides = Cfg.Glider.AIR_GLIDES
 	_jump_buffer = 0.0
 	_dash_buffer = 0.0
 	_time_since_floor = INF
@@ -69,10 +82,38 @@ func reset() -> void:
 	_pound_falling = false
 	_pound_invuln = 0.0
 	_hurt_lock = 0.0
+	_glider_unlocked = false
+	_glider_generic = 0
+	_glider_crystal = 0
+	_glider_brisa = 0
+	glider.reset()
+
+
+func set_glider_unlocked(unlocked: bool) -> void:
+	_glider_unlocked = unlocked
+
+
+func set_glider_inventory(generic: int, crystal: int = 0, brisa: int = 0) -> void:
+	_glider_generic = maxi(0, generic)
+	_glider_crystal = maxi(0, crystal)
+	_glider_brisa = maxi(0, brisa)
+
+
+func enter_updraft() -> void:
+	_updraft_count += 1
+
+
+func exit_updraft() -> void:
+	_updraft_count = maxi(0, _updraft_count - 1)
+
+
+func is_in_updraft() -> bool:
+	return _updraft_count > 0
 
 
 ## Starts hurt knockback: ignores player input until HURT_LOCK_TIME expires.
 func apply_hurt(knockback: Vector3) -> void:
+	glider.end()
 	state = State.HURT
 	velocity = knockback
 	_hurt_lock = Cfg.Player.HURT_LOCK_TIME
@@ -95,6 +136,7 @@ func is_attack_invulnerable() -> bool:
 
 ## Throws the sphere back after a hit, cancelling a pound and any jump in progress.
 func knock_back(push: Vector3) -> void:
+	glider.end()
 	state = State.AIR
 	velocity = push
 	_pound_hang = 0.0
@@ -105,6 +147,7 @@ func knock_back(push: Vector3) -> void:
 
 
 func kill() -> void:
+	glider.end()
 	state = State.DEAD
 	velocity = Vector3.ZERO
 
@@ -113,8 +156,7 @@ func step(
 	input: Types.InputState, delta: float, contacts: Contacts, cam_yaw: float = 0.0
 ) -> Result:
 	var result: Result = Result.new()
-	# GLIDE (T05) is not implemented yet. HURT is unused: a hit goes back to AIR
-	# through knock_back(). DEAD never moves.
+	# HURT is handled via _hurt_lock. DEAD never moves.
 	if state == State.DEAD:
 		return result
 
@@ -131,31 +173,34 @@ func step(
 		return result
 
 	var wish: Vector3 = _wish_direction(input.move, cam_yaw)
-	var grounded: bool = _is_grounded(contacts)
-	_try_jump(grounded, result)
-	if _try_pound(input, delta, result):
-		return result
-	_try_dash(grounded, wish, cam_yaw, result)
-	if state == State.DASH:
-		_step_dash(delta, result)
-		return result
-
-	_move_horizontal(wish, grounded, delta)
-	var old_vy: float = velocity.y
-	if _is_grounded(contacts):
-		state = State.GROUND
-		velocity.y = 0.0
-		old_vy = 0.0
+	if state == State.GLIDE:
+		_step_glide(input, delta, contacts, wish, cam_yaw, result)
 	else:
-		state = State.AIR
-		old_vy = _apply_jump_cut(input, old_vy)
-		velocity.y = maxf(old_vy - _gravity(input) * delta, -Cfg.Player.MAX_FALL_SPEED)
-		if _wall_is_usable() and _time_since_wall <= 0.0 and velocity.y < 0.0:
-			state = State.WALL_SLIDE
-			velocity.y = maxf(velocity.y, -Cfg.Player.WALL_SLIDE_MAX_FALL)
-			old_vy = maxf(old_vy, -Cfg.Player.WALL_SLIDE_MAX_FALL)
-	# The average of the old and new speed gives exact jump heights.
-	result.velocity = Vector3(velocity.x, (old_vy + velocity.y) * 0.5, velocity.z)
+		var grounded: bool = _is_grounded(contacts)
+		_try_jump(grounded, result)
+		if _try_open_wings(contacts, wish, cam_yaw, result):
+			return result
+		if not _try_pound(input, delta, result):
+			_try_dash(grounded, wish, cam_yaw, result)
+			if state == State.DASH:
+				_step_dash(delta, result)
+			else:
+				_move_horizontal(wish, grounded, delta)
+				var old_vy: float = velocity.y
+				if _is_grounded(contacts):
+					state = State.GROUND
+					velocity.y = 0.0
+					old_vy = 0.0
+				else:
+					state = State.AIR
+					old_vy = _apply_jump_cut(input, old_vy)
+					velocity.y = maxf(old_vy - _gravity(input) * delta, -Cfg.Player.MAX_FALL_SPEED)
+					if _wall_is_usable() and _time_since_wall <= 0.0 and velocity.y < 0.0:
+						state = State.WALL_SLIDE
+						velocity.y = maxf(velocity.y, -Cfg.Player.WALL_SLIDE_MAX_FALL)
+						old_vy = maxf(old_vy, -Cfg.Player.WALL_SLIDE_MAX_FALL)
+				# The average of the old and new speed gives exact jump heights.
+				result.velocity = Vector3(velocity.x, (old_vy + velocity.y) * 0.5, velocity.z)
 	return result
 
 
@@ -184,7 +229,7 @@ func _read_contacts(contacts: Contacts, result: Result) -> void:
 		_wall_normal = contacts.wall_normal
 		_time_since_wall = 0.0
 		var into: float = velocity.dot(_wall_normal)
-		if into < 0.0:
+		if into < 0.0 and state != State.GLIDE:
 			velocity -= _wall_normal * into
 	if not _is_grounded(contacts):
 		return
@@ -194,6 +239,7 @@ func _read_contacts(contacts: Contacts, result: Result) -> void:
 	_time_since_floor = 0.0
 	if state != State.DASH:
 		air_dashes = Cfg.Player.AIR_DASHES
+		air_glides = Cfg.Glider.AIR_GLIDES
 
 
 ## A floor contact does not count while moving up: the body is leaving it.
@@ -228,6 +274,7 @@ func _try_jump(grounded: bool, result: Result) -> void:
 		_time_since_wall = INF
 		_time_since_jump = INF
 		air_dashes = Cfg.Player.AIR_DASHES
+		air_glides = Cfg.Glider.AIR_GLIDES
 		result.events.append(Event.WALL_JUMPED)
 	else:
 		return
@@ -280,19 +327,23 @@ func _try_dash(grounded: bool, wish: Vector3, cam_yaw: float, result: Result) ->
 		if air_dashes <= 0:
 			return
 		air_dashes -= 1
-	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
-	if wish != Vector3.ZERO:
-		_dash_direction = wish.normalized()
-	elif flat.length() >= Cfg.Player.DASH_DIR_MIN_SPEED:
-		_dash_direction = flat.normalized()
-	else:
-		_dash_direction = Vector3.FORWARD.rotated(Vector3.UP, cam_yaw)
+	_dash_direction = _aim_direction(wish, cam_yaw)
 	state = State.DASH
 	_dash_time = Cfg.Player.DASH_TIME
 	_dash_cooldown = Cfg.Player.DASH_COOLDOWN
 	_dash_buffer = 0.0
 	_time_since_jump = INF
 	result.events.append(Event.DASHED)
+
+
+## Where a dash or a glide starts: input, then movement, then camera.
+func _aim_direction(wish: Vector3, cam_yaw: float) -> Vector3:
+	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	if wish != Vector3.ZERO:
+		return wish.normalized()
+	if flat.length() >= Cfg.Player.DASH_DIR_MIN_SPEED:
+		return flat.normalized()
+	return Vector3.FORWARD.rotated(Vector3.UP, cam_yaw)
 
 
 func _step_dash(delta: float, result: Result) -> void:
@@ -303,6 +354,111 @@ func _step_dash(delta: float, result: Result) -> void:
 		velocity *= Cfg.Player.DASH_EXIT_KEEP
 		_dash_invuln = Cfg.Player.DASH_INVULN_EXTRA
 		state = State.AIR
+
+
+## Double jump: a jump press in the air that _try_jump() could not use. The press
+## stays in the buffer, so touching a floor or wall right away still jumps.
+func _try_open_wings(contacts: Contacts, wish: Vector3, cam_yaw: float, result: Result) -> bool:
+	if _jump_buffer <= 0.0 or state == State.DASH or not _glider_unlocked or air_glides <= 0:
+		return false
+	var near_wall: bool = _time_since_wall <= Cfg.Player.WALL_JUMP_WINDOW + EPSILON
+	if _is_grounded(contacts) or contacts.floor_soon or near_wall:
+		return false
+	if not glider.start(_glider_generic, _glider_crystal, _glider_brisa):
+		return false
+	air_glides -= 1
+	velocity = _aim_direction(wish, cam_yaw) * Cfg.Glider.SPEED
+	velocity.y = Cfg.Glider.LIFT_START
+	_time_since_jump = INF
+	state = State.GLIDE
+	result.events.append(Event.GLIDE_STARTED)
+	result.velocity = velocity
+	return true
+
+
+func _step_glide(
+	input: Types.InputState,
+	delta: float,
+	contacts: Contacts,
+	wish: Vector3,
+	cam_yaw: float,
+	result: Result
+) -> void:
+	if _is_grounded(contacts):
+		_end_glide(PlayerGlider.EndReason.FLOOR, result)
+		state = State.GROUND
+		velocity.y = 0.0
+		result.velocity = velocity
+		return
+	if input.jump_pressed:
+		_end_glide(PlayerGlider.EndReason.JUMP, result)
+		state = State.AIR
+		_jump_buffer = 0.0
+		_time_since_wall = INF
+		result.velocity = velocity
+		return
+	if input.pound_pressed and _pound_cooldown <= 0.0:
+		_end_glide(PlayerGlider.EndReason.POUND, result)
+		state = State.AIR
+		_time_since_floor = INF
+		_try_pound(input, delta, result)
+		return
+	_try_dash(false, wish, cam_yaw, result)
+	if state == State.DASH:
+		_end_glide(PlayerGlider.EndReason.DASH, result)
+		_step_dash(delta, result)
+		return
+	if _glide_hits_wall(contacts, result):
+		return
+	if not glider.step(delta, is_in_updraft()):
+		_end_glide(PlayerGlider.EndReason.TIME, result)
+		state = State.AIR
+		result.velocity = velocity
+		return
+
+	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var facing: Vector3 = flat.normalized() if flat.length_squared() > 0.0001 else Vector3.FORWARD
+	if wish != Vector3.ZERO:
+		var wanted: Vector3 = wish.normalized()
+		var max_turn: float = glider.turn_speed * delta
+		var signed: float = facing.signed_angle_to(wanted, Vector3.UP)
+		facing = facing.rotated(Vector3.UP, clampf(signed, -max_turn, max_turn)).normalized()
+	flat = facing * Cfg.Glider.SPEED
+	velocity.x = flat.x
+	velocity.z = flat.z
+
+	var old_vy: float = velocity.y
+	if is_in_updraft():
+		var max_up: float = Cfg.Updraft.GLIDE_MAX_UP * glider.updraft_scale
+		velocity.y = minf(old_vy + Cfg.Updraft.GLIDE_ACCEL * delta, max_up)
+	else:
+		velocity.y = maxf(old_vy - Cfg.Glider.SINK_ACCEL * delta, -Cfg.Glider.SINK_MAX)
+	result.velocity = Vector3(velocity.x, (old_vy + velocity.y) * 0.5, velocity.z)
+
+
+## Head-on ends in the air; sideways grabs the wall, ready for a wall jump.
+func _glide_hits_wall(contacts: Contacts, result: Result) -> bool:
+	var wall: Vector3 = contacts.wall_normal
+	if wall == Vector3.ZERO:
+		return false
+	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var head_on: bool = -flat.normalized().dot(wall) > Cfg.Glider.HEAD_ON_NORMAL
+	velocity -= wall * minf(velocity.dot(wall), 0.0)
+	if head_on:
+		_end_glide(PlayerGlider.EndReason.WALL, result)
+		state = State.AIR
+	else:
+		_end_glide(PlayerGlider.EndReason.WALL_SIDE, result)
+		state = State.WALL_SLIDE
+		velocity.y = maxf(velocity.y, -Cfg.Player.WALL_SLIDE_MAX_FALL)
+	result.velocity = velocity
+	return true
+
+
+func _end_glide(reason: PlayerGlider.EndReason, result: Result) -> void:
+	glider.end()
+	result.events.append(Event.GLIDE_ENDED)
+	result.glide_ended_reason = PlayerGlider.reason_text(reason)
 
 
 func _move_horizontal(wish: Vector3, grounded: bool, delta: float) -> void:
@@ -333,4 +489,7 @@ func _gravity(input: Types.InputState) -> float:
 	var holding: bool = (
 		input.jump_held and velocity.y > 0.0 and _time_since_jump < Cfg.Player.JUMP_HOLD_TIME
 	)
-	return Cfg.Player.GRAVITY * (Cfg.Player.JUMP_HOLD_GRAVITY_SCALE if holding else 1.0)
+	var base: float = Cfg.Player.GRAVITY
+	if is_in_updraft():
+		base *= Cfg.Updraft.SPHERE_GRAVITY_SCALE
+	return base * (Cfg.Player.JUMP_HOLD_GRAVITY_SCALE if holding else 1.0)

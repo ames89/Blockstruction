@@ -1,10 +1,13 @@
 extends Node3D
 ## The visible sphere: rolls with the distance travelled and casts a contact shadow.
 
+var _squash: Node3D = Node3D.new()  ## flattens along world up, whatever the roll
 var _ball: MeshInstance3D = MeshInstance3D.new()
 var _cubes: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _cube_positions: Array[Vector3] = []
 var _shadow: MeshInstance3D = MeshInstance3D.new()
+var _glide_wings: MultiMeshInstance3D = MultiMeshInstance3D.new()
+var _wings_open: float = 0.0  ## 0 = sphere, 1 = wings
 var _last_position: Vector3 = Vector3.ZERO
 var _blink_time: float = 0.0
 
@@ -14,6 +17,7 @@ var _blink_time: float = 0.0
 func _ready() -> void:
 	_build_ball()
 	_build_cubes()
+	_build_glide_wings()
 	_build_shadow()
 	_last_position = _body.global_position
 
@@ -21,9 +25,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var travel: Vector3 = _body.global_position - _last_position
 	_last_position = _body.global_position
-	_roll(Vector3(travel.x, 0.0, travel.z))
+	if _body.motor.state != PlayerMotor.State.GLIDE:
+		_roll(Vector3(travel.x, 0.0, travel.z))
 	_place_shadow()
 	_update_cubes()
+	_update_glide(delta)
 	_update_blink(delta)
 
 
@@ -33,7 +39,7 @@ func _roll(travel: Vector3) -> void:
 	if is_zero_approx(length) or length > Cfg.Player.RADIUS * 2.0:
 		return
 	var axis: Vector3 = Vector3.UP.cross(travel / length).normalized()
-	_ball.global_basis = Basis(axis, length / Cfg.Player.RADIUS) * _ball.global_basis
+	_ball.basis = (Basis(axis, length / Cfg.Player.RADIUS) * _ball.basis).orthonormalized()
 
 
 func _place_shadow() -> void:
@@ -59,7 +65,9 @@ func _build_ball() -> void:
 	mesh.material = material
 	_ball.name = "Ball"
 	_ball.mesh = mesh
-	add_child(_ball)
+	_squash.name = "Squash"
+	_squash.add_child(_ball)
+	add_child(_squash)
 
 
 func _build_cubes() -> void:
@@ -101,6 +109,70 @@ func _update_cubes() -> void:
 			color = Cfg.Bag.CRYSTAL_COLOR
 		elif i < crystal_count + brisa_count:
 			color = Cfg.Bag.BRISA_COLOR
+		mm.set_instance_color(i, color)
+
+
+func _build_glide_wings() -> void:
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3.ONE * Cfg.View.ATTACHED_CUBE_SIZE
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	box.material = mat
+	var mm: MultiMesh = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = box
+	mm.instance_count = 0
+	_glide_wings.name = "GlideWings"
+	_glide_wings.multimesh = mm
+	_glide_wings.visible = false
+	add_child(_glide_wings)
+
+
+## The attached cubes travel between the ball and the wings while these open or close.
+func _update_glide(delta: float) -> void:
+	var gliding: bool = _body.motor.state == PlayerMotor.State.GLIDE
+	_wings_open = move_toward(
+		_wings_open, 1.0 if gliding else 0.0, delta / Cfg.Glider.TRANSITION_TIME
+	)
+	_squash.scale = Vector3(1.0, lerpf(1.0, Cfg.Glider.FLATTEN_Y, _wings_open), 1.0)
+	_glide_wings.visible = _wings_open > 0.0
+	_cubes.visible = not _glide_wings.visible
+	if not _glide_wings.visible:
+		return
+	var flat_vel: Vector3 = Vector3(_body.motor.velocity.x, 0.0, _body.motor.velocity.z)
+	if gliding and flat_vel.length_squared() > 0.0001:
+		_glide_wings.rotation = Vector3(0.0, atan2(-flat_vel.x, -flat_vel.z), 0.0)
+	_place_wing_cubes(_body.motor.glider)
+
+
+func _place_wing_cubes(glider: PlayerGlider) -> void:
+	var count: int = mini(glider.total_voxels, Cfg.Glider.WINGS_CUBES_MAX)
+	var mm: MultiMesh = _glide_wings.multimesh
+	if mm.instance_count != count:
+		mm.instance_count = count
+	var cols: int = Cfg.Glider.WING_COLS
+	var rows: int = maxi(1, ceili(float(count) / float(cols * 2)))
+	var cube_basis: Basis = Basis.from_scale(
+		Vector3.ONE * lerpf(1.0, glider.wing_scale, _wings_open)
+	)
+	for i: int in count:
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var pair: int = i >> 1
+		var col: int = pair % cols
+		var row: int = pair / cols
+		var span: float = float(col) * Cfg.Glider.WING_SPAN_STEP * glider.wing_scale
+		var x: float = side * (Cfg.Glider.WING_SPAN_BASE + span)
+		var from_middle: float = float(row) - float(rows - 1) * 0.5
+		var z: float = from_middle * Cfg.Glider.WING_ROW_STEP * glider.wing_scale
+		var at: Vector3 = _cube_positions[i].lerp(Vector3(x, 0.0, z), _wings_open)
+		mm.set_instance_transform(i, Transform3D(cube_basis, at))
+		var is_edge: bool = col == cols - 1 or i >= count - 2
+		var color: Color = Cfg.Bag.GENERIC_COLOR
+		if glider.brisa_count > 0:
+			color = Cfg.Glider.BRISA_EDGE_COLOR if is_edge else Cfg.Glider.BRISA_WING_COLOR
+		elif i < glider.crystal_count:
+			color = Cfg.Bag.CRYSTAL_COLOR
 		mm.set_instance_color(i, color)
 
 

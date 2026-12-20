@@ -67,3 +67,19 @@ func _jump_height(held: bool) -> float:
 		_step()
 		top = maxf(top, position.y)
 	return top
+
+
+func _unlock(generic: int = 20) -> void:
+	motor.set_glider_unlocked(true)
+	motor.set_glider_inventory(generic)
+
+
+func _open_glider(
+	generic: int, crystal: int = 0, brisa: int = 0, dir: Vector2 = Vector2.RIGHT
+) -> void:
+	motor.set_glider_unlocked(true)
+	motor.set_glider_inventory(generic, crystal, brisa)
+	_leave_floor()
+	input.move = dir
+	_press_jump()
+	_step()

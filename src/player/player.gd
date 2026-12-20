@@ -24,6 +24,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_hurt_invuln = maxf(_hurt_invuln - delta, 0.0)
 	last_input = InputRouter.read()
+	motor.set_glider_unlocked(Game.has_flag("glider_unlocked"))
+	motor.set_glider_inventory(Game.bag.generic, Game.bag.crystal, Game.bag.brisa)
+	_contacts.floor_soon = _is_floor_soon()
 	var result: PlayerMotor.Result = motor.step(last_input, delta, _contacts, cam_yaw)
 	_emit_events(result)
 
@@ -44,7 +47,10 @@ func _physics_process(delta: float) -> void:
 
 ## Back to a standing start at a point, without keeping any speed.
 func respawn_at(at: Vector3) -> void:
+	var was_gliding: bool = motor.state == PlayerMotor.State.GLIDE
 	motor.reset()
+	if was_gliding:
+		_emit_glide_ended(PlayerGlider.EndReason.RESPAWN)
 	velocity = Vector3.ZERO
 	global_position = at
 	_step_time = 0.0
@@ -62,8 +68,11 @@ func hurt(amount: int, from: Vector3) -> bool:
 		return false
 	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
 		return false
+	var was_gliding: bool = motor.state == PlayerMotor.State.GLIDE
 	if Game.bag.total() == 0:
 		motor.kill()
+		if was_gliding:
+			_emit_glide_ended(PlayerGlider.EndReason.HURT)
 		EventBus.died.emit("hit")
 		return true
 	var lost: Dictionary = Game.bag.remove(amount)
@@ -77,11 +86,18 @@ func hurt(amount: int, from: Vector3) -> bool:
 	else:
 		away = away.normalized()
 	motor.apply_hurt(away * Cfg.Player.HURT_KNOCKBACK_H + Vector3.UP * Cfg.Player.HURT_KNOCKBACK_V)
+	if was_gliding:
+		_emit_glide_ended(PlayerGlider.EndReason.HURT)
 	velocity = motor.velocity
 	_contacts.on_floor = false
 	_hurt_invuln = Cfg.Player.HURT_INVULN
 	EventBus.hurt.emit(amount)
 	return true
+
+
+## For glides cut short from outside the motor's step().
+func _emit_glide_ended(reason: PlayerGlider.EndReason) -> void:
+	EventBus.glide_ended.emit(PlayerGlider.reason_text(reason))
 
 
 func _emit_events(result: PlayerMotor.Result) -> void:
@@ -97,6 +113,10 @@ func _emit_events(result: PlayerMotor.Result) -> void:
 				EventBus.landed.emit(result.landed_speed)
 			PlayerMotor.Event.POUNDED:
 				EventBus.pounded.emit(global_position + Vector3.DOWN * Cfg.Player.RADIUS)
+			PlayerMotor.Event.GLIDE_STARTED:
+				EventBus.glide_started.emit()
+			PlayerMotor.Event.GLIDE_ENDED:
+				EventBus.glide_ended.emit(result.glide_ended_reason)
 
 
 func _gather_contacts() -> void:
@@ -111,6 +131,15 @@ func _gather_contacts() -> void:
 			var flat: Vector3 = Vector3(normal.x, 0.0, normal.z)
 			if flat.length() >= Cfg.Player.WALL_MIN_NORMAL_H:
 				_contacts.wall_normal = flat.normalized()
+
+
+## Whether the fall reaches a floor before a jump pressed now leaves the buffer.
+func _is_floor_soon() -> bool:
+	if _contacts.on_floor or motor.velocity.y > 0.0:
+		return false
+	var time: float = Cfg.Player.JUMP_BUFFER
+	var drop: float = -motor.velocity.y * time + 0.5 * Cfg.Player.GRAVITY * time * time
+	return test_move(global_transform, Vector3.DOWN * drop)
 
 
 func _leaves_floor(result: PlayerMotor.Result) -> bool:
@@ -174,5 +203,8 @@ func _advance_step_up(delta: float) -> void:
 func _check_fall() -> void:
 	if global_position.y >= Cfg.Player.KILL_Y or motor.state == PlayerMotor.State.DEAD:
 		return
+	var was_gliding: bool = motor.state == PlayerMotor.State.GLIDE
 	motor.kill()
+	if was_gliding:
+		_emit_glide_ended(PlayerGlider.EndReason.RESPAWN)
 	EventBus.died.emit("fall")
