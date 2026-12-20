@@ -9,6 +9,8 @@ var _rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Hud.SEED_OFFSET)
 @onready var _panel: Control = $Container
 @onready var _count_label: Label = $Container/MainRow/CountLabel
 @onready var _extra_label: Label = $Container/ExtraLabel
+@onready var _staff_label: Label = $Container/StaffMessage
+@onready var _noise_label: Label = $Container/NoiseLabel
 
 
 func _ready() -> void:
@@ -47,6 +49,23 @@ func _refresh() -> void:
 		extras.append("Brisa: %d" % Game.bag.brisa)
 	_extra_label.visible = not extras.is_empty()
 	_extra_label.text = "  ".join(extras)
+	_noise_label.text = _noise_text()
+	_staff_label.visible = _staff_locked_time() > 0.0
+	if _staff_label.visible:
+		_staff_label.text = "Faltan %d" % maxi(Cfg.Staff.ARM_COST - Game.bag.total(), 0)
+
+
+func _staff_locked_time() -> float:
+	var player: PlayerBody = get_tree().get_first_node_in_group(PlayerBody.GROUP) as PlayerBody
+	return player.staff_locked_time() if player != null else 0.0
+
+
+func _noise_text() -> String:
+	var amount: float = Game.noise.value
+	var first: String = "■" if amount > Cfg.NoiseLevel.BAR_1 else "□"
+	var second: String = "■" if amount > Cfg.NoiseLevel.BAR_2 else "□"
+	var third: String = "■" if amount > Cfg.NoiseLevel.BAR_3 else "□"
+	return "◖ %s%s%s" % [first, second, third]
 
 
 func _on_hurt(_amount: int) -> void:

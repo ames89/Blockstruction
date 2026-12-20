@@ -77,6 +77,35 @@ static func build(grid: VoxelGrid, chunk: Vector3i) -> Array[Array]:
 	return result
 
 
+## Mesh arrays of a cube centred on the origin, each face with the whole 0..1 UV.
+static func crack_cube_arrays(size: float) -> Array:
+	var positions: PackedVector3Array = PackedVector3Array()
+	var normals: PackedVector3Array = PackedVector3Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var indices: PackedInt32Array = PackedInt32Array()
+	for face: int in 6:
+		var first: int = positions.size()
+		var normal: Vector3 = Vector3(NORMALS[face])
+		for corner: int in 4:
+			var u: float = float(CORNER_U[corner])
+			var v: float = float(CORNER_V[corner])
+			var across: Vector3 = Vector3(AXES_U[face]) * (u - 0.5)
+			var up: Vector3 = Vector3(AXES_V[face]) * (v - 0.5)
+			positions.append((normal * 0.5 + across + up) * size)
+			normals.append(normal)
+			uvs.append(Vector2(u, v))
+		# Clockwise seen from outside, which is Godot's front face.
+		for offset: int in [0, 2, 1, 0, 3, 2]:
+			indices.append(first + offset)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = positions
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	return arrays
+
+
 ## One surface of the chunk: the blocks whose emissive flag equals `emissive`.
 ## Everything is inlined with local arrays because this is the hot loop.
 static func _mesh_pass(padded: PackedByteArray, air_rows: PackedByteArray, emissive: bool) -> Array:

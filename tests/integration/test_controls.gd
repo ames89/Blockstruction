@@ -102,6 +102,41 @@ func test_no_touch_controls_without_a_touch_screen() -> void:
 	assert_null(level.get_node_or_null("TouchControls"))
 
 
+func test_wheel_slows_time_and_restores_it_on_release() -> void:
+	var input: Types.InputState = Types.InputState.new()
+	input.wheel_held = true
+	input.wheel_aim = Vector2.RIGHT
+	InputRouter.override(input)
+	await _load_level()
+	await wait_process_frames(2)
+	assert_eq(Engine.time_scale, Cfg.Wheel.TIME_SCALE)
+	input.wheel_held = false
+	await wait_physics_frames(1)
+	await wait_process_frames(2)
+	assert_eq(Engine.time_scale, 1.0)
+
+
+func test_touch_wheel_aims_by_dragging_from_forma() -> void:
+	Debug.set_arg("touch")
+	await _load_level()
+	var touch: TouchControls = level.get_node("TouchControls") as TouchControls
+	var forma: Control = touch.button(&"wheel")
+	var press: InputEventScreenTouch = InputEventScreenTouch.new()
+	press.position = forma.position + forma.size * 0.5
+	press.pressed = true
+	Input.parse_input_event(press)
+	await wait_physics_frames(2)
+	assert_eq(InputRouter.touch_wheel_aim, Vector2.ZERO, "pressing alone aims nowhere")
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.position = press.position + Vector2(200.0, 0.0)
+	Input.parse_input_event(drag)
+	await wait_physics_frames(2)
+	assert_eq(InputRouter.touch_wheel_aim, Vector2.RIGHT)
+	press.pressed = false
+	Input.parse_input_event(press)
+	await wait_physics_frames(2)
+
+
 func test_touching_salto_jumps() -> void:
 	Debug.set_arg("touch")
 	await _load_level()

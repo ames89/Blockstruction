@@ -2,6 +2,9 @@ extends Node
 ## Run state (GameState): bag, flags, huella, time, current checkpoint and snapshot.
 
 var bag: VoxelBag = VoxelBag.new()
+## Voxels held by the armed staff. They are still the player's when saving.
+var staff_bag: VoxelBag = VoxelBag.new()
+var noise: GameNoise = GameNoise.new()
 var bag_snapshot: Dictionary = {}
 var flags: Dictionary = {}
 var huella: int = 0
@@ -20,10 +23,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not get_tree().paused:
 		time += delta
+		noise.step(delta)
 
 
 func reset() -> void:
 	bag.reset()
+	staff_bag.reset()
+	noise.value = 0.0
+	noise.last_position = Vector3.ZERO
 	take_bag_snapshot()
 	flags.clear()
 	huella = 0
@@ -36,7 +43,16 @@ func reset() -> void:
 
 
 func take_bag_snapshot() -> void:
-	bag_snapshot = bag.snapshot()
+	bag_snapshot = carried_snapshot()
+
+
+## The bag plus what the staff holds, as a bag snapshot.
+func carried_snapshot() -> Dictionary:
+	var carried: VoxelBag = VoxelBag.new()
+	carried.restore(bag.snapshot())
+	for kind: Types.VoxelKind in Cfg.Bag.LOSE_ORDER:
+		carried.add(kind, staff_bag.get_count(kind))
+	return carried.snapshot()
 
 
 ## Pure respawn rule: max(snapshot, min_voxels).
@@ -86,7 +102,7 @@ func is_pickup_collected(id: String) -> bool:
 func to_save_data(live_bag: bool = false) -> SaveData:
 	var data: SaveData = SaveData.new()
 	data.checkpoint = current_cp
-	data.bag = bag.snapshot() if live_bag else bag_snapshot.duplicate(true)
+	data.bag = carried_snapshot() if live_bag else bag_snapshot.duplicate(true)
 	data.flags = flags.duplicate(true)
 	data.collected_pickups = collected_pickups.duplicate()
 	data.dead_enemies = dead_enemies.duplicate()

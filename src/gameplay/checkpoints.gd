@@ -56,6 +56,8 @@ static func find_current(tree: SceneTree) -> CheckpointNode:
 ## `reason` is the one from EventBus.died; empty for a manual respawn.
 static func respawn_player(player: PlayerBody, fallback: Vector3, reason: String = "") -> void:
 	var current: CheckpointNode = find_current(player.get_tree())
+	# Before the death rules, so the staff voxels are neither doubled nor spared.
+	player.disarm_staff()
 	Game.apply_death(reason, current.min_voxels if current != null else 0)
 	player.respawn_at(current.spawn_position() if current != null else fallback)
 	EventBus.respawned.emit(Game.current_cp)

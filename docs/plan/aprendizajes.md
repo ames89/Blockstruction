@@ -184,3 +184,19 @@ Formato:
     de agregarla al árbol.
   - T11: `glide_started` y `glide_ended` siempre van en pareja; sirven para el
     bucle de viento.
+
+## T06 — Minar y bastón (2026-12-19)
+- Qué me costó: preservar los tipos de voxel al armar y desarmar el bastón; el
+  desgaste consume primero los tipos en el orden de pérdida de la bolsa.
+- Qué no decía el plan: el feedback de bloques irrompibles sale por
+  `EventBus.block_hit`; T11 puede conectar ahí el sonido metálico.
+- Qué cambié del plan (archivo y por qué): `02-valores.md` incorpora la duración
+  y tamaño del destello, el tiempo del aviso de voxels faltantes, la sacudida al
+  pegar y ajustes visuales de grietas y bastón; todos viven en `Cfg`.
+- Consejo para el siguiente: `Game.noise.last_position` guarda el origen del
+  sonido más reciente y los enemigos pueden buscarse en el grupo `hittable`.
+- Revisión: lo que lleva el bastón vive en `Game.staff_bag`; guardados y puntos
+  de control usan `Game.carried_snapshot()`. Quien aplique reglas de muerte debe
+  desarmar antes (`CheckpointNode.respawn_player` ya lo hace).
+- T09: el nivel debe instanciar `src/ui/wheel.tscn` y `hud.tscn`; hoy solo están
+  en las escenas de prueba.

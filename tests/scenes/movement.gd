@@ -36,7 +36,10 @@ func _physics_process(_delta: float) -> void:
 		_respawn()
 	var spike_box: AABB = AABB(Vector3(SPIKE_POS), Vector3.ONE)
 	var closest: Vector3 = _player.global_position.clamp(spike_box.position, spike_box.end)
-	if _player.global_position.distance_to(closest) <= Cfg.Player.RADIUS + SPIKE_HIT_MARGIN:
+	if (
+		_world.grid.get_block(SPIKE_POS) != Types.BlockId.AIR
+		and _player.global_position.distance_to(closest) <= Cfg.Player.RADIUS + SPIKE_HIT_MARGIN
+	):
 		_player.hurt(SPIKE_DAMAGE, spike_box.get_center())
 
 

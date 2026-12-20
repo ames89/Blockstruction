@@ -7,6 +7,8 @@ var _cubes: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _cube_positions: Array[Vector3] = []
 var _shadow: MeshInstance3D = MeshInstance3D.new()
 var _glide_wings: MultiMeshInstance3D = MultiMeshInstance3D.new()
+var _staff: MultiMeshInstance3D = MultiMeshInstance3D.new()
+var _staff_sweep: float = 0.0
 var _wings_open: float = 0.0  ## 0 = sphere, 1 = wings
 var _last_position: Vector3 = Vector3.ZERO
 var _blink_time: float = 0.0
@@ -18,6 +20,7 @@ func _ready() -> void:
 	_build_ball()
 	_build_cubes()
 	_build_glide_wings()
+	_build_staff()
 	_build_shadow()
 	_last_position = _body.global_position
 
@@ -30,6 +33,7 @@ func _physics_process(delta: float) -> void:
 	_place_shadow()
 	_update_cubes()
 	_update_glide(delta)
+	_update_staff(delta)
 	_update_blink(delta)
 
 
@@ -127,6 +131,52 @@ func _build_glide_wings() -> void:
 	_glide_wings.multimesh = mm
 	_glide_wings.visible = false
 	add_child(_glide_wings)
+
+
+func _build_staff() -> void:
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3.ONE * Cfg.View.ATTACHED_CUBE_SIZE
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Cfg.Bag.GENERIC_COLOR
+	box.material = material
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = box
+	multimesh.instance_count = 0
+	_staff.name = "StaffCubes"
+	_staff.multimesh = multimesh
+	_staff.visible = false
+	add_child(_staff)
+	EventBus.attacked.connect(_on_attacked)
+
+
+func _update_staff(delta: float) -> void:
+	var active: bool = _body.staff.armed
+	_staff.visible = active
+	if not active:
+		return
+	var count: int = mini(_body.staff.voxels, Cfg.Staff.ARM_COST)
+	var multimesh: MultiMesh = _staff.multimesh
+	if multimesh.instance_count != count:
+		multimesh.instance_count = count
+	for i: int in count:
+		var x: float = Cfg.View.STAFF_START + float(i) * Cfg.View.STAFF_CUBE_GAP
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
+	var swing: float = 0.0
+	if _staff_sweep > 0.0:
+		_staff_sweep = maxf(_staff_sweep - delta, 0.0)
+		var progress: float = 1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME
+		var half: float = Cfg.View.STAFF_SWEEP_ANGLE * 0.5
+		swing = lerpf(-half, half, progress)
+	# The cubes lie along +X; a quarter turn points them where the camera looks.
+	# At rest they are held to the right, where the sphere does not hide them.
+	var held: float = swing if _staff_sweep > 0.0 else -Cfg.View.STAFF_REST_ANGLE
+	_staff.rotation.y = _body.cam_yaw + PI * 0.5 + held
+
+
+func _on_attacked() -> void:
+	if _body.staff.armed:
+		_staff_sweep = Cfg.Staff.ACTIVE_TIME
 
 
 ## The attached cubes travel between the ball and the wings while these open or close.

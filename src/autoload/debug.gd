@@ -2,7 +2,7 @@ extends Node
 ## Command line arguments, FPS label and debug console (F1).
 
 const FLAG_ON: String = "true"
-const HELP_TEXT: String = "Comandos: fps, help"
+const HELP_TEXT: String = "Comandos: fps, help, unlock staff|glider, voxels N [cristal]"
 
 var _args: Dictionary[String, String] = {}
 var _fps_label: Label = Label.new()
@@ -82,7 +82,27 @@ func run_command(text: String) -> String:
 			return "fps: %s" % ("sí" if _fps_label.visible else "no")
 		"help":
 			return HELP_TEXT
+		"unlock":
+			return _unlock(words)
+		"voxels":
+			return _give_voxels(words)
 	return "Comando desconocido: %s. %s" % [words[0], HELP_TEXT]
+
+
+func _unlock(words: PackedStringArray) -> String:
+	if words.size() != 2 or not words[1] in ["staff", "glider"]:
+		return "Uso: unlock staff|glider"
+	Game.set_flag("%s_unlocked" % words[1])
+	return "Desbloqueado: %s" % words[1]
+
+
+func _give_voxels(words: PackedStringArray) -> String:
+	if words.size() < 2 or not words[1].is_valid_int():
+		return "Uso: voxels N [cristal]"
+	Game.bag.add(Types.VoxelKind.GENERIC, words[1].to_int())
+	if words.size() > 2 and words[2].is_valid_int():
+		Game.bag.add(Types.VoxelKind.CRYSTAL, words[2].to_int())
+	return "Bolsa: %d" % Game.bag.total()
 
 
 func _build_overlay() -> void:
