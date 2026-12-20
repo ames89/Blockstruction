@@ -8,6 +8,7 @@ const PAUSE: StringName = &"pause"
 ## Set by TouchControls while they are on screen. The mouse is never captured then.
 var touch_active: bool = false
 var touch_move: Vector2 = Vector2.ZERO
+var touch_wheel_aim: Vector2 = Vector2.ZERO  ## drag from where FORMA was pressed
 
 var _override: Types.InputState = null
 var _look: Vector2 = Vector2.ZERO  ## radians piled up from mouse and touch
@@ -112,6 +113,8 @@ func _rotation_from_axes() -> Vector2:
 
 
 func _wheel_aim() -> Vector2:
+	if touch_active:
+		return touch_wheel_aim
 	var aim: Vector2 = Vector2.ZERO
 	for device: int in Input.get_connected_joypads():
 		var stick: Vector2 = Vector2(

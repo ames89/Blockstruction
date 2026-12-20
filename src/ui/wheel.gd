@@ -2,6 +2,12 @@ class_name WheelUI
 extends CanvasLayer
 ## Slow-time form selector. Input is read by InputRouter; UI stays available in any scene.
 
+const NAMES: Dictionary[PlayerForms.Form, String] = {
+	PlayerForms.Form.SPHERE: "Esfera",
+	PlayerForms.Form.STAFF: "Bastón",
+	PlayerForms.Form.GLIDER: "Planeador",
+}
+
 var _forms: PlayerForms = PlayerForms.new()
 var _was_open: bool = false
 var _selected: PlayerForms.Form = PlayerForms.Form.SPHERE
@@ -43,47 +49,37 @@ func _process(_delta: float) -> void:
 		_panel.visible = false
 		if not InputRouter.touch_active:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if input.quick_form != 0:
-		_select_quick(input.quick_form)
 
 
 func _open() -> void:
 	_panel.visible = true
-	var staff_unlocked: bool = Game.has_flag("staff_unlocked")
-	var glider_unlocked: bool = Game.has_flag("glider_unlocked")
-	var labels: PackedStringArray = ["[color=#ffffff]Esfera[/color]"]
-	if staff_unlocked:
-		var missing: int = _forms.missing_staff_voxels(Game.bag.total())
-		var staff_label: String = "Bastón"
-		if missing > 0:
-			staff_label = "[color=#777777]Bastón · Faltan %d[/color]" % missing
-		labels.append(staff_label)
-	if glider_unlocked:
-		labels.append("[color=#ffffff]Planeador[/color]")
-	_choices.text = "[center]%s[/center]" % "   ·   ".join(labels)
-	_hint.text = ""
+	_selected = PlayerForms.Form.STAFF if _player.staff.armed else PlayerForms.Form.SPHERE
 
 
 func _select(aim: Vector2) -> void:
 	var forms: Array[PlayerForms.Form] = _forms.visible_forms(
 		Game.has_flag("staff_unlocked"), Game.has_flag("glider_unlocked")
 	)
-	_selected = _forms.select_from_aim(aim, forms)
-	if aim.length() < Cfg.Wheel.DEADZONE:
-		return
-	if aim.y < -Cfg.Wheel.DEADZONE and Game.has_flag("glider_unlocked"):
-		_selected = PlayerForms.Form.GLIDER
-	elif aim.x > Cfg.Wheel.DEADZONE and Game.has_flag("staff_unlocked"):
-		_selected = PlayerForms.Form.STAFF
-	else:
-		_selected = PlayerForms.Form.SPHERE
-	if _selected == PlayerForms.Form.GLIDER:
-		_hint.text = "doble salto"
-	elif _selected == PlayerForms.Form.STAFF:
-		var missing: int = _forms.missing_staff_voxels(Game.bag.total())
-		_hint.text = "Faltan %d" % missing if missing > 0 else ""
-	else:
-		_hint.text = ""
+	_selected = _forms.select_from_aim(aim, forms, _selected)
+	_render(forms)
+
+
+func _render(forms: Array[PlayerForms.Form]) -> void:
+	var missing: int = 0 if _player.staff.armed else _forms.missing_staff_voxels(Game.bag.total())
+	var labels: PackedStringArray = PackedStringArray()
+	for form: PlayerForms.Form in forms:
+		var text: String = NAMES[form]
+		var color: Color = Cfg.Wheel.IDLE_COLOR
+		if form == PlayerForms.Form.STAFF and missing > 0:
+			text += " · Faltan %d" % missing
+			color = Cfg.Wheel.DISABLED_COLOR
+		if form == _selected:
+			text = "▶ %s ◀" % text
+			if color == Cfg.Wheel.IDLE_COLOR:
+				color = Cfg.Wheel.SELECTED_COLOR
+		labels.append("[color=#%s]%s[/color]" % [color.to_html(false), text])
+	_choices.text = "[center]%s[/center]" % "   ·   ".join(labels)
+	_hint.text = "doble salto" if _selected == PlayerForms.Form.GLIDER else ""
 
 
 func _apply_selection() -> void:
@@ -93,14 +89,4 @@ func _apply_selection() -> void:
 		PlayerForms.Form.SPHERE:
 			_player.disarm_staff()
 		PlayerForms.Form.STAFF:
-			if Game.has_flag("staff_unlocked"):
-				_player.arm_staff()
-		PlayerForms.Form.GLIDER:
-			_hint.text = "doble salto"
-
-
-func _select_quick(form: int) -> void:
-	if form == 1:
-		_player.disarm_staff()
-	elif form == 2 and Game.has_flag("staff_unlocked"):
-		_player.arm_staff()
+			_player.arm_staff()

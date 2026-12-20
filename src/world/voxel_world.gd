@@ -71,9 +71,11 @@ func refresh_block_crack(at: Vector3i, level: int) -> void:
 	if crack == null:
 		crack = MeshInstance3D.new()
 		crack.name = "Crack_%d_%d_%d" % [at.x, at.y, at.z]
-		var box: BoxMesh = BoxMesh.new()
-		box.size = Vector3.ONE * Cfg.Atlas.CRACK_OVERLAY_SIZE
-		crack.mesh = box
+		var cube: ArrayMesh = ArrayMesh.new()
+		cube.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, ChunkMesher.crack_cube_arrays(Cfg.Atlas.CRACK_OVERLAY_SIZE)
+		)
+		crack.mesh = cube
 		crack.position = Vector3(at) + Vector3.ONE * 0.5
 		crack.material_override = _crack_material(level)
 		add_child(crack)

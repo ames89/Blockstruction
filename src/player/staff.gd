@@ -13,14 +13,14 @@ func arm(count: int) -> bool:
 		return false
 	armed = true
 	voxels = Cfg.Staff.ARM_COST
-	hits = 0
-	cooldown = 0.0
 	return true
 
 
+## Wear and cooldown stay, so re-arming cannot dodge either of them.
 func disarm() -> int:
 	var returned: int = voxels
-	_reset()
+	armed = false
+	voxels = 0
 	return returned
 
 

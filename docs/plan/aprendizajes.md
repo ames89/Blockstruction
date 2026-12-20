@@ -195,3 +195,8 @@ Formato:
   pegar y ajustes visuales de grietas y bastón; todos viven en `Cfg`.
 - Consejo para el siguiente: `Game.noise.last_position` guarda el origen del
   sonido más reciente y los enemigos pueden buscarse en el grupo `hittable`.
+- Revisión: lo que lleva el bastón vive en `Game.staff_bag`; guardados y puntos
+  de control usan `Game.carried_snapshot()`. Quien aplique reglas de muerte debe
+  desarmar antes (`CheckpointNode.respawn_player` ya lo hace).
+- T09: el nivel debe instanciar `src/ui/wheel.tscn` y `hud.tscn`; hoy solo están
+  en las escenas de prueba.

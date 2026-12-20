@@ -16,7 +16,6 @@ var _step_to: Vector3 = Vector3.ZERO
 var _hurt_invuln: float = 0.0
 var _staff_locked_time: float = 0.0
 var _mine_rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
-var _staff_voxel_kinds: Dictionary = {}
 
 
 func staff_locked_time() -> float:
@@ -27,6 +26,11 @@ func _ready() -> void:
 	floor_snap_length = Cfg.Player.FLOOR_SNAP
 	floor_max_angle = Cfg.Player.FLOOR_MAX_ANGLE
 	add_to_group(GROUP)
+
+
+func _exit_tree() -> void:
+	if staff.armed:
+		disarm_staff()
 
 
 func _physics_process(delta: float) -> void:
@@ -126,31 +130,24 @@ func _arm_staff() -> void:
 	if Game.bag.total() < Cfg.Staff.ARM_COST:
 		_staff_locked_time = Cfg.Staff.LOCK_MESSAGE_TIME
 		return
-	_staff_voxel_kinds = Game.bag.remove(Cfg.Staff.ARM_COST)
+	var taken: Dictionary = Game.bag.remove(Cfg.Staff.ARM_COST)
+	for kind: Types.VoxelKind in taken:
+		var count: int = taken[kind]
+		Game.staff_bag.add(kind, count)
 	staff.arm(Cfg.Staff.ARM_COST)
 
 
 func _disarm_staff() -> void:
-	var returned: int = staff.disarm()
-	var consumed: int = Cfg.Staff.ARM_COST - returned
+	_sync_staff_bag()
+	staff.disarm()
 	for kind: Types.VoxelKind in Cfg.Bag.LOSE_ORDER:
-		var stored_value: Variant = _staff_voxel_kinds.get(kind, 0)
-		if not stored_value is int:
-			continue
-		var stored: int = stored_value
-		var lost: int = mini(stored, consumed)
-		_staff_voxel_kinds[kind] = stored - lost
-		consumed -= lost
-		if consumed <= 0:
-			break
-	for kind_variant: Variant in _staff_voxel_kinds.keys():
-		if kind_variant is int:
-			var kind: int = kind_variant
-			var count_value: Variant = _staff_voxel_kinds[kind]
-			if count_value is int:
-				var count: int = count_value
-				Game.bag.add(kind, count)
-	_staff_voxel_kinds.clear()
+		Game.bag.add(kind, Game.staff_bag.get_count(kind))
+	Game.staff_bag.reset()
+
+
+## Drops from the held voxels what the staff has worn out.
+func _sync_staff_bag() -> void:
+	Game.staff_bag.remove(Game.staff_bag.total() - staff.voxels)
 
 
 func arm_staff() -> bool:
@@ -170,6 +167,7 @@ func _attack_staff() -> void:
 	if target.is_empty():
 		return
 	var broke_weapon: bool = staff.register_attack(true)
+	_sync_staff_bag()
 	Game.noise.staff_hit(global_position)
 	EventBus.attacked.emit()
 	if target.has("enemy"):
@@ -182,22 +180,48 @@ func _attack_staff() -> void:
 			var block_pos: Vector3i = target["pos"]
 			_break_or_damage(world, block_pos, BlockDamage.Tool.STAFF)
 	if broke_weapon:
-		_staff_voxel_kinds.clear()
 		EventBus.weapon_broken.emit()
 		_spawn_staff_splinters()
 
 
+## Where the next staff hit lands, for the crosshair. Empty while not armed.
+## Returns {point: Vector3, on_target: bool}.
+func staff_aim() -> Dictionary:
+	if not staff.armed or get_viewport().get_camera_3d() == null:
+		return {}
+	var target: Dictionary = _staff_target()
+	if target.has("enemy"):
+		var enemy: Node3D = target["enemy"]
+		return {"point": enemy.global_position, "on_target": true}
+	var distance: float = Cfg.Staff.BLOCK_RAY
+	if target.has("dist"):
+		distance = target["dist"]
+	return {
+		"point": _aim_origin() + _aim_direction() * distance, "on_target": not target.is_empty()
+	}
+
+
+func _aim_origin() -> Vector3:
+	return global_position + Vector3.UP * Cfg.Staff.AIM_HEIGHT
+
+
+## The camera direction tilted up by AIM_LIFT, within the pitch limit.
+func _aim_direction() -> Vector3:
+	var forward: Vector3 = -get_viewport().get_camera_3d().global_basis.z
+	var horizontal: Vector3 = Vector3(forward.x, 0.0, forward.z).normalized()
+	var limit: float = Cfg.Staff.BLOCK_RAY_PITCH_MAX
+	var pitch: float = clampf(
+		asin(clampf(forward.y, -1.0, 1.0)) + Cfg.Staff.AIM_LIFT, -limit, limit
+	)
+	return horizontal * cos(pitch) + Vector3.UP * sin(pitch)
+
+
 func _staff_target() -> Dictionary:
-	var viewport_camera: Camera3D = get_viewport().get_camera_3d()
-	if viewport_camera == null:
+	if get_viewport().get_camera_3d() == null:
 		return {}
 	var origin: Vector3 = global_position
-	var ray_dir: Vector3 = -viewport_camera.global_basis.z
+	var ray_dir: Vector3 = _aim_direction()
 	var horizontal: Vector3 = Vector3(ray_dir.x, 0.0, ray_dir.z).normalized()
-	var pitch: float = clampf(
-		ray_dir.y, -sin(Cfg.Staff.BLOCK_RAY_PITCH_MAX), sin(Cfg.Staff.BLOCK_RAY_PITCH_MAX)
-	)
-	ray_dir = (horizontal * sqrt(1.0 - pitch * pitch) + Vector3.UP * pitch).normalized()
 	for candidate: Node in get_tree().get_nodes_in_group(&"hittable"):
 		if not candidate is Node3D:
 			continue
@@ -211,7 +235,7 @@ func _staff_target() -> Dictionary:
 	var world: VoxelWorld = _voxel_world()
 	if world == null:
 		return {}
-	var hit: Dictionary = VoxelRaycast.cast(world.grid, origin, ray_dir, Cfg.Staff.BLOCK_RAY)
+	var hit: Dictionary = VoxelRaycast.cast(world.grid, _aim_origin(), ray_dir, Cfg.Staff.BLOCK_RAY)
 	if hit.is_empty():
 		return {}
 	return hit
@@ -274,13 +298,16 @@ func _spawn_staff_splinters() -> void:
 		collision.shape = box
 		fragment.add_child(mesh_instance)
 		fragment.add_child(collision)
+		# No layer: the player and the camera never hit the splinters.
+		fragment.collision_layer = 0
 		fragment.position = global_position + Vector3.UP * Cfg.Player.RADIUS
 		fragment.linear_velocity = Vector3(
 			rng.range_float(-Cfg.Bag.SCATTER_SPREAD, Cfg.Bag.SCATTER_SPREAD),
 			rng.range_float(Cfg.Bag.SCATTER_SPEED_MIN, Cfg.Bag.SCATTER_SPEED_MAX),
 			rng.range_float(-Cfg.Bag.SCATTER_SPREAD, Cfg.Bag.SCATTER_SPREAD)
 		)
-		get_tree().current_scene.add_child(fragment)
+		fragment.add_to_group(&"staff_splinters")
+		get_parent().add_child(fragment)
 		var timer: SceneTreeTimer = get_tree().create_timer(Cfg.Bag.MINED_LIFETIME)
 		timer.timeout.connect(fragment.queue_free)
 

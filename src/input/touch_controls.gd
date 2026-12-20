@@ -13,6 +13,7 @@ var _fingers: Dictionary[int, StringName] = {}  ## finger -> pressed action
 var _stick_finger: int = -1
 var _stick_center: Vector2 = Vector2.ZERO
 var _look_finger: int = -1
+var _wheel_origin: Vector2 = Vector2.ZERO
 var _scale: float = 1.0  ## canvas units per Cfg.Touch unit
 var _usable: bool = false
 
@@ -213,6 +214,9 @@ func _finger_down(finger: int, at: Vector2) -> void:
 		if node.visible and node.contains(at):
 			_fingers[finger] = action
 			node.pressed = true
+			if action == &"wheel":
+				_wheel_origin = at
+				InputRouter.touch_wheel_aim = Vector2.ZERO
 			Input.action_press(action)
 			return
 	var width: float = get_viewport().get_visible_rect().size.x
@@ -228,6 +232,9 @@ func _finger_down(finger: int, at: Vector2) -> void:
 
 
 func _finger_move(finger: int, at: Vector2, relative: Vector2) -> void:
+	if _fingers.get(finger, &"") == &"wheel":
+		var reach: float = Cfg.Touch.STICK_RADIUS * _scale
+		InputRouter.touch_wheel_aim = ((at - _wheel_origin) / reach).limit_length(1.0)
 	if finger == _stick_finger:
 		var offset: Vector2 = (at - _stick_center).limit_length(_stick.radius)
 		InputRouter.touch_move = offset / _stick.radius

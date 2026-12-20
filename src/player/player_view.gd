@@ -98,9 +98,6 @@ func _build_cubes() -> void:
 
 
 func _update_cubes() -> void:
-	if _body.staff.armed:
-		_cubes.visible = false
-		return
 	var total: int = mini(Game.bag.total(), Cfg.Bag.ATTACHED_CUBES_MAX)
 	var mm: MultiMesh = _cubes.multimesh
 	if mm.instance_count != total:
@@ -148,7 +145,6 @@ func _build_staff() -> void:
 	multimesh.instance_count = 0
 	_staff.name = "StaffCubes"
 	_staff.multimesh = multimesh
-	_staff.position = Vector3(Cfg.Player.RADIUS + Cfg.View.ATTACHED_CUBE_OFFSET, 0.0, 0.0)
 	_staff.visible = false
 	add_child(_staff)
 	EventBus.attacked.connect(_on_attacked)
@@ -164,14 +160,18 @@ func _update_staff(delta: float) -> void:
 	if multimesh.instance_count != count:
 		multimesh.instance_count = count
 	for i: int in count:
-		var x: float = float(i) * Cfg.View.STAFF_CUBE_GAP
+		var x: float = Cfg.View.STAFF_START + float(i) * Cfg.View.STAFF_CUBE_GAP
 		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
+	var swing: float = 0.0
 	if _staff_sweep > 0.0:
 		_staff_sweep = maxf(_staff_sweep - delta, 0.0)
 		var progress: float = 1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME
-		_staff.rotation.y = lerpf(
-			-Cfg.View.STAFF_SWEEP_ANGLE * 0.5, Cfg.View.STAFF_SWEEP_ANGLE * 0.5, progress
-		)
+		var half: float = Cfg.View.STAFF_SWEEP_ANGLE * 0.5
+		swing = lerpf(-half, half, progress)
+	# The cubes lie along +X; a quarter turn points them where the camera looks.
+	# At rest they are held to the right, where the sphere does not hide them.
+	var held: float = swing if _staff_sweep > 0.0 else -Cfg.View.STAFF_REST_ANGLE
+	_staff.rotation.y = _body.cam_yaw + PI * 0.5 + held
 
 
 func _on_attacked() -> void:

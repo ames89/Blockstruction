@@ -17,9 +17,6 @@ func _ready() -> void:
 	_base_pos = _panel.position
 	EventBus.hurt.connect(_on_hurt)
 	_refresh()
-	_staff_label.visible = _staff_locked_time() > 0.0
-	if _staff_label.visible:
-		_staff_label.text = "Faltan %d" % maxi(Cfg.Staff.ARM_COST - Game.bag.total(), 0)
 
 
 func _process(delta: float) -> void:
@@ -53,6 +50,9 @@ func _refresh() -> void:
 	_extra_label.visible = not extras.is_empty()
 	_extra_label.text = "  ".join(extras)
 	_noise_label.text = _noise_text()
+	_staff_label.visible = _staff_locked_time() > 0.0
+	if _staff_label.visible:
+		_staff_label.text = "Faltan %d" % maxi(Cfg.Staff.ARM_COST - Game.bag.total(), 0)
 
 
 func _staff_locked_time() -> float:

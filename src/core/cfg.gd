@@ -132,6 +132,8 @@ class View:
 	const HURT_BLINK_RATE: float = 16.0
 	const CUBES_SEED_OFFSET: int = 300
 	const STAFF_CUBE_GAP: float = 0.22
+	const STAFF_START: float = 0.8
+	const STAFF_REST_ANGLE: float = 1.2
 	const STAFF_SWEEP_ANGLE: float = 2.1
 
 
@@ -317,9 +319,12 @@ class Staff:
 	const LOCK_MESSAGE_TIME: float = 1.0
 	const HITS_PER_VOXEL: int = 2
 	const DAMAGE: int = 1
-	const REACH: float = 1.7
+	const REACH: float = 2.3
 	const ARC: float = deg_to_rad(110.0)
-	const BLOCK_RAY: float = 2.2
+	const BLOCK_RAY: float = 2.3
+	## The aim starts above the center and tilts up, so the sphere does not cover it.
+	const AIM_HEIGHT: float = 0.35
+	const AIM_LIFT: float = 0.25
 	const BLOCK_RAY_PITCH_MAX: float = deg_to_rad(45.0)
 	const ACTIVE_TIME: float = 0.12
 	const COOLDOWN: float = 0.32
@@ -429,6 +434,11 @@ class Checkpoint:
 
 
 class Hud:
+	const CROSSHAIR_RADIUS: float = 7.0
+	const CROSSHAIR_TICK: float = 5.0
+	const CROSSHAIR_WIDTH: float = 2.0
+	const CROSSHAIR_TARGET_COLOR: Color = Color(1.0, 0.85, 0.3, 1.0)
+	const CROSSHAIR_IDLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.55)
 	const HURT_FLASH_TIME: float = 0.3
 	const HURT_SHAKE_PX: float = 8.0
 	const EMPTY_BLINK_RATE: float = 4.0
@@ -454,6 +464,9 @@ class Map:
 class Wheel:
 	const TIME_SCALE: float = 0.25
 	const DEADZONE: float = 0.35
+	const IDLE_COLOR: Color = Color(1.0, 1.0, 1.0)
+	const SELECTED_COLOR: Color = Color(1.0, 0.85, 0.3)
+	const DISABLED_COLOR: Color = Color(0.47, 0.47, 0.47)
 
 
 class World:

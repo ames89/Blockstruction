@@ -18,12 +18,13 @@ func missing_staff_voxels(available: int) -> int:
 	return maxi(Cfg.Staff.ARM_COST - available, 0)
 
 
-func select_from_aim(aim: Vector2, forms: Array[Form]) -> Form:
-	if forms.is_empty() or aim.length() < Cfg.Wheel.DEADZONE:
-		return Form.SPHERE
-	var requested: Form = Form.SPHERE
-	if aim.y < -Cfg.Wheel.DEADZONE:
-		requested = Form.GLIDER
-	elif aim.x > Cfg.Wheel.DEADZONE:
-		requested = Form.STAFF
-	return requested if forms.has(requested) else Form.SPHERE
+## Up is the glider, right is the staff, anything else is the sphere. Inside the
+## dead zone nothing changes, so opening and closing the wheel keeps `current`.
+func select_from_aim(aim: Vector2, forms: Array[Form], current: Form = Form.SPHERE) -> Form:
+	if aim.length() < Cfg.Wheel.DEADZONE:
+		return current
+	if aim.y < -Cfg.Wheel.DEADZONE and forms.has(Form.GLIDER):
+		return Form.GLIDER
+	if aim.x > Cfg.Wheel.DEADZONE and forms.has(Form.STAFF):
+		return Form.STAFF
+	return Form.SPHERE

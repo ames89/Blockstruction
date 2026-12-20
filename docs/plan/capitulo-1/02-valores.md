@@ -142,6 +142,7 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `View.HURT_BLINK_RATE` | 16 | cambios por segundo del parpadeo tras un golpe (T04) |
 | `View.CUBES_SEED_OFFSET` | 300 | semilla de los cubitos = `World.SEED` + 300 (T04) |
 | `View.STAFF_CUBE_GAP` / `STAFF_SWEEP_ANGLE` | 0.22 m / 2.1 rad | separación de cubos y recorrido del barrido (T06) |
+| `View.STAFF_START` / `STAFF_REST_ANGLE` | 0.8 m / 1.2 rad | en reposo el bastón va a la derecha para que la esfera no lo tape (T06) |
 
 ## BAG — voxels
 
@@ -313,16 +314,19 @@ oreja con 3 barras (ruido > 0, > 3.5, > 7).
 | `LOCK_MESSAGE_TIME` | 1 | s que se muestra «Faltan N» si no alcanza la bolsa |
 | `HITS_PER_VOXEL` | 2 | pierde 1 voxel del bastón cada 2 impactos (diseño) |
 | `DAMAGE` | 1 | |
-| `REACH` | 1.7 | m desde el centro de la esfera |
+| `REACH` | 2.3 | m desde el centro de la esfera (antes 1.7; se sentía corto, T06) |
 | `ARC` | 110° | delante de la cámara, en el plano XZ |
-| `BLOCK_RAY` | 2.2 | m; rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
+| `BLOCK_RAY` | 2.3 | m (antes 2.2); rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
+| `AIM_HEIGHT` / `AIM_LIFT` | 0.35 m / 0.25 rad | el rayo sale un poco arriba del centro y sube respecto a la cámara, para que la esfera no tape el golpe (T06) |
 | `ACTIVE_TIME` | 0.12 | s |
 | `COOLDOWN` | 0.32 | s entre golpes |
 | `FINISHER_LOOT_MULT` | 1.5 | si el golpe que mata es del bastón, botín × 1.5 redondeado arriba |
 
 Solo los impactos cuentan para el desgaste; golpear el aire no cuesta. Un golpe
 que da a un enemigo no rompe bloque. Al desarmar (rueda → esfera), los voxels
-que queden en el bastón vuelven a la bolsa. Al llegar a 0, se rompe; armarlo de
+que queden en el bastón vuelven a la bolsa. El desgaste y el `COOLDOWN` no se
+reinician al desarmar. Los voxels del bastón cuentan como tuyos al guardar y en
+las reglas de muerte. Al llegar a 0, se rompe; armarlo de
 nuevo cuesta otra vez 4.
 
 ## ATTACK — ataques sin arma
@@ -421,6 +425,8 @@ los pickups ya recogidos.
 |---|---|
 | `HURT_FLASH_TIME` | 0.3 s en rojo y temblando |
 | `HURT_SHAKE_PX` | 8 px |
+| `CROSSHAIR_RADIUS` / `CROSSHAIR_TICK` / `CROSSHAIR_WIDTH` | 7 / 5 / 2 px, mira del bastón (T06) |
+| `CROSSHAIR_TARGET_COLOR` / `CROSSHAIR_IDLE_COLOR` | dorado si el golpe alcanza algo / blanco con alfa 0.55 si no |
 | `EMPTY_BLINK_RATE` | 4 cambios por segundo con 0 voxels |
 | `NORMAL_COLOR` / `HURT_COLOR` | blanco / rojo `(1, 0.25, 0.25)` |
 | `PIE_COLOR` / `PIE_UPDRAFT_COLOR` | celeste `(0.5, 0.85, 1)` / ámbar `(1, 0.65, 0.15)` |
@@ -444,6 +450,10 @@ los pickups ya recogidos.
 |---|---|
 | `TIME_SCALE` | 0.25 mientras está abierta |
 | `DEADZONE` | 0.35 |
+| `IDLE_COLOR` / `SELECTED_COLOR` / `DISABLED_COLOR` | blanco / `(1, 0.85, 0.3)` / gris `(0.47, 0.47, 0.47)` (T06) |
+
+Soltar sin apuntar (dentro de `DEADZONE`) deja la forma que ya tenías. En táctil
+se apunta arrastrando desde FORMA.
 
 ## WORLD
 
