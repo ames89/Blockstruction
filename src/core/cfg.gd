@@ -195,6 +195,15 @@ class Glider:
 	const LARGE_UPDRAFT_SCALE: float = 1.0
 	## Above this, the hit is head-on and ends the glide; below, it grabs the wall.
 	const HEAD_ON_NORMAL: float = 0.7
+	const AIR_GLIDES: int = 1
+	const FLATTEN_Y: float = 0.35
+	const TRANSITION_TIME: float = 0.15
+	const WING_SPAN_BASE: float = 0.55
+	const WING_SPAN_STEP: float = 0.18
+	const WING_ROW_STEP: float = 0.18
+	const WING_COLS: int = 5
+	const BRISA_WING_COLOR: Color = Color(0.55, 0.9, 1.0)
+	const BRISA_EDGE_COLOR: Color = Color(1.0, 0.84, 0.25)
 
 
 class Updraft:
@@ -202,6 +211,14 @@ class Updraft:
 	const GLIDE_MAX_UP: float = 6.0
 	const PAUSE_TIMER: bool = true
 	const SPHERE_GRAVITY_SCALE: float = 0.3
+	const PARTICLES_HIGH: int = 30
+	const PARTICLES_LOW: int = 10
+	const PARTICLE_LIFETIME: float = 1.2
+	const PARTICLE_SPEED_MIN: float = 3.0
+	const PARTICLE_SPEED_MAX: float = 5.0
+	const PARTICLE_SIZE: float = 0.12
+	const PARTICLE_STRETCH: float = 2.5
+	const PARTICLE_COLOR: Color = Color(0.85, 0.95, 1.0, 0.75)
 
 
 ## Arrays are indexed by Types.BlockId.
@@ -409,6 +426,14 @@ class Hud:
 	const EMPTY_BLINK_RATE: float = 4.0
 	const NORMAL_COLOR: Color = Color.WHITE
 	const HURT_COLOR: Color = Color(1.0, 0.25, 0.25)
+	const PIE_COLOR: Color = Color(0.5, 0.85, 1.0)
+	const PIE_UPDRAFT_COLOR: Color = Color(1.0, 0.65, 0.15)
+	const PIE_DELAY: float = 0.3
+	const PIE_RADIUS: float = 16.0
+	const PIE_BORDER: float = 3.0
+	const PIE_OFFSET: Vector2 = Vector2(56.0, -48.0)
+	const PIE_SEGMENTS: int = 48
+	const PIE_BACK_COLOR: Color = Color(0.08, 0.1, 0.16, 0.65)
 	const SEED_OFFSET: int = 400
 
 

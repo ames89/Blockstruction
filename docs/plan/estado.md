@@ -12,7 +12,7 @@ Cambia solo la fila de tu tarea.
 | T02 Movimiento | hecha (cap1/T02-movimiento) | T00 | |
 | T03 Cámara y controles | hecha (#7) | T01, T02 | |
 | T04 Voxels y vida | hecha (#9) | T03 | |
-| T05 Planeador | pendiente | T04 | |
+| T05 Planeador | en curso (cap1/T05-planeador) | T04 | |
 | T06 Minar y bastón | pendiente | T04 | |
 | T07 Enemigos | pendiente | T06 | |
 | T08 Nivel | pendiente | T01 | |

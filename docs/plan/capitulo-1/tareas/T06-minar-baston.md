@@ -25,7 +25,7 @@ el bastón mina y pelea, pero se gasta.
    - Solo si `flags.staff_unlocked`.
 3. `src/player/forms.gd` y `src/ui/wheel.tscn` — rueda rápida:
    - Mantener Tab / FORMA / LB: rueda con 3 casillas: Esfera, Bastón, Planeador.
-     El Planeador se ve pero no se elige: texto "salto + dash". Las formas sin
+     El Planeador se ve pero no se elige: texto "doble salto". Las formas sin
      desbloquear no aparecen.
    - `Engine.time_scale = TIME_SCALE` mientras está abierta (la UI de la rueda usa
      tiempo real). Elegir con el ratón, el

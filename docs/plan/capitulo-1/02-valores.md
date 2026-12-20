@@ -196,6 +196,17 @@ siguen rotos.
 | `SINK_ACCEL` | 5 | m/s² (prototipo 1) |
 | `SINK_MAX` | 1.6 | m/s (prototipo 1) |
 | `WINGS_CUBES_MAX` | 40 | (prototipo 1) |
+| `HEAD_ON_NORMAL` | 0.7 | normal contra la dirección > 0.7 termina el planeo; ≤ 0.7 pasa a `WALL_SLIDE` |
+| `MEDIUM_MIN_VOXELS` / `LARGE_MIN_VOXELS` | 15 / 25 | umbrales de tamaño (voxels totales) |
+| `SMALL_WING_SCALE` / `MEDIUM_WING_SCALE` / `LARGE_WING_SCALE` | 0.6 / 0.8 / 1.0 | escala de alas |
+| `SMALL_TURN_SPEED` / `MEDIUM_TURN_SPEED` / `LARGE_TURN_SPEED` | 1.2 / 2.4 / 2.8 | rad/s |
+| `SMALL_UPDRAFT_SCALE` / `MEDIUM_UPDRAFT_SCALE` / `LARGE_UPDRAFT_SCALE` | 0.4 / 0.75 / 1.0 | efecto de corrientes |
+| `AIR_GLIDES` | 1 | veces que se abren las alas sin tocar suelo ni saltar de pared |
+| `FLATTEN_Y` | 0.35 | escala vertical de la esfera al planear |
+| `TRANSITION_TIME` | 0.15 | s de transición al abrir/cerrar alas |
+| `WING_SPAN_BASE` / `WING_SPAN_STEP` / `WING_ROW_STEP` | 0.55 / 0.18 / 0.18 | m, disposición de cubitos en alas. Los pasos y el tamaño del cubito se multiplican por la escala de alas |
+| `WING_COLS` | 5 | cubitos por fila en cada ala |
+| `BRISA_WING_COLOR` / `BRISA_EDGE_COLOR` | `#8ce6ff` / `#ffd640` | alas con Brisa (azul claro + borde dorado) |
 
 Voxels efectivos = genéricos + 2 × cristal (+ 2 × Brisa si se usaron).
 Duración = `min(max, 1 + 0.1 × efectivos)`.
@@ -208,11 +219,21 @@ Tamaños (por voxels totales, sin pesos):
 | 15 a 24 | Mediano, 0.8× alas | 2.4 | 0.75× |
 | 25 o más | Grande, 1.0× alas | 2.8 | 1.0× |
 
-Activación (prototipo 1): dash en el aire con 8 o más voxels; al terminar el
-dash, si sigue en el aire, se abren las alas. Se suelta con salto, al tocar
-suelo, al chocar de frente con una pared (normal contra la dirección > 0.7), al
-recibir daño o al acabarse el tiempo. Si toca la pared de lado (≤ 0.7), se
-suelta y queda en estado de pared, así puede encadenar un salto de pared.
+Activación: **doble salto**. Saltar otra vez en el aire con 8 o más voxels abre
+las alas hacia donde apunta el jugador (entrada → movimiento → cámara). El dash
+no las abre: queda libre para moverse rápido y atacar.
+
+- Se abren una vez por salto (`AIR_GLIDES`); se recarga en el suelo y con salto
+  de pared, igual que el dash aéreo. Así no se planea sin fin.
+- El salto normal, el coyote, el salto de pared y el búfer de salto van primero:
+  si la esfera va a tocar suelo dentro de `JUMP_BUFFER`, salta al aterrizar en
+  vez de abrir las alas.
+
+Se suelta con salto, con dash (si queda dash aéreo: cierra las alas y sale
+disparada), con golpe al suelo, al tocar suelo, al chocar de frente con una pared
+(normal contra la dirección > 0.7), al recibir daño o al acabarse el tiempo. Si
+toca la pared de lado (≤ 0.7), se suelta y queda en estado de pared, así puede
+encadenar un salto de pared.
 
 ## UPDRAFT — corrientes de aire
 
@@ -222,6 +243,11 @@ suelta y queda en estado de pared, así puede encadenar un salto de pared.
 | `GLIDE_MAX_UP` | 6 | m/s hacia arriba (× efecto del tamaño) |
 | `PAUSE_TIMER` | true | el tiempo de planeo no baja dentro de la corriente |
 | `SPHERE_GRAVITY_SCALE` | 0.3 | la esfera sin planear cae más lento dentro |
+| `PARTICLES_HIGH` / `PARTICLES_LOW` | 30 / 10 | partículas que suben |
+| `PARTICLE_LIFETIME` | 1.2 | s |
+| `PARTICLE_SPEED_MIN` / `PARTICLE_SPEED_MAX` | 3.0 / 5.0 | m/s hacia arriba |
+| `PARTICLE_SIZE` / `PARTICLE_STRETCH` | 0.12 / 2.5 | m de ancho / alto = ancho × 2.5 |
+| `PARTICLE_COLOR` | `#d9f2ff` (alpha 0.75) | color de partículas |
 
 Cada corriente es un cilindro con `radius` y `height` que da `03-mapa.md`.
 Se ve como partículas que suben.
@@ -390,6 +416,11 @@ los pickups ya recogidos.
 | `HURT_SHAKE_PX` | 8 px |
 | `EMPTY_BLINK_RATE` | 4 cambios por segundo con 0 voxels |
 | `NORMAL_COLOR` / `HURT_COLOR` | blanco / rojo `(1, 0.25, 0.25)` |
+| `PIE_COLOR` / `PIE_UPDRAFT_COLOR` | celeste `(0.5, 0.85, 1)` / ámbar `(1, 0.65, 0.15)` |
+| `PIE_DELAY` | 0.3 s planeando antes de mostrar el círculo, para que no parpadee en planeos muy cortos |
+| `PIE_RADIUS` / `PIE_BORDER` / `PIE_SEGMENTS` | 16 px / 3 px / 48 (círculo del tiempo de vuelo) |
+| `PIE_OFFSET` | `(56, -48)` px desde la esfera en pantalla |
+| `PIE_BACK_COLOR` | azul oscuro `(0.08, 0.1, 0.16)`, alpha 0.65 |
 | `SEED_OFFSET` | 400 (semilla del temblor = `World.SEED` + 400) |
 
 ## MAP

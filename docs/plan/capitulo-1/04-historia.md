@@ -67,7 +67,7 @@ el jugador hace la acción. Cada una sale una vez. Hay versión de PC y táctil.
 | H07 | Al recibir el bastón | Clic para golpear. Cada 2 golpes gastan 1 voxel. | GOLPE para golpear. |
 | H08 | Después de H07 | Mantén Tab para elegir forma. 1 y 2 también sirven. | Mantén FORMA para elegir. |
 | H09 | Al recibir el mapa | M para ver el mapa. | MAPA arriba a la derecha. |
-| H10 | Al aprender el planeador | Salta, haz dash y se abren las alas. Necesitas 8 voxels. | Salta, DASH, y se abren las alas. |
+| H10 | Al aprender el planeador | Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels. | SALTO dos veces y se abren las alas. |
 | H11 | Al entrar a la primera corriente planeando | Las corrientes te elevan. Con 25 voxels o más, mucho más. | Igual |
 | H12 | En CP4 si tienes menos de 25 voxels | Junta 25 voxels para un planeador grande. | Igual |
 | H13 | Al acercarte a la baliza | F para activar la baliza (10 voxels). | USAR para activar (10 voxels). |
@@ -99,7 +99,7 @@ Secuencia (se dispara al llegar a 3 m de ella):
 1. La cámara se acerca suave (1 s). El jugador no se mueve hasta el paso 3.
 2. Burbujas de texto sobre Brisa, una tras otra, 3 s cada una:
    - **B01:** ¿Eres tú? Pensé que no quedaba nadie del escuadrón.
-   - **B02:** No me queda mucho. Escucha: salta, haz dash en el aire y abre las alas. Así volaba yo.
+   - **B02:** No me queda mucho. Escucha: salta, salta otra vez en el aire y abre las alas. Así volaba yo.
 3. Se desbloquea el planeador (`glider_unlocked`). Pista H10. El jugador recupera
    el control. Puede practicar en el hangar o salir.
 4. Cuando el jugador planea por primera vez (en cualquier lugar) y vuelve a

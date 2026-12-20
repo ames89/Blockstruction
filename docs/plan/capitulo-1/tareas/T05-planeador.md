@@ -13,7 +13,7 @@ de Brisa, y corrientes de aire.
    GLIDER. Solo si `flags.glider_unlocked` (en escenas de prueba, desbloqueado).
 2. Duración, tamaño, giro y efecto de corrientes según las fórmulas y la tabla.
    El tamaño se fija al abrir las alas.
-3. Salidas: salto, suelo, pared de frente, pared de lado (pasa a `WALL_SLIDE`),
+3. Salidas: salto, dash, suelo, pared de frente, pared de lado (pasa a `WALL_SLIDE`),
    daño, fin del tiempo, golpe al suelo. `EventBus.glide_ended(razón)`.
 4. `src/gameplay/updrafts.gd`: `Area3D` con `CylinderShape3D`. Dentro y
    planeando: sube según UPDRAFT y el tiempo se pausa. Dentro sin planear:
@@ -23,8 +23,9 @@ de Brisa, y corrientes de aire.
    cubitos forman una lámina con alas (hasta 40 cubos, escala según tamaño).
    Celestes con cristal; azul claro con borde dorado con Brisa. Transición de
    0.15 s.
-6. HUD: barra bajo el contador con los segundos de vuelo; se vacía al planear y
-   se pone ámbar dentro de una corriente.
+6. HUD: un círculo pequeño junto a la esfera, solo al planear, que se llena al
+   gastarse el tiempo (lleno = se cierran las alas) y se pone ámbar dentro de una
+   corriente. Aparece tras `PIE_DELAY`. Sin barra fija.
 7. Escena `tests/scenes/glide.tscn`: torre de 6, huecos de 14, 20 y 31 m, una
    corriente.
 
@@ -36,7 +37,7 @@ de Brisa, y corrientes de aire.
 - [ ] Unitaria: pared de frente termina el planeo; de lado pasa a `WALL_SLIDE` y
       permite salto de pared.
 - [ ] Unitaria: con 25 voxels la corriente sube más que con 10.
-- [ ] Integración: en `glide.tscn`, salto + dash con 20 voxels emite
+- [ ] Integración: en `glide.tscn`, doble salto con 20 voxels emite
       `glide_started` y cruza el hueco de 14 m.
 - [ ] Captura con las alas abiertas.
 

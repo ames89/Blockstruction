@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1"]
 
+[ext_resource type="Script" path="res://src/ui/glide_timer.gd" id="2"]
+
 [node name="Hud" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1")
@@ -36,3 +38,6 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 text = ""
+
+[node name="GlideTimer" type="Control" parent="."]
+script = ExtResource("2")

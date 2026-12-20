@@ -158,3 +158,29 @@ Formato:
   - T11: `SaveSystem` ya guarda al pulsar `pause` si hay punto de control.
   - T05/T06/T07: `player.hurt(amount, from)` ya respeta
     `motor.is_attack_invulnerable()` y `player.is_hurt_invulnerable()`.
+
+## T05 — Planeador y corrientes (2026-12-19)
+- Qué me costó:
+  - Las distancias del plan (19, 31 y 52 m) son solo el tramo con alas abiertas.
+    Con 40 voxels el planeo baja ~7.5 m: desde 6 m solo se llega a 52 m si antes
+    se salta (6 + 1.85 m). La prueba salta y abre las alas arriba.
+  - Escalar una malla que rueda la aplana en su eje local, no en el vertical. La
+    esfera cuelga de un nodo `Squash` que no gira.
+- Qué no decía el plan:
+  - El planeador se abre con doble salto, no con dash (decisión del usuario): el
+    dash queda para moverse rápido y atacar. `Contacts.floor_soon` evita que un
+    salto presionado justo antes de aterrizar abra las alas.
+  - Caer al vacío o reaparecer planeando emite `glide_ended("respawn")`. Las
+    razones están en `PlayerGlider.EndReason`.
+  - Con el golpe al suelo en espera, el botón no cierra las alas.
+  - El tiempo de vuelo se ve en un círculo junto a la esfera (`GlideTimer`), no en
+    una barra bajo el contador (decisión del usuario).
+- Qué cambié del plan (archivo y por qué): `02-valores.md`: constantes de alas,
+  partículas y círculo, porque todo número vive en `cfg.gd`; activación por doble
+  salto, también en `04-historia.md` (B02, H10), T05 y T06.
+- Consejo para el siguiente:
+  - T08: `UpdraftArea` está centrada en su nodo. `03-mapa.md` da la base:
+    ponla en `base + Vector3.UP * height / 2` y fija `radius` y `height` antes
+    de agregarla al árbol.
+  - T11: `glide_started` y `glide_ended` siempre van en pareja; sirven para el
+    bucle de viento.
