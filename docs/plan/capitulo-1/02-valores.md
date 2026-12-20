@@ -329,6 +329,57 @@ reinician al desarmar. Los voxels del bastón cuentan como tuyos al guardar y en
 las reglas de muerte. Al llegar a 0, se rompe; armarlo de
 nuevo cuesta otra vez 4.
 
+## WEAPONS — espada, pistola, escopeta y bazuca (T13)
+
+Valores de partida: T12 los ajusta jugando. Las cuatro armas se arman como el
+bastón: `ARM_COST` voxels salen de la bolsa y viven en `Game.staff_bag` (el
+arma que llevas; solo una a la vez). Se pierden como el bastón al morir y se
+guardan en `carried_snapshot()`.
+
+| Arma | Cuesta armar | Gasto | Daño | Alcance | Espera | Ruido |
+|---|---|---|---|---|---|---|
+| Espada | 6 | 1 voxel cada 3 impactos | 2 | 2.6 m, arco 140° | 0.40 s | 1.5 |
+| Pistola | 8 | 1 voxel por disparo | 1 | 40 m | 0.25 s | 2 |
+| Escopeta | 9 | 3 voxels por disparo | 1 por perdigón, 6 perdigones | 14 m | 0.90 s | 3 |
+| Bazuca | 15 | 5 voxels por cohete | 3 en explosión | 60 m | 1.50 s | 6 |
+
+| Constante (`Cfg.Weapons`) | Valor | Nota |
+|---|---|---|
+| `SWORD_ARM_COST` / `SWORD_HITS_PER_VOXEL` | 6 / 3 | 18 impactos por espada |
+| `SWORD_DAMAGE` / `SWORD_REACH` / `SWORD_ARC` / `SWORD_COOLDOWN` | 2 / 2.6 / 140° / 0.40 | el arco y el alcance se miden como en el bastón. No mina bloques |
+| `PISTOL_ARM_COST` / `PISTOL_SHOT_COST` / `PISTOL_COOLDOWN` | 8 / 1 / 0.25 | 8 disparos por carga |
+| `PISTOL_SPEED` / `PISTOL_RANGE` / `PISTOL_DAMAGE` | 40 m/s / 40 m / 1 | |
+| `SHOTGUN_ARM_COST` / `SHOTGUN_SHOT_COST` / `SHOTGUN_COOLDOWN` | 9 / 3 / 0.90 | 3 disparos por carga |
+| `SHOTGUN_PELLETS` / `SHOTGUN_SPREAD` / `SHOTGUN_RANGE` / `SHOTGUN_SPEED` | 6 / 8° / 14 m / 30 m/s | `SPREAD` es el medio ángulo del cono |
+| `BAZOOKA_ARM_COST` / `BAZOOKA_SHOT_COST` / `BAZOOKA_COOLDOWN` | 15 / 5 / 1.50 | 3 cohetes por carga |
+| `BAZOOKA_SPEED` / `BAZOOKA_RANGE` / `BAZOOKA_LIFETIME` | 18 m/s / 60 m / 3.4 s | el cohete no cae |
+| `BAZOOKA_RADIUS` / `BAZOOKA_DAMAGE` / `BAZOOKA_SELF_DAMAGE` / `BAZOOKA_SELF_RADIUS` | 3.5 m / 3 / 2 / 2.0 m | daño plano dentro del radio. El jugador lo recibe solo a menos de 2 m y respeta la invencibilidad |
+| `BAZOOKA_BLOCK_HITS` | 1 golpe al suelo | cada bloque rompible en el radio recibe un golpe de `POUND`; los irrompibles solo chispa |
+| `SHOT_RADIUS` | 0.12 m | radio del proyectil en el barrido contra enemigos |
+| `MAX_SHOTS_ALIVE` | 32 | tope de proyectiles a la vez; si se pasa, desaparece el más viejo |
+| `AIM_RANGE` | 60 m | hasta dónde se busca el punto de mira (rayo del centro de la cámara) |
+| `RANGED_LOOT_MULT` | 1.0 | solo el cuerpo a cuerpo (`staff`, `sword`) paga `FINISHER_LOOT_MULT` |
+| `FLASH_TIME` / `FLASH_SIZE` / `RECOIL` | 0.06 s / 0.35 m / 0.08 s | destello en la boca y retroceso visual de la vista |
+
+Ruido (`Cfg.NoiseLevel`): `PER_SWORD_HIT` 1.5, `PER_PISTOL_SHOT` 2, `PER_SHOTGUN_SHOT`
+3, `PER_BAZOOKA_SHOT` 6, `PER_EXPLOSION` 2 (además, en el punto de impacto).
+
+Desbloqueo: banderas `sword_unlocked`, `pistol_unlocked`, `shotgun_unlocked`,
+`bazooka_unlocked`. El nivel del capítulo 1 todavía no las entrega (ver T13).
+
+Reglas comunes:
+
+- Solo una arma armada a la vez. Armar otra desarma la actual y devuelve sus
+  voxels.
+- Si el arma de fuego se queda sin voxels suficientes para un disparo, no
+  dispara, muestra «Faltan N» 1 s (como el bastón) y, si queda en 0, se rompe
+  (`weapon_broken`, 4 cubos decorativos). La espada se rompe en 0 como el bastón.
+- Los disparos salen del jugador hacia el punto de mira (rayo del centro de la
+  cámara, inclinación limitada como en el bastón), no desde la cámara.
+- Un proyectil se destruye al tocar un bloque, un enemigo o su fin de vida. Un
+  disparo del jugador destruye las balas de Torreta que cruza.
+- Las armas de fuego no minan bloques, salvo la bazuca (`BAZOOKA_BLOCK_HITS`).
+
 ## ATTACK — ataques sin arma
 
 | Ataque | Daño | Nota |
@@ -353,6 +404,19 @@ No usa el parpadeo de `HURT_INVULN`. Si coinciden, vale la que termine después.
 
 Sensación de golpe: `HITSTOP = 0.05` s (la simulación se congela), destello
 blanco del enemigo de 0.08 s.
+
+Agregado en T07:
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `STOMP_MIN_SPEED` | 4.0 | m/s de caída mínima para el pisotón |
+| `STOMP_BOUNCE` | 8.0 | m/s hacia arriba al pisar un enemigo |
+| `CONTACT_REACH` | 2.0 | m entre centros para que un dash o un pisotón peguen. Más corto (1.4) fallaba: el Soldado se detiene a 1.8 m y el dash termina a ~1.4 m |
+| `POUND_HEIGHT_TOLERANCE` | 2.0 | m arriba o abajo de los pies que alcanza el golpe al suelo |
+
+El dash y el pisotón se revisan con la posición **después** de mover. El dash que
+pega rebota (`DASH_REBOUND`), recarga el dash aéreo y la espera, y conserva la
+invencibilidad de `DASH_INVULN_EXTRA`. El golpe al suelo no necesita arma.
 
 ## ENEMIES
 
@@ -385,6 +449,33 @@ Detalles:
 
 Todos los enemigos están hechos de cubos (`GridCube` morado) y estallan en voxels
 al morir.
+
+Agregado en T07 (el origen del nodo es el **centro** del cuerpo; el Ave no choca con
+el mundo, su máscara es 0 y vuela moviendo `global_position`):
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `CUBE_SIZE` | 0.25 | m, lado de los cubos de los modelos |
+| `BODY_RADIUS` | 0.45 | m, radio de la cápsula de los enemigos de suelo |
+| `SOLDIER_HEIGHT` / `THIEF_HEIGHT` / `TURRET_HEIGHT` / `BIRD_HEIGHT` | 2.0 / 0.75 / 1.0 / 0.5 | m, alto del cuerpo (cubos del plan: piernas 2 + torso 4 + cabeza 2 = 8 cubos) |
+| `TURN_SPEED` | 10 | rad/s al girar hacia donde camina |
+| `PATROL_LENGTH` / `PATROL_ARRIVE` / `ALERT_ARRIVE` | 6 / 0.5 / 1.0 | m. Sin `patrol_offset` el Soldado hace guardia quieto |
+| `THIEF_TOUCH_RADIUS` | 1.1 | m entre centros para robar |
+| `TURRET_AIM_TOLERANCE` / `TURRET_MUZZLE` | 0.3 rad / 1.6 m | no dispara hasta apuntar; la bala sale a 1.6 m del centro |
+| `BIRD_HIT_RADIUS` | 1.0 | m, la picada pega a esa distancia |
+| `BIRD_DIVE_MAX_TIME` / `BIRD_ARRIVE_DIST` | 1.5 s / 0.6 m | una picada que falla termina en 1.5 s |
+| `BIRD_CIRCLE_PULL` | 2.0 | 1/s, atracción al círculo; el Ave va por la tangente y se corrige al radio y la altura. El nodo se coloca en el ancla y el Ave empieza ya arriba |
+| `LOS_EYE_HEIGHT` | 0.4 | m sobre el centro, de donde sale el rayo de visión |
+| `FRAGMENT_RADIUS` / `FRAGMENT_SIZE` / `FRAGMENT_COLOR` | 0.8 / 0.45 / `#ff59e6` | el fragmento, sin tiempo de vida |
+| `ELITE_COLOR` | `#292933` | gris oscuro del élite |
+| `BULLET_SIZE` / `BULLET_COLOR` | 0.3 / `#ff9926` | cubo de la bala |
+| `DEATH_HEIGHT` | 0.3 | m sobre el centro de donde estalla el botín |
+| `WING_FLAP_SPEED` / `WING_FLAP_ANGLE` | 14 rad/s / 0.6 rad | aleteo del Ave |
+
+El aturdimiento al recibir daño es `SOLDIER_STUN` (0.3 s) para todos. El Ladrón
+enterrado no recibe daño. Si se entierra de nuevo, **conserva** lo robado (se suelta
+si luego lo matas). Un élite suelta además un fragmento (`FragmentPickup`), que al
+recogerse emite `story("fragment:F1")` (o el `fragment_id` del nodo).
 
 ## BOSS — el Colector
 

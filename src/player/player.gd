@@ -15,7 +15,14 @@ var _step_from: Vector3 = Vector3.ZERO
 var _step_to: Vector3 = Vector3.ZERO
 var _hurt_invuln: float = 0.0
 var _staff_locked_time: float = 0.0
+var _air_time: float = 0.0
+var _dash_hits: Array[Node] = []  ## enemies this dash already hit
 var _mine_rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
+
+
+## Seconds since the sphere left the floor.
+func air_time() -> float:
+	return _air_time
 
 
 func staff_locked_time() -> float:
@@ -51,6 +58,7 @@ func _physics_process(delta: float) -> void:
 	_emit_events(result)
 	if result.events.has(PlayerMotor.Event.POUNDED):
 		_mine_pound()
+		_pound_enemies()
 
 	if _step_time > 0.0 and not _leaves_floor(result):
 		_advance_step_up(delta)
@@ -64,6 +72,8 @@ func _physics_process(delta: float) -> void:
 	velocity = result.velocity
 	move_and_slide()
 	_gather_contacts()
+	_air_time = 0.0 if _contacts.on_floor else _air_time + delta
+	_hit_enemies()
 	_check_fall()
 
 
@@ -79,6 +89,8 @@ func respawn_at(at: Vector3) -> void:
 	global_position = at
 	_step_time = 0.0
 	_hurt_invuln = 0.0
+	_air_time = 0.0
+	_dash_hits.clear()
 	_contacts = PlayerMotor.Contacts.new()
 
 
@@ -117,6 +129,61 @@ func hurt(amount: int, from: Vector3) -> bool:
 	_hurt_invuln = Cfg.Player.HURT_INVULN
 	EventBus.hurt.emit(amount)
 	return true
+
+
+## A thief takes up to `amount` voxels. Returns how many it took, or -1 if the
+## player cannot be robbed now (invulnerable or dead).
+func steal(amount: int) -> int:
+	if motor.state == PlayerMotor.State.DEAD:
+		return -1
+	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
+		return -1
+	var lost: Dictionary = Game.bag.remove(mini(amount, Game.bag.total()))
+	var taken: int = 0
+	for kind: Variant in lost:
+		var count: Variant = lost[kind]
+		if count is int:
+			taken += count
+	if taken > 0:
+		EventBus.hurt.emit(taken)
+	return taken
+
+
+## Dash, stomp and pound against enemies. They are decided by the motor state, never
+## by the speed, and they need no weapon.
+func _hit_enemies() -> void:
+	if motor.state != PlayerMotor.State.DASH:
+		_dash_hits.clear()
+	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
+		if not node is EnemyBase or (node as EnemyBase).dead:
+			continue
+		var enemy: EnemyBase = node as EnemyBase
+		if motor.state == PlayerMotor.State.DASH:
+			if (
+				_dash_hits.has(enemy)
+				or not CombatRules.dash_lands(global_position, enemy.global_position)
+			):
+				continue
+			_dash_hits.append(enemy)
+			if enemy.take_hit(Cfg.Attack.DASH_DAMAGE, "dash"):
+				motor.rebound()
+				return
+		elif (
+			motor.state == PlayerMotor.State.AIR
+			and CombatRules.stomp_lands(global_position, -motor.velocity.y, enemy.global_position)
+		):
+			if enemy.take_hit(Cfg.Attack.STOMP_DAMAGE, "stomp"):
+				motor.velocity.y = Cfg.Attack.STOMP_BOUNCE
+				return
+
+
+func _pound_enemies() -> void:
+	var feet: Vector3 = global_position + Vector3.DOWN * Cfg.Player.RADIUS
+	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
+		if node is EnemyBase and not (node as EnemyBase).dead:
+			var enemy: EnemyBase = node as EnemyBase
+			if CombatRules.pound_lands(feet, enemy.global_position):
+				enemy.take_hit(Cfg.Attack.POUND_DAMAGE, "pound")
 
 
 ## For glides cut short from outside the motor's step().
@@ -172,8 +239,8 @@ func _attack_staff() -> void:
 	EventBus.attacked.emit()
 	if target.has("enemy"):
 		var enemy: Node = target["enemy"]
-		if enemy.has_method("hurt"):
-			enemy.call("hurt", Cfg.Staff.DAMAGE, global_position)
+		if enemy.has_method("take_hit"):
+			enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff")
 	else:
 		var world: VoxelWorld = _voxel_world()
 		if world != null:

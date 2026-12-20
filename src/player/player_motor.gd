@@ -146,6 +146,20 @@ func knock_back(push: Vector3) -> void:
 	_jump_cut_done = true
 
 
+## A dash that lands on an enemy: bounces back and recharges the air dash and the
+## dash wait, so the next dash is free. Keeps the extra invulnerability.
+func rebound() -> void:
+	if state != State.DASH:
+		return
+	glider.end()
+	velocity = -_dash_direction * Cfg.Attack.DASH_REBOUND
+	state = State.AIR
+	_dash_time = 0.0
+	_dash_cooldown = 0.0
+	_dash_invuln = Cfg.Player.DASH_INVULN_EXTRA
+	air_dashes = Cfg.Player.AIR_DASHES
+
+
 func kill() -> void:
 	glider.end()
 	state = State.DEAD

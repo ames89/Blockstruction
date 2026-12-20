@@ -34,8 +34,7 @@ pelear con voxels como vida y munición?**
 
 ## Fuera de alcance (capítulos siguientes)
 
-Taller, espada, pistola, escopeta, bazuca, carro, bote, tanque, taladro, avión,
-voxels de metal, madera y goma, lanzar voxels como puente, restaurar zonas, el
+Taller, carro, bote, tanque, taladro, avión, voxels de metal, madera y goma, lanzar voxels como puente, restaurar zonas, el
 Vacío como mecánica, mapas falsos, modos contrarreloj, arena y retos, voces
 grabadas, música, consolas.
 
@@ -64,10 +63,11 @@ Eso ya no aplica: **manda este plan**.
 | [T09](tareas/T09-historia-mapa.md) | Nivel jugable: Eco, Brisa, fragmentos, huella, mapa y baliza | T05, T07, T08 |
 | [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09 |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
+| [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
 
 Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
-con T05 a T10.
+con T05 a T10. T13 va después de T07 y antes de T12.
 
 ## Decisiones tomadas en este plan (propuestas, se pueden cambiar)
 
