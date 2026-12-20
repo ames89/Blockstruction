@@ -200,3 +200,38 @@ Formato:
   desarmar antes (`CheckpointNode.respawn_player` ya lo hace).
 - T09: el nivel debe instanciar `src/ui/wheel.tscn` y `hud.tscn`; hoy solo están
   en las escenas de prueba.
+
+## T07 — Enemigos, combate y botín (2026-12-20)
+- Qué me costó:
+  - Un enemigo toma su punto de origen (`spawn_pos`, ancla del Ave, ruta del
+    Soldado) en `_ready`: hay que fijar su posición **antes** de `add_child`. Si no,
+    el Soldado patrulla hacia el origen del mundo. T09 debe hacer lo mismo al
+    cargar el nivel.
+  - El dash que pega se revisa con la posición después de `move_and_slide`: el
+    Soldado se detiene a 1.8 m y el dash terminaba a ~1.4 m sin tocarlo.
+    `CONTACT_REACH` quedó en 2.0 m.
+  - `wait_physics_frames(1)` en GUT equivale a más de un paso de física; los
+    tiempos cortos (un dash dura ~3 cuadros de prueba) no se pueden contar fino.
+    Para reglas de invencibilidad llama al método directo (`player.steal`).
+- Qué no decía el plan:
+  - Origen en el centro del cuerpo, no en los pies: al colocar un enemigo suma
+    `half_height()`. El Ave es un `CharacterBody3D` sin colisión (máscara 0), no un
+    `Node3D`, para usar la misma base.
+  - Los modelos se arman por código (`EnemyModel`, un `MultiMesh` por bloque de
+    cubos) y las escenas `soldier.tscn` etc. solo fijan el tipo.
+  - El Ladrón enterrado es inmune; al enterrarse de nuevo conserva lo robado.
+  - El pisotón rebota al jugador (`STOMP_BOUNCE`); el plan no lo decía.
+  - El bastón ahora llama `take_hit(daño, "staff")`; las balas son `hittable` y
+    el bastón las destruye con el mismo método.
+- Qué cambié del plan (archivo y por qué): `02-valores.md`: constantes nuevas de
+  ATTACK y ENEMIES (todo número vive en `cfg.gd`); `SOLDIER_HEIGHT` = 2.0 (piernas
+  de 2 cubos que el plan no daba).
+- Consejo para el siguiente:
+  - T08/T09: coloca enemigos con `EnemyBase` (escenas `src/enemies/*.tscn`),
+    `id` único (se guarda en `Game.dead_enemies`) y `patrol_offset` para patrullar.
+    Los élites llevan `elite = true` y `fragment_id` (`F1` o `F2`).
+  - T09: escucha `EventBus.story` con `fragment:F1` para el nombre «Fragmento
+    marcado» y la línea EF1/EF2.
+  - T11: `HitStop` congela `Engine.time_scale`; `HitStop.reset()` lo restaura si
+    una prueba o un menú lo interrumpe.
+  - `tools/shot.sh` pide la ruta completa: `res://tests/scenes/arena.tscn`.

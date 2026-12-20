@@ -339,6 +339,11 @@ class Attack:
 	const POUND_DAMAGE: int = 2
 	const HITSTOP: float = 0.05
 	const FLASH_TIME: float = 0.08
+	## Added in T07.
+	const STOMP_MIN_SPEED: float = 4.0  ## m/s of fall needed to stomp
+	const STOMP_BOUNCE: float = 8.0  ## m/s up after stomping an enemy
+	const CONTACT_REACH: float = 2.0  ## m between centers for a dash or a stomp to land
+	const POUND_HEIGHT_TOLERANCE: float = 2.0  ## m above or below the feet the pound reaches
 
 
 class Enemies:
@@ -397,6 +402,41 @@ class Enemies:
 	const ELITE_LOOT: int = 10
 	const ELITE_TELEGRAPH_SCALE: float = 0.8
 	const ELITE_SIZE_SCALE: float = 1.25
+
+	## Added in T07.
+	const CUBE_SIZE: float = 0.25  ## m, side of the cubes that make the models
+	const BODY_RADIUS: float = 0.45  ## m, collision and hit radius of ground enemies
+	const SOLDIER_HEIGHT: float = 2.0
+	const THIEF_HEIGHT: float = 0.75
+	const TURRET_HEIGHT: float = 1.0
+	const BIRD_HEIGHT: float = 0.5
+	const TURN_SPEED: float = 10.0  ## rad/s, how fast a body turns to face its way
+	const PATROL_LENGTH: float = 6.0  ## m between the two patrol points
+	const PATROL_ARRIVE: float = 0.5  ## m, patrol point counts as reached
+	const ALERT_ARRIVE: float = 1.0  ## m, noise point counts as reached
+	const THIEF_TOUCH_RADIUS: float = 1.1  ## m between centers to steal
+	const TURRET_AIM_TOLERANCE: float = 0.3  ## rad, how well aimed before it fires
+	const TURRET_MUZZLE: float = 1.6  ## m from the center to the muzzle
+	const BIRD_HIT_RADIUS: float = 1.0  ## m between centers to hit in a dive
+	const BIRD_DIVE_MAX_TIME: float = 1.5  ## s, a dive that misses ends here
+	const BIRD_ARRIVE_DIST: float = 0.6  ## m, dive target or perch counts as reached
+	const BIRD_CIRCLE_PULL: float = 2.0  ## 1/s, how hard the bird is pulled back onto its circle
+	const LOS_EYE_HEIGHT: float = 0.4  ## m above the center where sight rays start
+	const FRAGMENT_RADIUS: float = 0.8  ## m, pickup radius of a fragment
+	const FLASH_GLOW: float = 3.0  ## emission when hit
+	const TELEGRAPH_GLOW: float = 1.5  ## emission while an attack is announced
+	const BURY_SPEED: float = 6.0  ## 1/s, how fast the thief sinks or rises
+	const BURY_DEPTH: float = 0.6  ## fraction of its height the thief sinks
+	const TURRET_MUZZLE_HEIGHT: float = 0.4  ## m above the center where bullets leave
+	const FRAGMENT_SIZE: float = 0.45  ## m, side of the fragment cube
+	const FRAGMENT_COLOR: Color = Color(1.0, 0.35, 0.9)
+	const ELITE_COLOR: Color = Color(0.16, 0.16, 0.2)
+	const BULLET_SIZE: float = 0.3  ## m, side of the bullet cube
+	const BULLET_COLOR: Color = Color(1.0, 0.6, 0.15)
+	const STUN_FLASH_COLOR: Color = Color(1.0, 1.0, 1.0)
+	const DEATH_HEIGHT: float = 0.3  ## m above the center where loot bursts
+	const WING_FLAP_SPEED: float = 14.0  ## rad/s
+	const WING_FLAP_ANGLE: float = 0.6  ## rad
 
 
 class Boss:
