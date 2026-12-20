@@ -104,6 +104,7 @@ números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
 | `FOLLOW_LERP` | 12 | por segundo |
 | `SHAKE_POUND` | 0.15 s, 0.25 m | |
 | `SHAKE_HURT` | 0.2 s, 0.2 m | |
+| `SHAKE_STAFF` | 0.08 s, 0.08 m (T06) | sacudida breve al golpear con bastón |
 | `SHAKE_BOSS_SLAM` | 0.4 s, 0.5 m | |
 | `COLLISION_RADIUS` | 0.3 | m, esfera que impide que la cámara entre en bloques |
 | `COLLISION_PITCH_STEP` | 0.1 | rad; si a `MIN_DISTANCE` aún choca, la cámara sube en pasos así |
@@ -140,6 +141,7 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `View.ATTACHED_CUBE_SIZE` / `ATTACHED_CUBE_OFFSET` | 0.18 / 0.06 | m, cubitos pegados: lado y separación de la esfera (T04) |
 | `View.HURT_BLINK_RATE` | 16 | cambios por segundo del parpadeo tras un golpe (T04) |
 | `View.CUBES_SEED_OFFSET` | 300 | semilla de los cubitos = `World.SEED` + 300 (T04) |
+| `View.STAFF_CUBE_GAP` / `STAFF_SWEEP_ANGLE` | 0.22 m / 2.1 rad | separación de cubos y recorrido del barrido (T06) |
 
 ## BAG — voxels
 
@@ -276,6 +278,10 @@ En `cfg.gd` (`Cfg.Blocks`) la tabla son arreglos paralelos indexados por id:
 GridCube) y `TILE_TOP`, `TILE_SIDE`, `TILE_BOTTOM` (índices en el atlas).
 `src/world/blocks.gd` (`BlockDefs`) los junta en una `Def` por bloque.
 
+| Constante visual | Valor |
+|---|---|
+| `Blocks.SPARK_TIME` / `SPARK_SIZE` / `SPARK_COLOR` | 0.15 s / 0.12 m / `#ffcc4d` (T06) |
+
 El golpe al suelo rompe el bloque bajo la esfera y sus 8 vecinos de la misma
 capa (3×3). El bastón rompe un bloque a la vez. El daño acumulado de un bloque
 se borra si pasan `BLOCK_DAMAGE_RESET = 10` s sin golpes. Un bloque dañado
@@ -304,6 +310,7 @@ oreja con 3 barras (ruido > 0, > 3.5, > 7).
 | Constante | Valor | Nota |
 |---|---|---|
 | `ARM_COST` | 4 | voxels que salen de la bolsa al armarlo (diseño) |
+| `LOCK_MESSAGE_TIME` | 1 | s que se muestra «Faltan N» si no alcanza la bolsa |
 | `HITS_PER_VOXEL` | 2 | pierde 1 voxel del bastón cada 2 impactos (diseño) |
 | `DAMAGE` | 1 | |
 | `REACH` | 1.7 | m desde el centro de la esfera |
@@ -457,6 +464,7 @@ los pickups ya recogidos.
 | `Atlas.NOISE_AMOUNT` | 0.08 (±8 % de brillo por píxel) |
 | `Atlas.SEED_OFFSET` | 100 (semilla del atlas = `World.SEED` + 100) |
 | `Atlas.UV_INSET` | 0.001 (evita que un tile sangre en el vecino) |
+| `Atlas.CRACK_OVERLAY_SIZE` / `CRACK_OVERLAY_ALPHA` | 1.005 / 0.9 (capa visual de grietas) |
 | `Mesher.AO_LEVELS` | 1.0, 0.85, 0.7, 0.55 (oclusión ambiental, 4 niveles) |
 | `Streaming.MAX_DIRTY_PER_FRAME` | 4 trozos |
 | `Streaming.BUILD_BUDGET_MS` | 8 ms por trozo |

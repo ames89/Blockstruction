@@ -5,6 +5,7 @@ extends CharacterBody3D
 const GROUP: StringName = &"player"
 
 var motor: PlayerMotor = PlayerMotor.new()
+var staff: PlayerStaff = PlayerStaff.new()
 var cam_yaw: float = 0.0  ## set by the camera
 var last_input: Types.InputState = Types.InputState.new()  ## read by the camera
 
@@ -13,6 +14,13 @@ var _step_time: float = 0.0  ## time left of the current step up
 var _step_from: Vector3 = Vector3.ZERO
 var _step_to: Vector3 = Vector3.ZERO
 var _hurt_invuln: float = 0.0
+var _staff_locked_time: float = 0.0
+var _mine_rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
+var _staff_voxel_kinds: Dictionary = {}
+
+
+func staff_locked_time() -> float:
+	return _staff_locked_time
 
 
 func _ready() -> void:
@@ -24,11 +32,21 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_hurt_invuln = maxf(_hurt_invuln - delta, 0.0)
 	last_input = InputRouter.read()
+	staff.step(delta)
+	_staff_locked_time = maxf(_staff_locked_time - delta, 0.0)
+	if Game.has_flag("staff_unlocked") and last_input.quick_form == 2 and not staff.armed:
+		_arm_staff()
+	elif last_input.quick_form == 1 and staff.armed:
+		_disarm_staff()
+	if staff.armed and last_input.attack_pressed:
+		_attack_staff()
 	motor.set_glider_unlocked(Game.has_flag("glider_unlocked"))
 	motor.set_glider_inventory(Game.bag.generic, Game.bag.crystal, Game.bag.brisa)
 	_contacts.floor_soon = _is_floor_soon()
 	var result: PlayerMotor.Result = motor.step(last_input, delta, _contacts, cam_yaw)
 	_emit_events(result)
+	if result.events.has(PlayerMotor.Event.POUNDED):
+		_mine_pound()
 
 	if _step_time > 0.0 and not _leaves_floor(result):
 		_advance_step_up(delta)
@@ -48,6 +66,8 @@ func _physics_process(delta: float) -> void:
 ## Back to a standing start at a point, without keeping any speed.
 func respawn_at(at: Vector3) -> void:
 	var was_gliding: bool = motor.state == PlayerMotor.State.GLIDE
+	if staff.armed:
+		disarm_staff()
 	motor.reset()
 	if was_gliding:
 		_emit_glide_ended(PlayerGlider.EndReason.RESPAWN)
@@ -98,6 +118,176 @@ func hurt(amount: int, from: Vector3) -> bool:
 ## For glides cut short from outside the motor's step().
 func _emit_glide_ended(reason: PlayerGlider.EndReason) -> void:
 	EventBus.glide_ended.emit(PlayerGlider.reason_text(reason))
+
+
+func _arm_staff() -> void:
+	if staff.armed:
+		return
+	if Game.bag.total() < Cfg.Staff.ARM_COST:
+		_staff_locked_time = Cfg.Staff.LOCK_MESSAGE_TIME
+		return
+	_staff_voxel_kinds = Game.bag.remove(Cfg.Staff.ARM_COST)
+	staff.arm(Cfg.Staff.ARM_COST)
+
+
+func _disarm_staff() -> void:
+	var returned: int = staff.disarm()
+	var consumed: int = Cfg.Staff.ARM_COST - returned
+	for kind: Types.VoxelKind in Cfg.Bag.LOSE_ORDER:
+		var stored_value: Variant = _staff_voxel_kinds.get(kind, 0)
+		if not stored_value is int:
+			continue
+		var stored: int = stored_value
+		var lost: int = mini(stored, consumed)
+		_staff_voxel_kinds[kind] = stored - lost
+		consumed -= lost
+		if consumed <= 0:
+			break
+	for kind_variant: Variant in _staff_voxel_kinds.keys():
+		if kind_variant is int:
+			var kind: int = kind_variant
+			var count_value: Variant = _staff_voxel_kinds[kind]
+			if count_value is int:
+				var count: int = count_value
+				Game.bag.add(kind, count)
+	_staff_voxel_kinds.clear()
+
+
+func arm_staff() -> bool:
+	var was_armed: bool = staff.armed
+	_arm_staff()
+	return was_armed or staff.armed
+
+
+func disarm_staff() -> void:
+	_disarm_staff()
+
+
+func _attack_staff() -> void:
+	if not staff.armed or staff.cooldown > 0.0:
+		return
+	var target: Dictionary = _staff_target()
+	if target.is_empty():
+		return
+	var broke_weapon: bool = staff.register_attack(true)
+	Game.noise.staff_hit(global_position)
+	EventBus.attacked.emit()
+	if target.has("enemy"):
+		var enemy: Node = target["enemy"]
+		if enemy.has_method("hurt"):
+			enemy.call("hurt", Cfg.Staff.DAMAGE, global_position)
+	else:
+		var world: VoxelWorld = _voxel_world()
+		if world != null:
+			var block_pos: Vector3i = target["pos"]
+			_break_or_damage(world, block_pos, BlockDamage.Tool.STAFF)
+	if broke_weapon:
+		_staff_voxel_kinds.clear()
+		EventBus.weapon_broken.emit()
+		_spawn_staff_splinters()
+
+
+func _staff_target() -> Dictionary:
+	var viewport_camera: Camera3D = get_viewport().get_camera_3d()
+	if viewport_camera == null:
+		return {}
+	var origin: Vector3 = global_position
+	var ray_dir: Vector3 = -viewport_camera.global_basis.z
+	var horizontal: Vector3 = Vector3(ray_dir.x, 0.0, ray_dir.z).normalized()
+	var pitch: float = clampf(
+		ray_dir.y, -sin(Cfg.Staff.BLOCK_RAY_PITCH_MAX), sin(Cfg.Staff.BLOCK_RAY_PITCH_MAX)
+	)
+	ray_dir = (horizontal * sqrt(1.0 - pitch * pitch) + Vector3.UP * pitch).normalized()
+	for candidate: Node in get_tree().get_nodes_in_group(&"hittable"):
+		if not candidate is Node3D:
+			continue
+		var offset: Vector3 = (candidate as Node3D).global_position - origin
+		var flat: Vector3 = Vector3(offset.x, 0.0, offset.z)
+		if (
+			offset.length() <= Cfg.Staff.REACH
+			and horizontal.angle_to(flat.normalized()) <= Cfg.Staff.ARC * 0.5
+		):
+			return {"enemy": candidate}
+	var world: VoxelWorld = _voxel_world()
+	if world == null:
+		return {}
+	var hit: Dictionary = VoxelRaycast.cast(world.grid, origin, ray_dir, Cfg.Staff.BLOCK_RAY)
+	if hit.is_empty():
+		return {}
+	return hit
+
+
+func _mine_pound() -> void:
+	var world: VoxelWorld = _voxel_world()
+	Game.noise.pound(global_position)
+	if world == null:
+		return
+	var center: Vector3i = Vector3i(
+		floori(global_position.x),
+		floori(global_position.y - Cfg.Player.RADIUS - 0.01),
+		floori(global_position.z)
+	)
+	for at: Vector3i in VoxelMining.pound_layer(center):
+		_break_or_damage(world, at, BlockDamage.Tool.POUND)
+
+
+func _break_or_damage(world: VoxelWorld, at: Vector3i, tool: BlockDamage.Tool) -> void:
+	var block: int = world.grid.get_block(at)
+	var result: int = world.get_block_damage().hit(at, tool, Game.time)
+	if result == BlockDamage.Result.NOTHING:
+		if block != Types.BlockId.AIR:
+			EventBus.block_hit.emit(at, block)
+			world.show_impact_spark(at)
+		return
+	EventBus.block_hit.emit(at, block)
+	if result == BlockDamage.Result.BROKEN:
+		world.set_block(at, Types.BlockId.AIR)
+		Game.changed_blocks.append([at.x, at.y, at.z, Types.BlockId.AIR])
+		var count: int = VoxelMining.drop_count(block, _mine_rng)
+		var pickup_node: Node = get_tree().get_first_node_in_group(PickupSystem.GROUP)
+		if count > 0 and pickup_node is PickupSystem:
+			(pickup_node as PickupSystem).scatter(
+				Vector3(at) + Vector3.ONE * 0.5,
+				{Cfg.Blocks.DROP_KIND[block]: count},
+				Cfg.Bag.MINED_LIFETIME
+			)
+		Game.noise.block_broken(Vector3(at) + Vector3.ONE * 0.5)
+		EventBus.block_broken.emit(at, block)
+	else:
+		world.refresh_block_crack(at, world.get_block_damage().crack_level(at, Game.time))
+
+
+func _spawn_staff_splinters() -> void:
+	var rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
+	for _i: int in Cfg.Staff.ARM_COST:
+		var fragment: RigidBody3D = RigidBody3D.new()
+		var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+		var collision: CollisionShape3D = CollisionShape3D.new()
+		var cube: BoxMesh = BoxMesh.new()
+		cube.size = Vector3.ONE * Cfg.View.ATTACHED_CUBE_SIZE
+		var material: StandardMaterial3D = StandardMaterial3D.new()
+		material.albedo_color = Cfg.Bag.GENERIC_COLOR
+		cube.material = material
+		mesh_instance.mesh = cube
+		var box: BoxShape3D = BoxShape3D.new()
+		box.size = cube.size
+		collision.shape = box
+		fragment.add_child(mesh_instance)
+		fragment.add_child(collision)
+		fragment.position = global_position + Vector3.UP * Cfg.Player.RADIUS
+		fragment.linear_velocity = Vector3(
+			rng.range_float(-Cfg.Bag.SCATTER_SPREAD, Cfg.Bag.SCATTER_SPREAD),
+			rng.range_float(Cfg.Bag.SCATTER_SPEED_MIN, Cfg.Bag.SCATTER_SPEED_MAX),
+			rng.range_float(-Cfg.Bag.SCATTER_SPREAD, Cfg.Bag.SCATTER_SPREAD)
+		)
+		get_tree().current_scene.add_child(fragment)
+		var timer: SceneTreeTimer = get_tree().create_timer(Cfg.Bag.MINED_LIFETIME)
+		timer.timeout.connect(fragment.queue_free)
+
+
+func _voxel_world() -> VoxelWorld:
+	var world: Node = get_tree().get_first_node_in_group(VoxelWorld.GROUP)
+	return world as VoxelWorld if world is VoxelWorld else null
 
 
 func _emit_events(result: PlayerMotor.Result) -> void:

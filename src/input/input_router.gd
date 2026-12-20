@@ -35,7 +35,12 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.pressed and not touch_active:
+	if (
+		button != null
+		and button.pressed
+		and not touch_active
+		and not Input.is_action_pressed(&"wheel")
+	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -75,6 +80,7 @@ func _read_devices() -> Types.InputState:
 	state.pound_pressed = Input.is_action_just_pressed(&"pound")
 	state.interact_pressed = Input.is_action_just_pressed(&"interact")
 	state.wheel_held = Input.is_action_pressed(&"wheel")
+	state.wheel_aim = _wheel_aim()
 	if Input.is_action_just_pressed(&"form_1"):
 		state.quick_form = 1
 	elif Input.is_action_just_pressed(&"form_2"):
@@ -103,6 +109,23 @@ func _rotation_from_axes() -> Vector2:
 	elif Input.is_physical_key_pressed(KEY_E):
 		turn = -Cfg.Camera.KEY_ROTATE_SPEED
 	return Vector2(turn, tilt)
+
+
+func _wheel_aim() -> Vector2:
+	var aim: Vector2 = Vector2.ZERO
+	for device: int in Input.get_connected_joypads():
+		var stick: Vector2 = Vector2(
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_X),
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y)
+		)
+		if stick.length() > Cfg.Wheel.DEADZONE:
+			aim = stick
+	if aim == Vector2.ZERO:
+		var screen: Vector2 = get_viewport().get_visible_rect().size
+		if screen.x > 0.0 and screen.y > 0.0:
+			var mouse: Vector2 = get_viewport().get_mouse_position() - screen * 0.5
+			aim = mouse / minf(screen.x, screen.y) * 2.0
+	return aim.limit_length(1.0)
 
 
 func _consume_override() -> Types.InputState:

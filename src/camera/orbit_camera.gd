@@ -23,6 +23,7 @@ func _ready() -> void:
 	EventBus.dashed.connect(_on_dashed)
 	EventBus.pounded.connect(_on_pounded)
 	EventBus.hurt.connect(_on_hurt)
+	EventBus.attacked.connect(_on_attacked)
 
 
 func _physics_process(delta: float) -> void:
@@ -150,3 +151,7 @@ func _on_pounded(_at: Vector3) -> void:
 
 func _on_hurt(_amount: int) -> void:
 	shake(Cfg.Camera.SHAKE_HURT_TIME, Cfg.Camera.SHAKE_HURT_AMOUNT)
+
+
+func _on_attacked() -> void:
+	shake(Cfg.Camera.SHAKE_STAFF_TIME, Cfg.Camera.SHAKE_STAFF_AMOUNT)

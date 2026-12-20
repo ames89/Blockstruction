@@ -82,6 +82,8 @@ class Camera:
 	const SHAKE_POUND_AMOUNT: float = 0.25
 	const SHAKE_HURT_TIME: float = 0.2
 	const SHAKE_HURT_AMOUNT: float = 0.2
+	const SHAKE_STAFF_TIME: float = 0.08
+	const SHAKE_STAFF_AMOUNT: float = 0.08
 	const SHAKE_BOSS_SLAM_TIME: float = 0.4
 	const SHAKE_BOSS_SLAM_AMOUNT: float = 0.5
 	## Radius of the sphere cast that keeps the camera out of blocks.
@@ -129,6 +131,8 @@ class View:
 	const ATTACHED_CUBE_OFFSET: float = 0.06
 	const HURT_BLINK_RATE: float = 16.0
 	const CUBES_SEED_OFFSET: int = 300
+	const STAFF_CUBE_GAP: float = 0.22
+	const STAFF_SWEEP_ANGLE: float = 2.1
 
 
 class Bag:
@@ -225,6 +229,9 @@ class Updraft:
 class Blocks:
 	const UNBREAKABLE: int = -1
 	const BLOCK_DAMAGE_RESET: float = 10.0
+	const SPARK_TIME: float = 0.15
+	const SPARK_SIZE: float = 0.12
+	const SPARK_COLOR: Color = Color(1.0, 0.8, 0.3)
 	const SOLID: Array[bool] = [
 		false, true, true, true, true, true, true, true, true, true, true, true, true
 	]
@@ -307,6 +314,7 @@ class NoiseLevel:
 
 class Staff:
 	const ARM_COST: int = 4
+	const LOCK_MESSAGE_TIME: float = 1.0
 	const HITS_PER_VOXEL: int = 2
 	const DAMAGE: int = 1
 	const REACH: float = 1.7
@@ -469,6 +477,8 @@ class Atlas:
 	const PATH: String = "res://assets/atlas.png"
 	## Atlas uv inset so nearest sampling never bleeds into a neighbor tile.
 	const UV_INSET: float = 0.001
+	const CRACK_OVERLAY_SIZE: float = 1.005
+	const CRACK_OVERLAY_ALPHA: float = 0.9
 
 
 class Mesher:

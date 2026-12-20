@@ -5,8 +5,11 @@ extends Node3D
 signal chunk_rebuilt(chunk: Vector3i)
 
 const ATLAS_PATH: String = Cfg.Atlas.PATH
+const GROUP: StringName = &"voxel_world"
 
 var grid: VoxelGrid = VoxelGrid.new()
+var _block_damage: BlockDamage
+var _crack_nodes: Dictionary[Vector3i, MeshInstance3D] = {}
 
 var _opaque_material: StandardMaterial3D
 var _emissive_material: StandardMaterial3D
@@ -24,6 +27,7 @@ class ChunkData:
 
 
 func _init() -> void:
+	_block_damage = BlockDamage.new(grid)
 	_opaque_material = _make_material(false)
 	_emissive_material = _make_material(true)
 
@@ -46,6 +50,78 @@ func _physics_process(_delta: float) -> void:
 	for i: int in mini(dirty.size(), Cfg.Streaming.MAX_DIRTY_PER_FRAME):
 		rebuild_chunk(dirty[i])
 		grid.clear_dirty_chunk(dirty[i])
+	for p: Vector3i in _crack_nodes.keys():
+		if grid.get_block(p) == Types.BlockId.AIR or _block_damage.crack_level(p, Game.time) == 0:
+			_remove_crack(p)
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+
+
+func get_block_damage() -> BlockDamage:
+	return _block_damage
+
+
+func refresh_block_crack(at: Vector3i, level: int) -> void:
+	if level <= 0:
+		_remove_crack(at)
+		return
+	var crack: MeshInstance3D = _crack_nodes.get(at)
+	if crack == null:
+		crack = MeshInstance3D.new()
+		crack.name = "Crack_%d_%d_%d" % [at.x, at.y, at.z]
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3.ONE * Cfg.Atlas.CRACK_OVERLAY_SIZE
+		crack.mesh = box
+		crack.position = Vector3(at) + Vector3.ONE * 0.5
+		crack.material_override = _crack_material(level)
+		add_child(crack)
+		_crack_nodes[at] = crack
+	else:
+		crack.material_override = _crack_material(level)
+
+
+func show_impact_spark(at: Vector3i) -> void:
+	var spark: MeshInstance3D = MeshInstance3D.new()
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = Vector3.ONE * Cfg.Blocks.SPARK_SIZE
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Cfg.Blocks.SPARK_COLOR
+	material.emission_enabled = true
+	material.emission = Cfg.Blocks.SPARK_COLOR
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material = material
+	spark.mesh = mesh
+	spark.position = Vector3(at) + Vector3.ONE * 0.5
+	add_child(spark)
+	var timer: SceneTreeTimer = get_tree().create_timer(Cfg.Blocks.SPARK_TIME)
+	timer.timeout.connect(spark.queue_free)
+
+
+func _remove_crack(at: Vector3i) -> void:
+	var crack: MeshInstance3D = _crack_nodes.get(at)
+	if crack == null:
+		return
+	crack.queue_free()
+	_crack_nodes.erase(at)
+
+
+func _crack_material(level: int) -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_texture = load(ATLAS_PATH)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 1.0, 1.0, Cfg.Atlas.CRACK_OVERLAY_ALPHA)
+	var tile: int = Cfg.Atlas.CRACK_FIRST_TILE + clampi(level, 1, Cfg.Atlas.CRACK_LEVELS) - 1
+	material.uv1_scale = Vector3(1.0 / Cfg.Atlas.COLUMNS, 1.0 / Cfg.Atlas.ROWS, 1.0)
+	material.uv1_offset = Vector3(
+		float(tile % Cfg.Atlas.COLUMNS) / Cfg.Atlas.COLUMNS,
+		float(tile / Cfg.Atlas.COLUMNS) / Cfg.Atlas.ROWS,
+		0.0
+	)
+	return material
 
 
 ## Builds every chunk of the grid now, with worker threads for the meshing.

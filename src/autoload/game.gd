@@ -2,6 +2,7 @@ extends Node
 ## Run state (GameState): bag, flags, huella, time, current checkpoint and snapshot.
 
 var bag: VoxelBag = VoxelBag.new()
+var noise: GameNoise = GameNoise.new()
 var bag_snapshot: Dictionary = {}
 var flags: Dictionary = {}
 var huella: int = 0
@@ -20,10 +21,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not get_tree().paused:
 		time += delta
+		noise.step(delta)
 
 
 func reset() -> void:
 	bag.reset()
+	noise.value = 0.0
+	noise.last_position = Vector3.ZERO
 	take_bag_snapshot()
 	flags.clear()
 	huella = 0

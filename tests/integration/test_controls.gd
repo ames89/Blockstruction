@@ -102,6 +102,20 @@ func test_no_touch_controls_without_a_touch_screen() -> void:
 	assert_null(level.get_node_or_null("TouchControls"))
 
 
+func test_wheel_slows_time_and_restores_it_on_release() -> void:
+	var input: Types.InputState = Types.InputState.new()
+	input.wheel_held = true
+	input.wheel_aim = Vector2.RIGHT
+	InputRouter.override(input)
+	await _load_level()
+	await wait_process_frames(2)
+	assert_eq(Engine.time_scale, Cfg.Wheel.TIME_SCALE)
+	input.wheel_held = false
+	await wait_physics_frames(1)
+	await wait_process_frames(2)
+	assert_eq(Engine.time_scale, 1.0)
+
+
 func test_touching_salto_jumps() -> void:
 	Debug.set_arg("touch")
 	await _load_level()

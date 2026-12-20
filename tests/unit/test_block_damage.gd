@@ -49,12 +49,14 @@ func test_hits_just_inside_the_window_keep_damage() -> void:
 	assert_eq(damage.hit(STONE_POS, BlockDamage.Tool.STAFF, 18.0), BlockDamage.Result.BROKEN)
 
 
-func test_crystal_needs_more_pound_hits_than_staff_hits() -> void:
+func test_crystal_needs_four_staff_hits_and_five_pound_hits() -> void:
 	grid.set_block(Vector3i(5, 2, 2), Types.BlockId.CRYSTAL)
 	var p: Vector3i = Vector3i(5, 2, 2)
 	for i: int in 3:
 		assert_eq(damage.hit(p, BlockDamage.Tool.STAFF, float(i)), BlockDamage.Result.DAMAGED)
 	assert_eq(damage.hit(p, BlockDamage.Tool.STAFF, 3.0), BlockDamage.Result.BROKEN)
+	grid.set_block(p, Types.BlockId.CRYSTAL)
+	damage = BlockDamage.new(grid)
 	for i: int in 4:
 		assert_eq(damage.hit(p, BlockDamage.Tool.POUND, float(i)), BlockDamage.Result.DAMAGED)
 	assert_eq(damage.hit(p, BlockDamage.Tool.POUND, 4.0), BlockDamage.Result.BROKEN)

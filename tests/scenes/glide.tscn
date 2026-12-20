@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/input/touch_controls.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="5"]
 [ext_resource type="Script" path="res://src/gameplay/updrafts.gd" id="6"]
+[ext_resource type="PackedScene" path="res://src/ui/wheel.tscn" id="7"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.623529, 0.768627, 0.909804, 1)
@@ -43,6 +44,8 @@ position = Vector3(-2, 6.5, 0)
 [node name="TouchControls" parent="." instance=ExtResource("4")]
 
 [node name="Hud" parent="." instance=ExtResource("5")]
+
+[node name="Wheel" parent="." instance=ExtResource("7")]
 
 [node name="Tower" type="CSGBox3D" parent="."]
 position = Vector3(-4, 3, 0)
