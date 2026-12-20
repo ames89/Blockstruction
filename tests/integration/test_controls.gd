@@ -7,6 +7,7 @@ var level: Node3D
 var player: PlayerBody
 var camera: OrbitCamera
 var _window_size: Vector2i
+var _saved_nosave: String = ""
 
 
 ## The headless window is tiny; touch layouts need a real screen size.
@@ -19,7 +20,15 @@ func after_all() -> void:
 	get_tree().root.size = _window_size
 
 
+func before_each() -> void:
+	_saved_nosave = Debug.get_arg("nosave")
+	Debug.set_arg("nosave")
+	Game.reset()
+
+
 func after_each() -> void:
+	Debug.set_arg("nosave", _saved_nosave)
+	Game.reset()
 	InputRouter.clear_override()
 	Debug.set_arg("touch", "")
 

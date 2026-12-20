@@ -41,8 +41,12 @@ var _wall_jump_normal: Vector3 = Vector3.ZERO
 var _dash_time: float = 0.0
 var _dash_cooldown: float = 0.0
 var _dash_direction: Vector3 = Vector3.FORWARD
+var _dash_invuln: float = 0.0
 var _pound_hang: float = 0.0
 var _pound_cooldown: float = 0.0
+var _pound_falling: bool = false
+var _pound_invuln: float = 0.0
+var _hurt_lock: float = 0.0
 
 
 ## Back to a standing start, for respawns and tests.
@@ -59,8 +63,45 @@ func reset() -> void:
 	_jump_cut_done = true
 	_dash_time = 0.0
 	_dash_cooldown = 0.0
+	_dash_invuln = 0.0
 	_pound_hang = 0.0
 	_pound_cooldown = 0.0
+	_pound_falling = false
+	_pound_invuln = 0.0
+	_hurt_lock = 0.0
+
+
+## Starts hurt knockback: ignores player input until HURT_LOCK_TIME expires.
+func apply_hurt(knockback: Vector3) -> void:
+	state = State.HURT
+	velocity = knockback
+	_hurt_lock = Cfg.Player.HURT_LOCK_TIME
+	_jump_buffer = 0.0
+	_dash_buffer = 0.0
+	_time_since_jump = INF
+	_pound_falling = false
+
+
+## Attack invulnerability (pure): active during DASH (+ extra) and during
+## POUND fall (+ extra). POUND hang and normal falls remain vulnerable.
+func is_attack_invulnerable() -> bool:
+	return (
+		state == State.DASH
+		or _dash_invuln > 0.0
+		or (state == State.POUND and _pound_falling)
+		or _pound_invuln > 0.0
+	)
+
+
+## Throws the sphere back after a hit, cancelling a pound and any jump in progress.
+func knock_back(push: Vector3) -> void:
+	state = State.AIR
+	velocity = push
+	_pound_hang = 0.0
+	_pound_falling = false
+	_time_since_floor = INF
+	_time_since_jump = INF
+	_jump_cut_done = true
 
 
 func kill() -> void:
@@ -72,12 +113,19 @@ func step(
 	input: Types.InputState, delta: float, contacts: Contacts, cam_yaw: float = 0.0
 ) -> Result:
 	var result: Result = Result.new()
-	# GLIDE (T05) and HURT (T04) are not implemented yet; DEAD never moves.
+	# GLIDE (T05) is not implemented yet. HURT is unused: a hit goes back to AIR
+	# through knock_back(). DEAD never moves.
 	if state == State.DEAD:
 		return result
 
 	_tick_timers(input, delta)
 	_read_contacts(contacts, result)
+	if _hurt_lock > 0.0:
+		state = State.HURT
+		var old_hurt_vy: float = velocity.y
+		velocity.y = maxf(old_hurt_vy - Cfg.Player.GRAVITY * delta, -Cfg.Player.MAX_FALL_SPEED)
+		result.velocity = Vector3(velocity.x, (old_hurt_vy + velocity.y) * 0.5, velocity.z)
+		return result
 	if state == State.POUND:
 		_step_pound(delta, result)
 		return result
@@ -123,7 +171,10 @@ func _tick_timers(input: Types.InputState, delta: float) -> void:
 	_time_since_jump += delta
 	_time_since_wall_jump += delta
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+	_dash_invuln = maxf(_dash_invuln - delta, 0.0)
 	_pound_cooldown = maxf(_pound_cooldown - delta, 0.0)
+	_pound_invuln = maxf(_pound_invuln - delta, 0.0)
+	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
 
 
 func _read_contacts(contacts: Contacts, result: Result) -> void:
@@ -193,6 +244,7 @@ func _try_pound(input: Types.InputState, delta: float, result: Result) -> bool:
 	state = State.POUND
 	velocity = Vector3.ZERO
 	_pound_hang = Cfg.Player.POUND_HANG - delta  # this step already hangs
+	_pound_falling = false
 	_jump_buffer = 0.0
 	_time_since_jump = INF
 	result.velocity = Vector3.ZERO
@@ -206,12 +258,16 @@ func _step_pound(delta: float, result: Result) -> void:
 		result.events.append(Event.POUNDED)
 		velocity = Vector3(0.0, Cfg.Player.POUND_BOUNCE, 0.0)
 		_pound_cooldown = Cfg.Player.POUND_COOLDOWN
+		_pound_falling = false
+		_pound_invuln = Cfg.Player.POUND_INVULN_EXTRA
 		_time_since_floor = INF
 		state = State.AIR
 	elif _pound_hang > delta * 0.5:  # nearest whole step
 		_pound_hang -= delta
+		_pound_falling = false
 		velocity = Vector3.ZERO
 	else:
+		_pound_falling = true
 		velocity = Vector3(0.0, -Cfg.Player.POUND_SPEED, 0.0)
 	result.velocity = velocity
 
@@ -245,6 +301,7 @@ func _step_dash(delta: float, result: Result) -> void:
 	_dash_time -= delta
 	if _dash_time <= EPSILON:
 		velocity *= Cfg.Player.DASH_EXIT_KEEP
+		_dash_invuln = Cfg.Player.DASH_INVULN_EXTRA
 		state = State.AIR
 
 

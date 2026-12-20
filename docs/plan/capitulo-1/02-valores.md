@@ -76,6 +76,7 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `POUND_INVULN_EXTRA` | 0.1 | s invulnerable después del impacto del golpe al suelo |
 | `HURT_KNOCKBACK_H` | 6 | m/s |
 | `HURT_KNOCKBACK_V` | 4 | m/s |
+| `HURT_LOCK_TIME` | 0.25 | s sin control de movimiento tras recibir un golpe |
 
 Alturas esperadas (las prueba T02): salto soltado en el primer paso ≈ 1.4 m,
 salto sin efecto de mantener ≈ 1.63 m (prototipo 1), salto mantenido completo
@@ -136,6 +137,9 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `View.SHADOW_RADIUS` / `SHADOW_ALPHA` | 0.55 / 0.5 | sombra de contacto |
 | `View.SHADOW_MAX_DROP` | 20 | m; más alto no hay sombra |
 | `View.SHADOW_LIFT` | 0.02 | m sobre el suelo |
+| `View.ATTACHED_CUBE_SIZE` / `ATTACHED_CUBE_OFFSET` | 0.18 / 0.06 | m, cubitos pegados: lado y separación de la esfera (T04) |
+| `View.HURT_BLINK_RATE` | 16 | cambios por segundo del parpadeo tras un golpe (T04) |
+| `View.CUBES_SEED_OFFSET` | 300 | semilla de los cubitos = `World.SEED` + 300 (T04) |
 
 ## BAG — voxels
 
@@ -145,13 +149,28 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `START_GENERIC` | 0 | |
 | `MAGNET_RADIUS` | 3.2 | (prototipo 1) |
 | `PICKUP_RADIUS` | 1.0 | (prototipo 1) |
-| `MAGNET_ACCEL` | 40 | m/s², velocidad máxima 14 m/s |
+| `MAGNET_ACCEL` | 40 | m/s², velocidad máxima 14 m/s; siempre directo al jugador, sin velocidad de lado |
 | `ATTACHED_CUBES_MAX` | 40 | cubitos pegados a la esfera (prototipo 1) |
 | `LOOT_LIFETIME` | 3.0 | s, botín de enemigos (parpadea el último 0.8 s) |
 | `DROP_LIFETIME` | 3.0 | s, voxels que sueltas al recibir un golpe |
+| `DROP_PICKUP_DELAY` | 0.5 | s antes de que el imán o el jugador recojan un voxel soltado (T04) |
 | `MINED_LIFETIME` | 8.0 | s, voxels de bloques rotos |
-| `SCATTER_SPEED` | 4 a 6 | m/s al soltarse |
+| `SCATTER_SPEED` | 4 a 6 | m/s al soltarse (velocidad total) |
+| `SCATTER_SPREAD` | 0.7 | velocidad de lado por cada unidad hacia arriba (T04) |
+| `SEED_OFFSET` | 200 | semilla de la dispersión = `World.SEED` + 200 (T04) |
+| `PICKUP_SIZE` | 0.3 | m, lado del cubo |
+| `PICKUP_BOB_HEIGHT` / `PICKUP_BOB_SPEED` | 0.12 / 3 | m y rad/s al flotar (T04) |
+| `PICKUP_SPIN_SPEED` | 2 | rad/s (T04) |
+| `PICKUP_BOUNCE` | 0.4 | parte de la velocidad que queda al rebotar (T04) |
+| `PICKUP_REST_SPEED` | 1.5 | m/s; si cae más lento, deja de rebotar (T04) |
+| `PICKUP_FRICTION` | 8 | 1/s, freno en el suelo (T04) |
+| `PICKUP_BLINK_RATE` | 12 | cambios por segundo al parpadear (T04) |
+| `GENERIC_COLOR` / `CRYSTAL_COLOR` | `#f2a93b` / `#7fd8ff` | (T04) |
+| `BRISA_COLOR` / `RELIC_COLOR` | `#7fffd4` / `#ffe066` | (T04) |
 | `LOSE_ORDER` | genérico, luego cristal, luego Brisa | el Relicario nunca se pierde |
+
+Regla del Relicario: sus voxels siempre entran. Si la bolsa está llena, desplazan
+voxels en el orden de `LOSE_ORDER` hasta respetar la capacidad.
 
 Regla de daño: al recibir un golpe de N, pierdes `min(N, voxels)` y se sueltan
 como pickups. Si tenías 0 voxels al recibir el golpe, mueres.
@@ -355,6 +374,23 @@ al morir.
 |---|---|
 | `RADIUS` | 2.5 m (columna de luz) |
 | `minVoxels` | por punto, en `03-mapa.md` |
+| `SPAWN_LIFT` | 0.5 m de aire bajo la esfera al reaparecer (T04) |
+| `PILLAR_HEIGHT` / `PILLAR_RADIUS` | 6 m / 0.45 m (T04) |
+| `IDLE_COLOR` / `ACTIVE_COLOR` | celeste con alfa 0.25 / dorado con alfa 0.4 (T04) |
+
+Guarda cada vez que el jugador entra al radio. Reaparecer ahí no cuenta como
+entrar. Al pausar se guarda la bolsa actual, no la foto, para que coincida con
+los pickups ya recogidos.
+
+## HUD (agregado en T04)
+
+| Constante | Valor |
+|---|---|
+| `HURT_FLASH_TIME` | 0.3 s en rojo y temblando |
+| `HURT_SHAKE_PX` | 8 px |
+| `EMPTY_BLINK_RATE` | 4 cambios por segundo con 0 voxels |
+| `NORMAL_COLOR` / `HURT_COLOR` | blanco / rojo `(1, 0.25, 0.25)` |
+| `SEED_OFFSET` | 400 (semilla del temblor = `World.SEED` + 400) |
 
 ## MAP
 

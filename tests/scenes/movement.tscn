@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://src/camera/orbit_camera.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://src/input/touch_controls.tscn" id="5"]
+[ext_resource type="Script" path="res://src/pickups/pickup_system.gd" id="6"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="7"]
+[ext_resource type="Script" path="res://src/gameplay/checkpoints.gd" id="8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.623529, 0.768627, 0.909804, 1)
@@ -47,3 +50,14 @@ shadow_enabled = true
 [node name="OrbitCamera" parent="." instance=ExtResource("4")]
 
 [node name="TouchControls" parent="." instance=ExtResource("5")]
+
+[node name="PickupSystem" type="Node3D" parent="."]
+script = ExtResource("6")
+
+[node name="Hud" parent="." instance=ExtResource("7")]
+
+[node name="Checkpoint0" type="Node3D" parent="."]
+position = Vector3(28.5, 6, 45.5)
+script = ExtResource("8")
+id = "CP0"
+min_voxels = 0
