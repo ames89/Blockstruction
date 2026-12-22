@@ -77,12 +77,65 @@ func is_solid(p: Vector3i) -> bool:
 	return get_block(p) != Types.BlockId.AIR
 
 
-## Fills the box [from, to] (both ends included) with block `id`.
+## Height of the ground under (x, z): the y just above the first solid block found
+## going down from `from_y`. Pass a lower `from_y` to look under a roof.
+func ground_at(x: int, z: int, from_y: int = Cfg.World.SIZE_Y - 1) -> int:
+	for y: int in range(from_y, -1, -1):
+		if get_block(Vector3i(x, y, z)) != Types.BlockId.AIR:
+			return y + 1
+	return 0
+
+
+## Fills the box [from, to] (both ends included) with block `id`. Same result as
+## set_block on every cell, but each chunk is written once.
 func fill_box(from: Vector3i, to: Vector3i, id: int) -> void:
-	for y: int in range(from.y, to.y + 1):
-		for z: int in range(from.z, to.z + 1):
-			for x: int in range(from.x, to.x + 1):
-				set_block(Vector3i(x, y, z), id)
+	var low: Vector3i = from.max(Vector3i.ZERO)
+	var high: Vector3i = to.min(
+		Vector3i(Cfg.World.SIZE_X - 1, Cfg.World.SIZE_Y - 1, Cfg.World.SIZE_Z - 1)
+	)
+	if low.x > high.x or low.y > high.y or low.z > high.z:
+		return
+	var first: Vector3i = chunk_of(low)
+	var last: Vector3i = chunk_of(high)
+	for cy: int in range(first.y, last.y + 1):
+		for cz: int in range(first.z, last.z + 1):
+			for cx: int in range(first.x, last.x + 1):
+				_fill_in_chunk(Vector3i(cx, cy, cz), low, high, id)
+
+
+func _fill_in_chunk(chunk: Vector3i, low: Vector3i, high: Vector3i, id: int) -> void:
+	var c: int = Cfg.World.CHUNK
+	var data: PackedByteArray = _chunks.get(chunk, PackedByteArray())
+	if data.is_empty():
+		if id == Types.BlockId.AIR:
+			return
+		data.resize(c * c * c)
+	var origin: Vector3i = chunk * c
+	var a: Vector3i = (low - origin).max(Vector3i.ZERO)
+	var b: Vector3i = (high - origin).min(Vector3i.ONE * (c - 1))
+	var changed_low: Vector3i = Vector3i.ONE * c
+	var changed_high: Vector3i = -Vector3i.ONE
+	for y: int in range(a.y, b.y + 1):
+		for z: int in range(a.z, b.z + 1):
+			var row: int = (y * c + z) * c
+			for x: int in range(a.x, b.x + 1):
+				if data[row + x] != id:
+					data[row + x] = id
+					var cell: Vector3i = Vector3i(x, y, z)
+					changed_low = changed_low.min(cell)
+					changed_high = changed_high.max(cell)
+	if changed_high.x < 0:
+		return
+	_chunks[chunk] = data
+	_counts[chunk] = data.size() - data.count(Types.BlockId.AIR)
+	if _counts[chunk] == 0:
+		_chunks.erase(chunk)
+		_counts.erase(chunk)
+	# The two corners of the changed cells reach every neighbor they can affect.
+	for x: int in [changed_low.x, changed_high.x]:
+		for y: int in [changed_low.y, changed_high.y]:
+			for z: int in [changed_low.z, changed_high.z]:
+				_mark_dirty(origin + Vector3i(x, y, z), chunk)
 
 
 ## Raw bytes of a chunk (index = local_index). Empty if the chunk has no blocks.
@@ -164,12 +217,8 @@ func load_from(path: String) -> Error:
 	for _i: int in amount:
 		var chunk: Vector3i = Vector3i(_signed_32(file), _signed_32(file), _signed_32(file))
 		var data: PackedByteArray = file.get_buffer(chunk_bytes)
-		var count: int = 0
-		for value: int in data:
-			if value != Types.BlockId.AIR:
-				count += 1
 		_chunks[chunk] = data
-		_counts[chunk] = count
+		_counts[chunk] = data.size() - data.count(Types.BlockId.AIR)
 		_dirty[chunk] = true
 	return OK
 

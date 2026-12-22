@@ -577,6 +577,17 @@ Tiles: 0 grass_top, 1 grass_side, 2 dirt, 3 stone, 4 wood_top, 5 wood_side,
 6 leaves, 7 crystal, 8 ruin_metal, 9 basalt, 10 fragile, 11 vent, 12 grid_cube,
 13 sand, 14–16 grietas nivel 1–3.
 
+## AGUJA (agregado en T08)
+
+| Constante | Valor |
+|---|---|
+| `POSITION` | `(900, 0, 64)`, base del centro |
+| `WIDTH` / `HEIGHT` | 60 / 420 m |
+| `FLOORS` / `SHRINK` | 6 pisos / cada uno 0.8 del anterior, en ancho y en alto |
+| `COLOR` / `LINE_COLOR` | `#1d1b26` / `#a06bff` |
+| `LINE_WIDTH` / `LINES_PER_FACE` | 1.6 m / 3 líneas verticales por cara, más un anillo en la base de cada piso |
+| `CAMERA_FAR` | 1500 m, `far` de toda cámara que deba verla |
+
 ## QUALITY — calidad gráfica
 
 Los números de la tabla "Calidad gráfica" de `01-arquitectura.md`.

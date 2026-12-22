@@ -235,3 +235,33 @@ Formato:
   - T11: `HitStop` congela `Engine.time_scale`; `HitStop.reset()` lo restaura si
     una prueba o un menú lo interrumpe.
   - `tools/shot.sh` pide la ruta completa: `res://tests/scenes/arena.tscn`.
+
+## T08 — Nivel del capítulo 1 (2026-12-21)
+- Qué me costó: `03-mapa.md` tenía 15 fallos (elementos encimados, saltos
+  imposibles, atajos). Los parches están en su sección "Cambios hechos en T08" y
+  la solución de fondo en `05-correcciones-mapa.md` (T14).
+- Qué no decía el plan:
+  - Un escalón de 2 bloques solo se sube si hay pared en que apoyarse. Un bloque
+    flotante 2 más arriba no se alcanza (el salto sube 1.85 m).
+  - Para subir rodando hacen falta 2 bloques de aire sobre el escalón.
+  - Lo aleatorio del constructor falla con `push_error` si no cabe todo.
+- Qué cambié del plan (archivo y por qué): `02-valores.md`: tabla AGUJA.
+  `VoxelGrid.fill_box` escribe por trozo (hornear tarda ~1 s) y hay
+  `VoxelGrid.ground_at(x, z, from_y)`. `docs/.gdignore` evita que Godot importe
+  las imágenes del plan.
+- Consejo para el siguiente:
+  - Si cambias `build_cap1.gd`: corre `tools/bake_cap1.gd` y `tools/map_png.gd`.
+    Una prueba falla si `cap1.voxels` no coincide con el constructor.
+  - T09: usa `Cap1Entities.all()`. Lee el archivo horneado, así que las alturas no
+    cambian con bloques rotos en la partida. `pos` de un enemigo de suelo es el
+    piso: suma `half_height()`. La base de una corriente es el piso: suma
+    `height / 2`. `patrol` es `[a, b]`; `patrol_offset` es `b - a`.
+  - T09: un enemigo `dormant` despierta cuando `EventBus.story` dice el nombre de
+    su `group` (`ambush`, `bird_a4`, `glider_unlocked`). `drops` es el id del
+    fragmento (`F1`, `F2`).
+  - T09: no hay trigger para lo que depende de algo más que el lugar: H01, H11,
+    H12, E01, E05, E06, E08, E12, E16 y E17.
+  - La cámara necesita `far = Cfg.Aguja.CAMERA_FAR` para ver la Aguja.
+  - Godot con `--fixed-fps 60` corre las pruebas de física sin esperar al reloj:
+    las rutas del nivel pasan de decenas de segundos a 2 s.
+  - No probé la cadena de corrientes U4 → U5 → U6 → mesa planeando.

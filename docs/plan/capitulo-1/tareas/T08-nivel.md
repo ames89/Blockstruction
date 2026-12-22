@@ -52,17 +52,17 @@ paralelo con T03 a T07.
 
 ## Criterios de aceptación
 
-- [ ] Unitaria: hornear dos veces da el mismo archivo (compara hash).
-- [ ] Unitaria: todas las entidades dentro del mundo, ninguna dentro de un bloque
+- [x] Unitaria: hornear dos veces da el mismo archivo (compara hash).
+- [x] Unitaria: todas las entidades dentro del mundo, ninguna dentro de un bloque
       sólido, ids únicos.
-- [ ] Unitaria: existen CP0..CP5, S1..S7, T1..T4, TE1, SE1, L1..L5, A1..A4,
+- [x] Unitaria: existen CP0..CP5, S1..S7, T1..T4, TE1, SE1, L1..L5, A1..A4,
       U1..U10, C1..C4, B1.
-- [ ] Unitaria: 25 voxels sueltos en Z0, 45 en Z1, 40 en Z2 (más los de secretos).
-- [ ] Hornear tarda menos de 20 s; cargar `cap1.voxels` y armar los trozos,
+- [x] Unitaria: 25 voxels sueltos en Z0, 45 en Z1, 40 en Z2 (más los de secretos).
+- [x] Hornear tarda menos de 20 s; cargar `cap1.voxels` y armar los trozos,
       menos de 5 s.
-- [ ] Capturas desde 4 puntos fijos de `cap1_view.tscn` (spawn, Puesto 7, hangar,
+- [x] Capturas desde 4 puntos fijos de `cap1_view.tscn` (spawn, Puesto 7, hangar,
       arena).
-- [ ] `mapa-cap1.png` generado y subido.
+- [x] `mapa-cap1.png` generado y subido.
 
 ## Fuera de alcance
 
