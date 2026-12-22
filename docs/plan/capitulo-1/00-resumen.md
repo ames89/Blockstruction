@@ -77,7 +77,7 @@ Estas no estaban en el diseño. Están marcadas como propuesta. Si Angel cambia
 alguna, actualiza este archivo y el archivo de valores.
 
 1. Terreno de voxels propio (malla y colisión por trozos) en vez de GridMap o
-   un plugin. GridMap no aguanta un mundo de 288 × 64 × 128 que se rompe, y los
+   un plugin. GridMap no aguanta un mundo de 304 × 64 × 128 que se rompe, y los
    plugins de voxels de Godot piden compilar el motor.
 2. Enemigo nuevo: **Soldado de la Cuadrícula**, cuerpo a cuerpo con un bastón de
    voxels. La historia dice que los soldados usan armas de voxels como las tuyas.

@@ -1,36 +1,54 @@
 # Correcciones de fondo del mapa
 
-Al construir el nivel (T08) aparecieron medidas de `03-mapa.md` que se
-contradicen o no se pueden jugar. T08 las resolvió con el cambio más pequeño
-posible para no frenar el resto. Este documento dice cómo corregirlas bien. Lo
-aplica la tarea [T14](tareas/T14-correcciones-mapa.md).
+**Estado: corregido en T14.** Las medidas finales están en
+[`03-mapa.md`](03-mapa.md), que es la fuente del mapa. Este documento queda como
+registro: qué estaba mal, por qué y qué lo comprueba.
 
-Las coordenadas de "Corrección de fondo" son la propuesta para construir. Si al
-probarla algo no encaja, cambia el número, no la intención, y anótalo aquí.
+Al construir el nivel (T08) aparecieron medidas que se contradecían o no se podían
+jugar. T08 las parchó y [T14](tareas/T14-correcciones-mapa.md) las corrigió de fondo.
+En cada fallo, "Parche de T08" ya no existe en el nivel.
 
 ## Resumen
 
-| # | Fallo | Gravedad | Hoy |
-|---|---|---|---|
-| F1 | CP5 estaba dentro de la arena del jefe | Alta | Parche: queda muy justo |
-| F2 | Se llega al mirador sin pelear con el jefe | Alta | **Sin corregir** |
-| F3 | La zanja del dash se rodea caminando | Alta | **Sin corregir** |
-| F4 | CP4 estaba dentro de la escalera del cañón | Alta | Parche: la rampa no apunta al pilar |
-| F5 | La torre de lanzamiento no cabía | Media | Parche: la rampa no apunta a la corriente |
-| F6 | Los escalones de los pilares AP no se podían subir | Alta | Parche: no sirve en la fase 3 |
-| F7 | El muro del borde tapaba la Aguja desde el mirador | Media | Parche: ventana en el muro |
-| F8 | El puente roto estaba enterrado en la mesa | Media | Parche: se quitó un trozo de mesa |
-| F9 | La torre de la baliza estaba sobre el camino | Media | Parche: desvío |
-| F10 | Secretos C1, C2 y C4: tapados o sin salida | Media | Parche: rebaje y escalones |
-| F11 | Torretas y cristales sobre torres huecas | Baja | Parche: techos |
-| F12 | Columnas del mundo sin terreno definido | Baja | Parche: zonas alargadas |
-| F13 | Un voxel dentro del muro de salto | Baja | Parche: se saltó esa posición |
-| F14 | Bases de corrientes dentro del bloque Vent | Baja | Resuelto: falta escribir la regla |
-| F15 | Los cráteres no se distinguen en `mapa-cap1.png` | Baja | **Sin corregir** |
+| # | Fallo |
+|---|---|
+| F1 | CP5 estaba dentro de la arena del jefe |
+| F2 | Se llegaba al mirador sin pelear con el jefe |
+| F3 | La zanja del dash se rodeaba caminando |
+| F4 | CP4 estaba dentro de la escalera del cañón |
+| F5 | La torre de lanzamiento no cabía |
+| F6 | Los escalones de los pilares AP no se podían subir |
+| F7 | El muro del borde tapaba la Aguja desde el mirador |
+| F8 | El puente roto estaba enterrado en la mesa |
+| F9 | La torre de la baliza estaba sobre el camino |
+| F10 | Secretos C1, C2 y C4: tapados o sin salida |
+| F11 | Torretas y cristales sobre torres huecas |
+| F12 | Columnas del mundo sin terreno definido |
+| F13 | Un voxel dentro del muro de salto |
+| F14 | Bases de corrientes dentro del bloque Vent |
+| F15 | Los cráteres no se distinguían en `mapa-cap1.png` |
+| F16 | Las alas se acababan antes de cruzar el cañón |
+| F17 | T3 y T4 no veían el suelo |
 
 **Causa común:** `03-mapa.md` describe cada elemento por separado y nada
 comprobaba que dos elementos no ocuparan el mismo sitio. Por eso T14 incluye
 pruebas de reglas generales (al final), no solo mover cosas.
+
+## Lo que cambió al construirlo
+
+Donde esta lista y una "Corrección de fondo" difieren, vale esta lista.
+
+- **F2:** el muro sube a `y = 47`, no a 40: desde las corrientes de la arena
+  (cima 42) se podía planear por encima. La mitad este del muro de la arena también.
+- **F3:** el pozo se abre al norte, hacia donde se aterriza, no al sur.
+- **F6:** la escalera del pilar toca el disco: no hay hueco que saltar.
+- **F8:** el apoyo está en `z 16..18`, y los bloques sueltos cayeron al fondo para
+  dejar 4 m limpios entre las mitades.
+- **F10:** el hueco es de 4×4 porque el golpe al suelo rompe 3×3. Así, un golpe
+  cerca del centro siempre destapa la salida. C2 no usa `secret_cave`: se entra de
+  lado y no necesita escalones.
+- **F11:** el piso queda una capa bajo el borde roto. Las dos torres sin piso
+  tienen puerta, para que nadie quede atrapado.
 
 ## Alta gravedad
 
@@ -39,7 +57,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 - **Fallo:** CP5 en `(248, 26, 64)` y centro de la arena en `(262, 26, 64)` dan
   una distancia de 14 m. La pelea empieza en `r < 15`. Al reaparecer, el jugador
   entraba a la pelea al instante, sobre el anillo que se cae en la fase 3.
-- **Hoy:** arena en `(265, 26, 64)`, CP5 en `(246, 26, 64)`, mirador en
+- **Parche de T08:** arena en `(265, 26, 64)`, CP5 en `(246, 26, 64)`, mirador en
   `(285, 26, 64)`. Entre el abismo y el muro quedan 4 m, y otros 4 m al este.
   No cabe más: el mundo mide 288.
 - **Corrección de fondo:** hacer sitio, no apretar.
@@ -59,7 +77,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 - **Fallo:** la mesa es abierta al norte y al sur de la arena. Comprobado con el
   jugador real: por `z = 84` se rodea y se llega al mirador. Se vería el final sin
   vencer al Colector.
-- **Hoy:** nada lo impide. No hay trigger de E17 para que no suene antes de tiempo.
+- **Parche de T08:** nada lo impide. No hay trigger de E17 para que no suene antes de tiempo.
 - **Corrección de fondo:** que la única salida al este sea la arena.
   1. Muro de Basalt de `y 26..40` en `x = 276`, desde el muro de la arena hasta
      los bordes norte y sur del mundo. Al norte, el hueco del puente (F8) debe
@@ -75,7 +93,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 - **Fallo:** `03-mapa.md` dice "sin dash no se cruza", pero la zanja solo ocupa
   `z 56..72` y el terreno a los lados es plano. Comprobado: por `z = 50` se llega
   al pozo caminando. El jugador puede no aprender el dash.
-- **Hoy:** construida como dice el plan.
+- **Parche de T08:** construida como dice el plan.
 - **Corrección de fondo:** la zanja cruza toda la zona, `x 50..57, y 14..19,
   z 1..126`, como una grieta del impacto.
   1. La escalera de vuelta sube solo al oeste, en `z 56..57`, y se repite en
@@ -91,7 +109,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 
 - **Fallo:** CP4 `(206, 20, 64)` caía dentro de la escalera `x 204..207,
   z 62..66`. Además, 4 columnas no dan para 6 niveles.
-- **Hoy:** la escalera sube de sur a norte en `z 66..72`. El impulso no va hacia
+- **Parche de T08:** la escalera sube de sur a norte en `z 66..72`. El impulso no va hacia
   el pilar P1: hay que girar en el aire.
 - **Corrección de fondo:** una rampa de despegue alineada con P1.
   1. CP4 en `(198, 20, 64)`.
@@ -106,7 +124,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 - **Fallo:** los escalones de 1×1 en `y = 27, 29, 31` flotaban. Comprobado: del
   primero (cima 28) no se pasa al segundo (cima 30). El salto sube 1.85 m y solo
   se superan 2 bloques si hay una pared en que apoyarse.
-- **Hoy:** tres escalones de 1×1×2 en fila en la cara oeste. Se suben, pero en la
+- **Parche de T08:** tres escalones de 1×1×2 en fila en la cara oeste. Se suben, pero en la
   fase 3 el anillo cae y no hay cómo llegar al primero sin planear.
 - **Corrección de fondo:** una escalera de caracol que sirva en las tres fases.
   1. Siete escalones de 1 bloque alrededor del pilar 2×2 (tiene 12 celdas de
@@ -123,7 +141,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 ### F5 — Torre de lanzamiento de CP3
 
 - **Fallo:** de `(183, 20, 92)` a `(186, 25, 92)` hay 4 columnas para 6 niveles.
-- **Hoy:** sube de sur a norte en `x 184..186, z 90..97`. Al llegar arriba hay que
+- **Parche de T08:** sube de sur a norte en `x 184..186, z 90..97`. Al llegar arriba hay que
   girar 90° hacia la corriente U1.
 - **Corrección de fondo:** rampa hacia el este en `x 184..189`, `z 91..93`,
   superficies 21 a 26. El cráter de práctica se corre 3 m: `x 190..203`. U1, su
@@ -136,7 +154,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 
 - **Fallo:** el muro del borde llega a `y = 40` y el mirador está en `y = 26`, a
   2 m del muro. Tapaba toda la Aguja.
-- **Hoy:** ventana en el muro (`y 28..40`, `z 57..71`). Se nota que es un recorte y
+- **Parche de T08:** ventana en el muro (`y 28..40`, `z 57..71`). Se nota que es un recorte y
   se puede saltar fuera del mundo (se muere por `KILL_Y`).
 - **Corrección de fondo:** el lado este de la mesa es un acantilado, no un muro.
   1. Sin Basalt por encima de `y = 26` en el borde este entre `z 40` y `z 88`; a
@@ -150,7 +168,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 
 - **Fallo:** la losa iba en `y = 25` dentro de la mesa, que es sólida ahí. No
   "terminaba en el aire".
-- **Hoy:** se quitó la mesa en `z 1..20` y hay un volumen de muerte abajo. El
+- **Parche de T08:** se quitó la mesa en `z 1..20` y hay un volumen de muerte abajo. El
   puente sobresale 13 m sobre un hueco.
 - **Corrección de fondo:** que se lea como un puente que se rompió.
   1. Cañón al norte con borde irregular (±2 bloques con el ruido del nivel).
@@ -165,7 +183,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 
 - **Fallo:** la línea `(108,44) → (116,64)` atraviesa la torre `x 108..112,
   z 50..54`.
-- **Hoy:** el camino rodea la torre por `(103,50)` y `(103,58)`.
+- **Parche de T08:** el camino rodea la torre por `(103,50)` y `(103,58)`.
 - **Corrección de fondo:** conservar el desvío y hacerlo útil: un ramal de Dirt de
   3 de ancho va de `(103,54)` a la puerta `(108,52)`, y H13 se muestra también en
   la puerta. Hoy sale a 4 m de la baliza, cuando ya se subió.
@@ -179,7 +197,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
   - C2: la pared frágil quedaba detrás de una capa de piedra, y las esquinas del
     techo de la cueva quedaban abiertas.
   - C4: hoyo de 5 de hondo sin salida.
-- **Hoy:** rebaje sobre C1, escalones Stone bajo el hueco en C1 y C4, y hueco de
+- **Parche de T08:** rebaje sobre C1, escalones Stone bajo el hueco en C1 y C4, y hueco de
   entrada y caja de piedra en C2.
 - **Corrección de fondo:**
   1. Una función `secret_cave(hole, floor_y, exit)` en el constructor que siempre
@@ -196,7 +214,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 ### F11 — Encima de torres huecas
 
 - **Fallo:** T3, T4 y los 6 cristales de U3 iban sobre torres sin techo.
-- **Hoy:** techo completo en esas tres torres. Las alturas (10, 9, 12, 11, 13 y
+- **Parche de T08:** techo completo en esas tres torres. Las alturas (10, 9, 12, 11, 13 y
   18) son fijas para que U2 y U3 suban más que sus torres.
 - **Corrección de fondo:** `ruin_tower` recibe un piso opcional (`floor_y`) y deja
   las capas rotas por encima como parapeto. La torreta queda a la vista por los
@@ -206,13 +224,13 @@ pruebas de reglas generales (al final), no solo mover cosas.
 
 - **Fallo:** nadie definía `x 1..3`, `x = 208` ni `x 284..286`. Quedaban zanjas
   hasta `y = 2` de las que no se sale.
-- **Hoy:** las zonas vecinas se alargan.
+- **Parche de T08:** las zonas vecinas se alargan.
 - **Corrección de fondo:** rangos sin huecos en `03-mapa.md` y la regla G1.
 
 ### F13 — Voxel dentro del muro de salto
 
 - **Fallo:** la línea de 10 voxels cruza `x = 33`, donde está el muro.
-- **Hoy:** la línea salta `x = 33` y llega a `x = 40`.
+- **Parche de T08:** la línea salta `x = 33` y llega a `x = 40`.
 - **Corrección de fondo:** que enseñe el salto: 3 voxels en el suelo antes del
   muro, 3 en arco sobre él (alturas 14.5, 15.5 y 14.5) y 4 después. Siguen siendo
   25 en Z0.
@@ -220,7 +238,7 @@ pruebas de reglas generales (al final), no solo mover cosas.
 ### F14 — Bases de corrientes
 
 - **Fallo:** U4 a U6 empezaban en el mismo `y` que su bloque Vent.
-- **Hoy:** la base es la cara de arriba del Vent y la cima no cambia.
+- **Parche de T08:** la base es la cara de arriba del Vent y la cima no cambia.
 - **Corrección de fondo:** escribir en `03-mapa.md`: "la base de una corriente es
   la superficie del Vent; el alto se mide hasta la cima indicada".
 
@@ -232,9 +250,25 @@ pruebas de reglas generales (al final), no solo mover cosas.
   según la diferencia de altura con el bloque del oeste. La pantalla de mapa de
   T09 debe usar la misma regla.
 
-## Reglas generales que deben probarse
+### F16 — Las alas se acababan antes de cruzar el cañón
 
-Van en `tests/unit/test_cap1_rules.gd`, para que un cambio futuro del mapa no
+- **Fallo:** se descubrió al probar T14. Con los 25 voxels de CP4 (3.5 s de vuelo),
+  la ruta U4 → U5 → U6 dejaba 0 s al salir de U6 y se caía junto a la mesa. El
+  zigzag de los pilares (`z` 64, 56 y 70) alargaba los tramos.
+- **Corrección de fondo:** pilares en `z` 64, 59 y 64. Quedan 0.6 s al llegar arriba
+  de U6 y se aterriza unos 5 m dentro de la mesa.
+- **Se comprueba con:** `test_the_canyon_can_be_crossed`.
+
+### F17 — T3 y T4 no veían el suelo
+
+- **Fallo:** en el centro de un techo de 5×5, el borde tapa la vista hacia abajo. Las
+  torretas nunca habrían disparado a quien pasa por el camino.
+- **Corrección de fondo:** están en un hueco del borde, del lado del camino.
+- **Se comprueba con:** `test_turrets_on_towers_see_the_path`.
+
+## Reglas generales
+
+Están en `tests/unit/test_cap1_rules.gd`, para que un cambio futuro del mapa no
 repita estos fallos.
 
 | Regla | Qué comprueba |
@@ -248,12 +282,9 @@ repita estos fallos.
 G5 se prueba con una búsqueda en anchura sobre la cuadrícula: celdas donde cabe la
 esfera, pasos de 1 bloque hacia arriba y cualquier caída.
 
-## Orden recomendado
+## Lo que falta comprobar jugando
 
-1. F1, F2, F7 y F8 juntos: cambian la mesa y el tamaño del mundo.
-2. F6 (dentro de la arena ya movida).
-3. F3, F13 y C1 de F10: el inicio del nivel.
-4. F4 y F5: las dos rampas.
-5. F9, el resto de F10, F11, F12, F14 y F15.
-
-Conviene hacerlo **antes de T09 y T10**: las dos usan estas posiciones.
+- Subir el pozo y las corrientes con un jugador real: las pruebas usan un control
+  automático que no duda ni se equivoca (T12).
+- F2 y F1 dependen también de T09 (usar `area` y `barrier`) y T10 (abrir y cerrar las
+  puertas, y exigir `boss_defeated` para el final).

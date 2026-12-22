@@ -511,7 +511,7 @@ class Wheel:
 
 class World:
 	const CHUNK: int = 16
-	const SIZE_X: int = 288
+	const SIZE_X: int = 304
 	const SIZE_Y: int = 64
 	const SIZE_Z: int = 128
 	const SEED: int = 1

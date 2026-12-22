@@ -40,6 +40,10 @@ const FALLEN_SPHERES: Array[Vector3i] = [
 	Vector3i(33, 13, 69),
 	Vector3i(30, 13, 55),
 ]
+const C1_HOLE: Vector2i = Vector2i(19, 67)
+const C1_STAIN_CHANCE: float = 0.6
+## North edge of each way back up from the ditch, two blocks wide.
+const DITCH_STAIRS_Z: Array[int] = [20, 56, 106]
 const SMALL_SPHERE_R: float = 1.5  ## fallen spheres and crystal veins
 
 # Z1
@@ -70,6 +74,9 @@ const PATH_SOUTH: Array[Vector2] = [
 	Vector2(138, 64),
 	Vector2(140, 64),
 ]
+## Side path to the door of the beacon tower.
+const PATH_TOWER: Array[Vector2] = [Vector2(103, 54), Vector2(108, 52.5)]
+const PATH_TOWER_HALF_WIDTH: float = 1.5
 ## Own: footprints kept flat at GROUND, with some margin.
 const FOREST_FLATS: Array[Rect2i] = [
 	Rect2i(81, 29, 14, 14),  # Puesto 7
@@ -108,6 +115,7 @@ const CLEARING_R: float = 7.0
 # Z2
 const Z2_FIRST_X: int = 140
 const Z2_LAST_X: int = 208
+const C4_HOLE: Vector2i = Vector2i(175, 95)
 const DIRT_SHARE: float = 0.6
 const PATH_RUINS: Array[Vector2] = [
 	Vector2(138, 64), Vector2(160, 64), Vector2(160, 92), Vector2(172, 92)
@@ -128,16 +136,17 @@ const RUIN_TOWERS: Array[Vector3i] = [
 	Vector3i(198, 30, 13),
 	Vector3i(156, 26, 18),
 ]
-## Towers with a roof: something stands on top of them.
-const ROOFED_TOWERS: Array[Vector2i] = [
-	Vector2i(152, 58), Vector2i(186, 68), Vector2i(198, 30), Vector2i(156, 26)
-]
+## Broken towers with a floor under their last layer: something stands up there.
+const FLOORED_TOWERS: Array[Vector2i] = [Vector2i(152, 58), Vector2i(186, 68), Vector2i(198, 30)]
+## Gaps in that last layer for T3 and T4. From the middle of the floor a turret
+## cannot see the ground; from the edge it covers the path.
+const TURRET_GAPS: Array[Vector2i] = [Vector2i(154, 62), Vector2i(188, 68)]
 const TALL_TOWER: Vector2i = Vector2i(156, 26)
 const RUIN_VEINS: Array[Vector2i] = [
 	Vector2i(146, 20),
 	Vector2i(176, 40),
 	Vector2i(190, 110),
-	Vector2i(204, 90),
+	Vector2i(206, 106),
 	Vector2i(204, 58),
 ]
 ## Own: x0, z0 of the 5x1x3 slabs. One end is buried and the other sticks out.
@@ -149,11 +158,11 @@ const RUINS_KEEP: Array[Rect2i] = [
 	Rect2i(138, 60, 5, 9),  # CP2 side
 	Rect2i(143, 46, 35, 5),  # north trench
 	Rect2i(149, 78, 43, 5),  # south trench
-	Rect2i(163, 83, 38, 19),  # hangar, launch stairs and practice crater
+	Rect2i(163, 83, 42, 19),  # hangar, launch ramp and practice crater
 	Rect2i(156, 92, 9, 9),  # S7
 	Rect2i(160, 24, 7, 9),  # U2
 	Rect2i(192, 36, 9, 9),  # U3
-	Rect2i(200, 56, 9, 19),  # CP4 and jump stairs
+	Rect2i(195, 60, 14, 9),  # CP4 and jump ramp
 ]
 
 # Z3
@@ -161,14 +170,21 @@ const ABYSS_FIRST_X: int = 209
 const ABYSS_LAST_X: int = 243
 const ABYSS_FLOOR: int = 2
 const MESA_FIRST_X: int = 244
-const MESA_LAST_X: int = 286
+const MESA_LAST_X: int = 302
 const MESA_HEIGHT: int = 26
-const MESA_FIRST_Z: int = 21  ## north of this the ground is gone, under the bridge
+## North-west of the mesa there is a gorge under the broken bridge. It ends at
+## GORGE_LAST_Z, give or take GORGE_ROUGHNESS.
+const GORGE_LAST_X: int = 275
+const GORGE_LAST_Z: int = 20
+const GORGE_ROUGHNESS: float = 2.0
+const GORGE_NOISE_CELL: float = 4.0
+const BRIDGE_X: Vector2i = Vector2i(260, 264)
+const BRIDGE_BREAK_CHANCE: float = 0.5
 ## Block at the center of each 3x3 wind pillar; y is its vent.
 const WIND_PILLARS: Array[Vector3i] = [
-	Vector3i(214, 18, 64), Vector3i(224, 22, 56), Vector3i(234, 20, 70)
+	Vector3i(214, 18, 64), Vector3i(224, 22, 59), Vector3i(234, 20, 64)
 ]
-const ARENA_CENTER: Vector3 = Vector3(265.0, 26.0, 64.0)
+const ARENA_CENTER: Vector3 = Vector3(276.0, 26.0, 64.0)
 const ARENA_DISC_R: float = 8.0
 const ARENA_RING_R: float = 15.0
 const ARENA_WALL_R: float = 17.0
@@ -176,6 +192,12 @@ const ARENA_WALL_TOP: int = 29
 const ARENA_PILLAR_R: float = 11.0
 const ARENA_PILLAR_TOP: int = 32
 const ARENA_UPDRAFT_R: float = 13.0
+const ARENA_DOOR_Z: Vector2i = Vector2i(61, 67)
+## The way east goes through the arena: this wall is higher than any glide.
+const GATE_X: int = 276
+const GATE_TOP: int = 47
+## The east border is a cliff between these z, with a railing.
+const LOOKOUT_Z: Vector2i = Vector2i(40, 88)
 
 var _grid: VoxelGrid
 var _rng: Rng
@@ -221,6 +243,38 @@ static func load_baked() -> VoxelGrid:
 	if error != OK:
 		push_error("Could not load %s (%s)" % [VOXELS_PATH, error_string(error)])
 	return grid
+
+
+## Cells of a door of the arena. The west one starts open (T10 closes it with
+## Basalt during the fight); the east one starts closed and opens with the victory.
+static func arena_door(east: bool) -> Array[Vector3i]:
+	var cells: Array[Vector3i] = []
+	for cell: Vector2i in _arena_wall_cells():
+		if _is_arena_door(cell) and (cell.x >= ARENA_CENTER.x) == east:
+			for y: int in range(MESA_HEIGHT, ARENA_WALL_TOP + 1):
+				cells.append(Vector3i(cell.x, y, cell.y))
+	return cells
+
+
+## Blocks of the way up around an arena pillar, from the block beside the disc to
+## the top. `y` of each one is the block to stand on.
+static func arena_steps(degrees: float) -> Array[Vector3i]:
+	var pillar: Vector2i = arena_column(ARENA_PILLAR_R, degrees)
+	var local: Array[Vector2i] = [
+		Vector2i(-1, -1),
+		Vector2i(-1, 0),
+		Vector2i(-1, 1),
+		Vector2i(-1, 2),
+		Vector2i(0, 2),
+		Vector2i(1, 2),
+		Vector2i(2, 2),
+		Vector2i(2, 1),
+	]
+	var steps: Array[Vector3i] = []
+	for i: int in local.size():
+		var cell: Vector2i = _mirrored(pillar, local[i])
+		steps.append(Vector3i(cell.x, MESA_HEIGHT - 1 + i, cell.y))
+	return steps
 
 
 ## North-west block of the 2x2 column nearest to a point of the arena.
@@ -291,22 +345,51 @@ func tree(x: int, z: int, trunk_h: int, canopy: int, leaves: int) -> void:
 	fill(Vector3i(x, y, z), Vector3i(x, top - 1, z), WOOD)
 
 
-func ruin_tower(x0: int, z0: int, size: int, y0: int, height: int, broken_top: bool) -> void:
+## `floor_y` adds a floor at that height; 0 means none.
+func ruin_tower(
+	x0: int, z0: int, size: int, y0: int, height: int, broken_top: bool, floor_y: int = 0
+) -> void:
 	var a: Vector3i = Vector3i(x0, y0, z0)
 	var b: Vector3i = Vector3i(x0 + size - 1, y0 + height - 1, z0 + size - 1)
 	hollow_box(a, b, RUIN)
-	if not broken_top:
-		return
-	for y: int in range(b.y - TOWER_BROKEN_LAYERS + 1, b.y + 1):
-		for z: int in range(a.z, b.z + 1):
-			for x: int in range(a.x, b.x + 1):
-				if _rng.next_float() < TOWER_BREAK_CHANCE:
-					_grid.set_block(Vector3i(x, y, z), AIR)
+	if broken_top:
+		for y: int in range(b.y - TOWER_BROKEN_LAYERS + 1, b.y + 1):
+			for z: int in range(a.z, b.z + 1):
+				for x: int in range(a.x, b.x + 1):
+					if _rng.next_float() < TOWER_BREAK_CHANCE:
+						_grid.set_block(Vector3i(x, y, z), AIR)
+	if floor_y > 0:
+		fill(Vector3i(a.x, floor_y, a.z), Vector3i(b.x, floor_y, b.z), RUIN)
 
 
 func disc(cx: float, cz: float, y: int, r: float, block: int) -> void:
 	for cell: Vector2i in _cells_in_ring(Vector2(cx, cz), 0.0, r):
 		_grid.set_block(Vector3i(cell.x, y, cell.y), block)
+
+
+## Steps one block high along x, starting at `foot`. It goes up to the
+## east with `direction` 1 and to the west with -1.
+func ramp(foot: Vector3i, z1: int, steps: int, direction: int, block: int) -> void:
+	for i: int in steps:
+		var x: int = foot.x + i * direction
+		fill(Vector3i(x, foot.y, foot.z), Vector3i(x, foot.y + i, z1), block)
+
+
+## A cave under a 4x4 fragile floor at ground level. A ground pound breaks 3x3, so
+## one near the middle always opens the 2x2 with the steps out, and the last step
+## leads to the edge whether its fragile block is still there or not.
+func secret_cave(hole: Vector2i, floor_y: int, ground_y: int) -> void:
+	var last: Vector2i = hole + Vector2i.ONE * 3
+	carve(Vector3i(hole.x - 1, floor_y, hole.y - 1), Vector3i(last.x + 1, ground_y - 2, last.y + 1))
+	fill(Vector3i(hole.x, ground_y - 1, hole.y), Vector3i(last.x, ground_y - 1, last.y), FRAGILE)
+	var spiral: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(1, 2)]
+	var exits: Array[Vector2i] = [Vector2i(0, 1), Vector2i(3, 1), Vector2i(3, 2), Vector2i(0, 2)]
+	var steps: int = ground_y - floor_y - 1
+	for i: int in steps:
+		var cell: Vector2i = hole + spiral[i]
+		fill(Vector3i(cell.x, floor_y, cell.y), Vector3i(cell.x, floor_y + i, cell.y), STONE)
+	var out: Vector2i = hole + exits[steps - 1]
+	fill(Vector3i(out.x, floor_y, out.y), Vector3i(out.x, ground_y - 2, out.y), STONE)
 
 
 # --- Zones ---
@@ -322,24 +405,25 @@ func _build_z0() -> void:
 	fill(Vector3i(33, 13, 58), Vector3i(33, 14, 70), RUIN)  # jump wall
 	_build_dash_ditch()
 	_build_barrier()
-	# Secret C1. The fragile floor sits one block under the crater slope around it.
-	carve(Vector3i(21, 9, 73), Vector3i(25, 11, 77))
-	fill(Vector3i(22, 12, 74), Vector3i(24, 12, 76), FRAGILE)
-	carve(Vector3i(22, 13, 74), Vector3i(24, 14, 76))
-	for i: int in 3:  # way out, under the hole
-		fill(Vector3i(24, 9, 76 - i), Vector3i(24, 9 + i, 76 - i), STONE)
+	# Secret C1, with a stain of dirt that gives it away
+	for z: int in range(65, 73):
+		for x: int in range(17, 25):
+			if _rng.next_float() < C1_STAIN_CHANCE:
+				_paint(Vector2i(x, z), DIRT)
+	secret_cave(C1_HOLE, 9, CRATER_FLOOR)
 
 
 func _build_dash_ditch() -> void:
-	carve(Vector3i(50, 14, 56), Vector3i(57, 19, 72))
-	for i: int in 5:  # back up to the west
-		fill(Vector3i(50 + i, 14, 56), Vector3i(50 + i, 18 - i, 57), DIRT)
+	carve(Vector3i(50, 14, 1), Vector3i(57, 19, LAST_Z - 1))
+	for z: int in DITCH_STAIRS_Z:
+		ramp(Vector3i(54, 14, z), z + 1, 5, -1, DIRT)
 
 
 func _build_barrier() -> void:
 	fill(Vector3i(62, 20, 1), Vector3i(66, 29, 126), RUIN)
-	fill(Vector3i(58, 20, 61), Vector3i(58, 29, 67), RUIN)
-	fill(Vector3i(58, 20, 61), Vector3i(61, 29, 61), RUIN)
+	# Wall jump shaft, open to the north, towards the landing of the ditch
+	fill(Vector3i(58, 20, 72), Vector3i(58, 29, 78), RUIN)
+	fill(Vector3i(58, 20, 78), Vector3i(61, 29, 78), RUIN)
 	carve(Vector3i(63, 20, 62), Vector3i(65, 28, 66))
 	fill(Vector3i(63, 29, 63), Vector3i(65, 29, 65), FRAGILE)
 	carve(Vector3i(66, 20, 63), Vector3i(66, 22, 65))
@@ -354,6 +438,8 @@ func _build_z1() -> void:
 	for z: int in range(1, LAST_Z):
 		for x: int in range(Z1_FIRST_X, Z1_LAST_X + 1):
 			if _forest_path_distance(Vector2(x + 0.5, z + 0.5)) <= PATH_HALF_WIDTH:
+				_paint(Vector2i(x, z), DIRT)
+			elif _path_distance(Vector2(x + 0.5, z + 0.5), PATH_TOWER) <= PATH_TOWER_HALF_WIDTH:
 				_paint(Vector2i(x, z), DIRT)
 	for cell: Vector2i in _cells_in_ring(CLEARING_CENTER, CLEARING_R - 0.5, CLEARING_R + 0.5):
 		_paint(cell, GRID_CUBE)
@@ -400,13 +486,9 @@ func _build_z2() -> void:
 	_dig_craters()
 	carve(Vector3i(144, 17, 47), Vector3i(176, 19, 49))
 	carve(Vector3i(150, 17, 79), Vector3i(190, 19, 81))
-	for tower: Vector3i in RUIN_TOWERS:
-		var at: Vector2i = Vector2i(tower.x, tower.y)
-		ruin_tower(at.x, at.y, TOWER_SIZE, GROUND, tower.z, at != TALL_TOWER)
-		if ROOFED_TOWERS.has(at):
-			var roof: int = GROUND + tower.z - 1
-			var last: Vector2i = at + Vector2i.ONE * (TOWER_SIZE - 1)
-			fill(Vector3i(at.x, roof, at.y), Vector3i(last.x, roof, last.y), RUIN)
+	ramp(Vector3i(145, 17, 47), 49, 2, -1, DIRT)
+	ramp(Vector3i(151, 17, 79), 81, 2, -1, DIRT)
+	_build_ruin_towers()
 	for at: Vector2i in FALLEN_GLIDERS:
 		fill(Vector3i(at.x, 19, at.y), Vector3i(at.x + 1, 19, at.y + 2), RUIN)
 		fill(Vector3i(at.x + 2, 20, at.y), Vector3i(at.x + 4, 20, at.y + 2), RUIN)
@@ -414,10 +496,23 @@ func _build_z2() -> void:
 		_crystal_vein(vein)
 	_build_hangar()
 	_build_practice_crater()
-	# Jump stairs at the edge of the canyon, south of CP4
-	fill(Vector3i(204, 20, 66), Vector3i(207, 25, 67), RUIN)
-	for i: int in 5:
-		fill(Vector3i(204, 20, 68 + i), Vector3i(207, 24 - i, 68 + i), RUIN)
+	ramp(Vector3i(202, 20, 62), 66, 6, 1, RUIN)  # jump ramp, from CP4 towards P1
+
+
+func _build_ruin_towers() -> void:
+	for tower: Vector3i in RUIN_TOWERS:
+		var at: Vector2i = Vector2i(tower.x, tower.y)
+		var top: int = GROUND + tower.z - 1
+		var floor_y: int = 0
+		if at == TALL_TOWER:
+			floor_y = top
+		elif FLOORED_TOWERS.has(at):
+			floor_y = top - 1
+		ruin_tower(at.x, at.y, TOWER_SIZE, GROUND, tower.z, at != TALL_TOWER, floor_y)
+		if floor_y == 0:  # open at the top: a door, so that nobody gets trapped
+			carve(Vector3i(at.x + 2, 20, at.y + 4), Vector3i(at.x + 2, 21, at.y + 4))
+	for gap: Vector2i in TURRET_GAPS:
+		_grid.set_block(Vector3i(gap.x, _grid.ground_at(gap.x, gap.y) - 1, gap.y), AIR)
 
 
 func _build_hangar() -> void:
@@ -425,26 +520,17 @@ func _build_hangar() -> void:
 	fill(Vector3i(164, 30, 84), Vector3i(180, 30, 100), RUIN)
 	carve(Vector3i(164, 20, 86), Vector3i(164, 27, 98))
 	carve(Vector3i(180, 20, 88), Vector3i(180, 26, 96))
-	# Secret C4
-	carve(Vector3i(175, 15, 95), Vector3i(179, 18, 99))
-	fill(Vector3i(176, 19, 96), Vector3i(178, 19, 98), FRAGILE)
-	for x: int in [175, 179]:
-		for z: int in [95, 99]:
+	secret_cave(C4_HOLE, 15, GROUND)
+	for x: int in [174, 179]:
+		for z: int in [94, 99]:
 			_grid.set_block(Vector3i(x, 15, z), CRYSTAL)
-	for i: int in 3:  # way out, under the hole
-		fill(Vector3i(178, 15, 98 - i), Vector3i(178, 15 + i, 98 - i), STONE)
-	fill(Vector3i(177, 15, 96), Vector3i(177, 18, 96), STONE)
 
 
 func _build_practice_crater() -> void:
-	# Launch stairs: they climb to the north and end facing U1.
-	fill(Vector3i(184, 20, 90), Vector3i(186, 25, 92), RUIN)
-	for i: int in 5:
-		fill(Vector3i(184, 20, 93 + i), Vector3i(186, 24 - i, 93 + i), RUIN)
-	carve(Vector3i(187, 12, 84), Vector3i(200, 19, 100))
-	for i: int in 7:  # back up to the west
-		fill(Vector3i(187 + i, 12, 84), Vector3i(187 + i, 18 - i, 85), STONE)
-	fill(Vector3i(193, 11, 91), Vector3i(195, 11, 93), VENT)
+	ramp(Vector3i(184, 20, 91), 93, 6, 1, RUIN)  # launch ramp, from CP3 towards U1
+	carve(Vector3i(190, 12, 84), Vector3i(203, 19, 100))
+	ramp(Vector3i(196, 12, 84), 85, 7, -1, STONE)
+	fill(Vector3i(196, 11, 91), Vector3i(198, 11, 93), VENT)
 
 
 func _build_z3() -> void:
@@ -460,11 +546,31 @@ func _build_z3() -> void:
 		)
 		fill(vent - Vector3i(1, 0, 1), vent + Vector3i(1, 0, 1), VENT)
 	var mesa: Callable = func(_x: int, _z: int) -> int: return MESA_HEIGHT
-	heightmap(MESA_FIRST_X, MESA_FIRST_Z, MESA_LAST_X, LAST_Z - 1, mesa, GRASS)
-	# Cliffs
-	fill(Vector3i(MESA_FIRST_X, 3, MESA_FIRST_Z), Vector3i(MESA_FIRST_X, 25, LAST_Z - 1), STONE)
-	fill(Vector3i(MESA_FIRST_X, 3, MESA_FIRST_Z), Vector3i(MESA_LAST_X, 25, MESA_FIRST_Z), STONE)
-	fill(Vector3i(260, 25, 8), Vector3i(264, 25, 32), RUIN)  # broken bridge
+	heightmap(MESA_FIRST_X, 1, MESA_LAST_X, LAST_Z - 1, mesa, GRASS)
+	fill(Vector3i(MESA_FIRST_X, 3, 1), Vector3i(MESA_FIRST_X, 25, LAST_Z - 1), STONE)  # cliff
+	_build_gorge()
+
+
+## The gorge of the broken bridge: a preview of chapter 2.
+func _build_gorge() -> void:
+	var columns: int = ceili(Cfg.World.SIZE_X / GORGE_NOISE_CELL) + 1
+	var noise: ValueNoise = ValueNoise.new(_rng, columns, 2)
+	for x: int in range(MESA_FIRST_X, GORGE_LAST_X + 1):
+		var rough: int = roundi(GORGE_ROUGHNESS * noise.at(x / GORGE_NOISE_CELL, 0.0))
+		var edge: int = GORGE_LAST_Z + rough
+		carve(Vector3i(x, 3, 1), Vector3i(x, 25, edge))
+		fill(Vector3i(x, ABYSS_FLOOR, 1), Vector3i(x, ABYSS_FLOOR, edge), SAND)
+		fill(Vector3i(x, 3, edge + 1), Vector3i(x, 24, edge + 1), STONE)
+	var middle: int = (BRIDGE_X.x + BRIDGE_X.y) / 2
+	fill(Vector3i(BRIDGE_X.x, 25, 8), Vector3i(BRIDGE_X.y, 25, 32), RUIN)
+	fill(Vector3i(middle - 1, 3, 16), Vector3i(middle + 1, 24, 18), RUIN)  # pier
+	for z: int in range(8, 11):  # ragged end
+		for x: int in range(BRIDGE_X.x, BRIDGE_X.y + 1):
+			if _rng.next_float() < BRIDGE_BREAK_CHANCE:
+				_grid.set_block(Vector3i(x, 25, z), AIR)
+	fill(Vector3i(BRIDGE_X.x, 25, 1), Vector3i(BRIDGE_X.y, 25, 3), RUIN)  # the other half
+	for x: int in [BRIDGE_X.x, middle, BRIDGE_X.y]:  # what fell
+		_grid.set_block(Vector3i(x, 3, _rng.range_int(5, 7)), RUIN)
 
 
 func _build_arena() -> void:
@@ -475,27 +581,44 @@ func _build_arena() -> void:
 		else:
 			carve(Vector3i(cell.x, 3, cell.y), Vector3i(cell.x, 24, cell.y))
 			_grid.set_block(Vector3i(cell.x, 25, cell.y), SAND)
-	for cell: Vector2i in _cells_in_ring(center, ARENA_WALL_R - 0.5, ARENA_WALL_R + 0.5):
-		if cell.x < center.x and cell.y >= 61 and cell.y <= 67:
-			continue  # entrance
-		fill(
-			Vector3i(cell.x, MESA_HEIGHT, cell.y), Vector3i(cell.x, ARENA_WALL_TOP, cell.y), BASALT
-		)
 	for i: int in 4:
-		var pillar: Vector2i = arena_column(ARENA_PILLAR_R, 45.0 + 90.0 * i)
-		fill(
-			Vector3i(pillar.x, 3, pillar.y),
-			Vector3i(pillar.x + 1, ARENA_PILLAR_TOP, pillar.y + 1),
-			STONE
-		)
-		# Steps in a row on the west side. Two blocks tall each, so that the jump to
-		# the next one is against a wall, like the jump wall of Z0.
-		for step: int in 3:
-			var foot: Vector3i = Vector3i(pillar.x - 1, 26 + 2 * step, pillar.y + 1 - step)
-			fill(foot, foot + Vector3i.UP, STONE)
+		_build_arena_pillar(45.0 + 90.0 * i)
 		var vent: Vector2i = arena_column(ARENA_UPDRAFT_R, 90.0 * i)
 		fill(Vector3i(vent.x, 3, vent.y), Vector3i(vent.x + 1, 24, vent.y + 1), STONE)
 		fill(Vector3i(vent.x, 25, vent.y), Vector3i(vent.x + 1, 25, vent.y + 1), VENT)
+	_build_arena_wall()
+
+
+## A pillar with a way up that does not need the ring of sand: every block of it
+## has its own column, and it starts beside the disc.
+func _build_arena_pillar(degrees: float) -> void:
+	var pillar: Vector2i = arena_column(ARENA_PILLAR_R, degrees)
+	fill(
+		Vector3i(pillar.x, 3, pillar.y),
+		Vector3i(pillar.x + 1, ARENA_PILLAR_TOP, pillar.y + 1),
+		STONE
+	)
+	for step: Vector3i in arena_steps(degrees):
+		fill(Vector3i(step.x, 3, step.z), step, STONE)
+	for local: Vector2i in [Vector2i(-2, -2), Vector2i(-2, -1), Vector2i(-1, -2)]:
+		var cell: Vector2i = _mirrored(pillar, local)
+		fill(Vector3i(cell.x, 3, cell.y), Vector3i(cell.x, 25, cell.y), STONE)
+
+
+func _build_arena_wall() -> void:
+	for z: int in range(1, LAST_Z):
+		if (
+			_cell_distance(Vector2i(GATE_X, z), Vector2(ARENA_CENTER.x, ARENA_CENTER.z))
+			> ARENA_WALL_R
+		):
+			fill(Vector3i(GATE_X, 3, z), Vector3i(GATE_X, GATE_TOP, z), BASALT)
+	for cell: Vector2i in _arena_wall_cells():
+		var east: bool = cell.x >= ARENA_CENTER.x
+		var top: int = GATE_TOP if east else ARENA_WALL_TOP
+		if east or not _is_arena_door(cell):
+			fill(Vector3i(cell.x, MESA_HEIGHT, cell.y), Vector3i(cell.x, top, cell.y), BASALT)
+	for cell: Vector3i in arena_door(true):
+		_grid.set_block(cell, RUIN)
 
 
 func _build_borders() -> void:
@@ -503,8 +626,14 @@ func _build_borders() -> void:
 	fill(Vector3i(LAST_X, 0, 0), Vector3i(LAST_X, BORDER_TOP, LAST_Z), BASALT)
 	fill(Vector3i(0, 0, 0), Vector3i(LAST_X, BORDER_TOP, 0), BASALT)
 	fill(Vector3i(0, 0, LAST_Z), Vector3i(LAST_X, BORDER_TOP, LAST_Z), BASALT)
-	# The lookout sees the Aguja over a low parapet.
-	carve(Vector3i(LAST_X, 28, 57), Vector3i(LAST_X, BORDER_TOP, 71))
+	# The east side is a cliff with a railing. The rock at its sides goes down in
+	# steps too high to climb.
+	for z: int in range(1, LAST_Z):
+		var away: int = maxi(maxi(LOOKOUT_Z.x - z, z - LOOKOUT_Z.y), 0)
+		var top: int = mini(BORDER_TOP, MESA_HEIGHT - 1 + 3 * ceili(away / 2.0))
+		carve(Vector3i(LAST_X, top + 1, z), Vector3i(LAST_X, BORDER_TOP, z))
+		if away == 0:
+			_grid.set_block(Vector3i(LAST_X, MESA_HEIGHT, z), RUIN)
 
 
 # --- Terrain helpers ---
@@ -654,6 +783,23 @@ func _paint(cell: Vector2i, block: int) -> void:
 
 
 # --- Geometry helpers ---
+
+
+static func _arena_wall_cells() -> Array[Vector2i]:
+	var center: Vector2 = Vector2(ARENA_CENTER.x, ARENA_CENTER.z)
+	return _cells_in_ring(center, ARENA_WALL_R - 0.5, ARENA_WALL_R + 0.5)
+
+
+static func _is_arena_door(cell: Vector2i) -> bool:
+	return cell.y >= ARENA_DOOR_Z.x and cell.y <= ARENA_DOOR_Z.y
+
+
+## Cell at `local` blocks from a 2x2 column, counting away from the arena center.
+static func _mirrored(column: Vector2i, local: Vector2i) -> Vector2i:
+	return Vector2i(
+		column.x + local.x if column.x >= ARENA_CENTER.x else column.x + 1 - local.x,
+		column.y + local.y if column.y >= ARENA_CENTER.z else column.y + 1 - local.y
+	)
 
 
 static func _cell_distance(cell: Vector2i, center: Vector2) -> float:
