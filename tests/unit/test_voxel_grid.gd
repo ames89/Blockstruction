@@ -86,6 +86,33 @@ func test_empty_chunk_is_dropped() -> void:
 	assert_false(grid.has_chunk(Vector3i.ZERO))
 
 
+func test_fill_box_equals_setting_every_block() -> void:
+	var one_by_one: VoxelGrid = VoxelGrid.new()
+	var rng: Rng = Rng.new(11)
+	for _i: int in 12:
+		var from: Vector3i = Vector3i(
+			rng.range_int(-3, 40), rng.range_int(-3, 40), rng.range_int(-3, 40)
+		)
+		var to: Vector3i = (
+			from + Vector3i(rng.range_int(0, 20), rng.range_int(0, 20), rng.range_int(0, 20))
+		)
+		var id: int = rng.range_int(0, Cfg.Blocks.COUNT - 1)
+		grid.fill_box(from, to, id)
+		for y: int in range(from.y, to.y + 1):
+			for z: int in range(from.z, to.z + 1):
+				for x: int in range(from.x, to.x + 1):
+					one_by_one.set_block(Vector3i(x, y, z), id)
+	assert_true(grid.equals(one_by_one))
+	for chunk: Vector3i in one_by_one.dirty_chunks():
+		assert_true(grid.dirty_chunks().has(chunk), str(chunk))
+
+
+func test_fill_box_with_air_drops_the_chunk() -> void:
+	grid.fill_box(Vector3i.ZERO, Vector3i(3, 3, 3), Types.BlockId.STONE)
+	grid.fill_box(Vector3i.ZERO, Vector3i(3, 3, 3), Types.BlockId.AIR)
+	assert_false(grid.has_chunk(Vector3i.ZERO))
+
+
 func test_save_and_load_gives_same_grid() -> void:
 	var rng: Rng = Rng.new(7)
 	for _i: int in 500:

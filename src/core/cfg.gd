@@ -545,6 +545,20 @@ class Streaming:
 	const BUILD_BUDGET_MS: float = 8.0
 
 
+## The far tower, only scenery. Each floor is SHRINK times the one below.
+class Aguja:
+	const POSITION: Vector3 = Vector3(900.0, 0.0, 64.0)
+	const WIDTH: float = 60.0
+	const HEIGHT: float = 420.0
+	const FLOORS: int = 6
+	const SHRINK: float = 0.8
+	const COLOR: Color = Color("#1d1b26")
+	const LINE_COLOR: Color = Color("#a06bff")
+	const LINE_WIDTH: float = 1.6
+	const LINES_PER_FACE: int = 3
+	const CAMERA_FAR: float = 1500.0
+
+
 class Quality:
 	const LOW_SCALE_3D: float = 0.75
 	const HIGH_SCALE_3D: float = 1.0

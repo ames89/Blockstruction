@@ -12,6 +12,28 @@
   plataforma queda tapada), corrígela lo mínimo, anota el cambio aquí y en
   `aprendizajes.md`.
 
+## Cambios hechos en T08
+
+Mandan sobre las tablas de abajo hasta que T14 los reemplace. El porqué y la
+solución de fondo están en [`05-correcciones-mapa.md`](05-correcciones-mapa.md).
+
+| Elemento | Construido así |
+|---|---|
+| Terreno | Z0 cubre `x 1..66`, Z2 `x 140..208`, la mesa `x 244..286` |
+| Voxels en línea de Z0 | De `x = 30.5` a `40.5`, sin `33.5` (muro) |
+| Secretos C1 y C4 | Escalones Stone bajo el hueco para salir. C1: rebaje `y 13..14` sobre el frágil |
+| Secreto C2 | Caja Stone que cierra la cueva; entrada carve `x 125, y 20..22, z 104..106` |
+| Colinas del bosque | Bajan a `h = 20` en los 3 m junto a caminos y edificios |
+| Camino de Z1 | Entre `(108,44)` y `(116,64)` pasa por `(103,50)` y `(103,58)` |
+| Torres de Z2 | Alturas 10, 9, 12, 11, 13 y 18, en el orden de la tabla. Techo en `(152,58)`, `(186,68)`, `(198,30)` y `(156,26)` |
+| Torre de lanzamiento | `x 184..186`, sube de `z = 97` a `z = 93`; cima `y = 26` en `z 90..92` |
+| Torre de salto | `x 204..207`, sube de `z = 72` a `z = 68`; cima `y = 26` en `z 66..67` |
+| Corrientes | La base es la cara de arriba del Vent; la cima no cambia |
+| Mesa | Empieza en `z = 21`. En `z 1..20` hay vacío y un volumen de muerte: ahí termina el puente roto |
+| Arena | Centro `(265, 26, 64)`. Escalones AP de 1×1×2 en fila en la cara oeste, cimas 28, 30 y 32 |
+| CP5 y mirador | `(246, 26, 64)` y `(285, 26, 64)` |
+| Muro este | Ventana `y 28..40, z 57..71` para ver la Aguja |
+
 ## Vista general (desde arriba)
 
 ```
@@ -184,8 +206,8 @@ Enseña: cadena de corrientes con planeador grande. Jefe.
 | Pilar P3 | Stone `fill x 233..235, y 3..19, z 69..71`; Vent `y = 20` | U6 de `20` a `40` |
 | Ave A4 | ancla `(228, 40, 64)` | Se activa al pasar `x ≥ 216` |
 | Mesa | x 244..283, `h = 26`, superficie Grass. Pared del acantilado Stone de `y 3..25` en `x = 244` | |
-| CP5 | `(248, 26, 64)` | `minVoxels = 25`. Se activa al aterrizar en la mesa |
-| Arena del jefe | Centro `(262, 26, 64)`. Muro Basalt de `r = 17`, `y 26..29`, con entrada al oeste `z 61..67` | Ver abajo |
+| CP5 | `(246, 26, 64)` | `minVoxels = 25`. Se activa al aterrizar en la mesa |
+| Arena del jefe | Centro `(265, 26, 64)`. Muro Basalt de `r = 17`, `y 26..29`, con entrada al oeste `z 61..67` | Ver abajo |
 | Puente roto (adelanto del capítulo 2) | Losa RuinMetal `fill x 260..264, y 25..25, z 8..32` que termina en el aire en `z = 8` | El mapa lo marca con "?" |
 | Mirador | `(280, 26, 64)`, mirando al este | Disparador del final |
 
@@ -211,7 +233,7 @@ Arena del jefe:
 | CP2 | `(138, 20, 64)` | 15 | al tocarlo |
 | CP3 | `(182, 20, 92)` | 12 | al tocarlo |
 | CP4 | `(206, 20, 64)` | 25 | al tocarlo |
-| CP5 | `(248, 26, 64)` | 25 | al tocarlo |
+| CP5 | `(246, 26, 64)` | 25 | al tocarlo |
 
 ## La Aguja (solo se ve)
 

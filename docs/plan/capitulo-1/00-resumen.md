@@ -68,6 +68,8 @@ Eso ya no aplica: **manda este plan**.
 
 Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
 con T05 a T10. T13 va después de T07 y antes de T12.
+[T14](tareas/T14-correcciones-mapa.md) corrige el mapa: va después de T08 y
+conviene antes de T09 y T10.
 
 ## Decisiones tomadas en este plan (propuestas, se pueden cambiar)
 

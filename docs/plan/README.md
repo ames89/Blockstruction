@@ -21,7 +21,8 @@ se juega de principio a fin cuando está terminado.
   - [`02-valores.md`](capitulo-1/02-valores.md): todos los números del juego.
   - [`03-mapa.md`](capitulo-1/03-mapa.md): el nivel, con coordenadas.
   - [`04-historia.md`](capitulo-1/04-historia.md): textos, disparadores y decisiones.
-  - `tareas/T00…T12`: una tarea por archivo, con criterios de aceptación.
+  - [`05-correcciones-mapa.md`](capitulo-1/05-correcciones-mapa.md): fallos del mapa y su solución de fondo (T14).
+  - `tareas/T00…T14`: una tarea por archivo, con criterios de aceptación.
 
 ## Cómo iteramos
 
