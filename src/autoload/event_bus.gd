@@ -18,6 +18,7 @@ signal checkpoint_reached(cp: String)
 signal glide_started
 signal glide_ended(reason: String)
 signal attacked
+signal swung  ## every staff swing, hit or miss
 signal weapon_broken
 signal enemy_hit(id: String)
 signal enemy_died(id: String, at: Vector3)

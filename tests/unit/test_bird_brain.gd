@@ -80,3 +80,23 @@ func test_patrol_keeps_to_the_circle() -> void:
 	var around: Vector3 = Vector3(sense.self_pos.x, 0.0, sense.self_pos.z)
 	assert_almost_eq(around.length(), Cfg.Enemies.BIRD_CIRCLE_RADIUS, 1.0)
 	assert_almost_eq(sense.self_pos.y, Cfg.Enemies.BIRD_CIRCLE_HEIGHT, 0.5)
+
+
+func test_hangs_where_it_attacked_before_climbing() -> void:
+	brain.state = BirdBrain.State.DIVE
+	sense.self_pos = Vector3(8, 0.5, 0)
+	brain.on_hit_target()
+	var at: Vector3 = sense.self_pos
+	_run(Cfg.Enemies.BIRD_HOVER_TIME - 0.05)
+	assert_eq(brain.state, BirdBrain.State.HOVER)
+	assert_eq(sense.self_pos, at)
+	assert_false(brain.diving)
+	_run(0.1)
+	assert_eq(brain.state, BirdBrain.State.RISE)
+
+
+func test_a_missed_dive_also_hangs() -> void:
+	brain.state = BirdBrain.State.DIVE
+	brain.dive_target = sense.self_pos
+	brain.step(DT, sense)
+	assert_eq(brain.state, BirdBrain.State.HOVER)

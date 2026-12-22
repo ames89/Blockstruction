@@ -230,6 +230,7 @@ func disarm_staff() -> void:
 func _attack_staff() -> void:
 	if not staff.armed or staff.cooldown > 0.0:
 		return
+	EventBus.swung.emit()
 	var target: Dictionary = _staff_target()
 	if target.is_empty():
 		return
@@ -237,10 +238,11 @@ func _attack_staff() -> void:
 	_sync_staff_bag()
 	Game.noise.staff_hit(global_position)
 	EventBus.attacked.emit()
-	if target.has("enemy"):
-		var enemy: Node = target["enemy"]
-		if enemy.has_method("take_hit"):
-			enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff")
+	if target.has("enemies"):
+		var enemies: Array[Node3D] = target["enemies"]
+		for enemy: Node3D in enemies:
+			if enemy.has_method("take_hit"):
+				enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff")
 	else:
 		var world: VoxelWorld = _voxel_world()
 		if world != null:
@@ -257,15 +259,12 @@ func staff_aim() -> Dictionary:
 	if not staff.armed or get_viewport().get_camera_3d() == null:
 		return {}
 	var target: Dictionary = _staff_target()
-	if target.has("enemy"):
-		var enemy: Node3D = target["enemy"]
-		return {"point": enemy.global_position, "on_target": true}
-	var distance: float = Cfg.Staff.BLOCK_RAY
-	if target.has("dist"):
-		distance = target["dist"]
-	return {
-		"point": _aim_origin() + _aim_direction() * distance, "on_target": not target.is_empty()
-	}
+	if target.has("enemies"):
+		var enemies: Array[Node3D] = target["enemies"]
+		return {"point": enemies[0].global_position, "on_target": true}
+	if target.has("point"):
+		return {"point": target["point"], "on_target": true}
+	return {"point": _aim_origin() + _aim_direction() * Cfg.Staff.BLOCK_RAY, "on_target": false}
 
 
 func _aim_origin() -> Vector3:
@@ -283,28 +282,43 @@ func _aim_direction() -> Vector3:
 	return horizontal * cos(pitch) + Vector3.UP * sin(pitch)
 
 
+## Every enemy the swing covers or, with none, the one block it lands on.
 func _staff_target() -> Dictionary:
 	if get_viewport().get_camera_3d() == null:
 		return {}
-	var origin: Vector3 = global_position
-	var ray_dir: Vector3 = _aim_direction()
-	var horizontal: Vector3 = Vector3(ray_dir.x, 0.0, ray_dir.z).normalized()
+	var aim: Vector3 = _aim_direction()
+	var enemies: Array[Node3D] = []
 	for candidate: Node in get_tree().get_nodes_in_group(&"hittable"):
 		if not candidate is Node3D:
 			continue
-		var offset: Vector3 = (candidate as Node3D).global_position - origin
-		var flat: Vector3 = Vector3(offset.x, 0.0, offset.z)
-		if (
-			offset.length() <= Cfg.Staff.REACH
-			and horizontal.angle_to(flat.normalized()) <= Cfg.Staff.ARC * 0.5
-		):
-			return {"enemy": candidate}
+		var node: Node3D = candidate as Node3D
+		if PlayerStaff.in_sweep(node.global_position - global_position, aim):
+			enemies.append(node)
+	if not enemies.is_empty():
+		return {"enemies": enemies}
+	return _staff_block(aim)
+
+
+## The aimed block first; otherwise the closest to the aim across the swing,
+## level with the sphere.
+func _staff_block(aim: Vector3) -> Dictionary:
 	var world: VoxelWorld = _voxel_world()
 	if world == null:
 		return {}
-	var hit: Dictionary = VoxelRaycast.cast(world.grid, _aim_origin(), ray_dir, Cfg.Staff.BLOCK_RAY)
-	if hit.is_empty():
-		return {}
+	var hit: Dictionary = _cast_staff(world, _aim_origin(), aim)
+	var flat: Vector3 = Vector3(aim.x, 0.0, aim.z).normalized()
+	for angle: float in PlayerStaff.sweep_angles():
+		if not hit.is_empty():
+			break
+		hit = _cast_staff(world, global_position, flat.rotated(Vector3.UP, angle))
+	return hit
+
+
+func _cast_staff(world: VoxelWorld, origin: Vector3, direction: Vector3) -> Dictionary:
+	var hit: Dictionary = VoxelRaycast.cast(world.grid, origin, direction, Cfg.Staff.BLOCK_RAY)
+	if not hit.is_empty():
+		var distance: float = hit["dist"]
+		hit["point"] = origin + direction * distance
 	return hit
 
 

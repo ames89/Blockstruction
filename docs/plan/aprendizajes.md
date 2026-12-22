@@ -281,3 +281,9 @@ Formato:
     cambias el mapa; las reglas G1 a G5 están en `test_cap1_rules.gd`.
   - T09: usa `area` en CP5 y crea un `BarrierBody` por cada `barrier`.
   - T10: `BuildCap1.arena_door(este)` y `BuildCap1.arena_steps(ángulo)` dan las celdas.
+
+## T06 — Barrido del bastón con estela (2026-12-21)
+- Qué no decía el plan: el bastón ahora barre 180° (pedido del usuario), pega a
+  todos los `hittable` del arco y daña como máximo un bloque por golpe.
+- `EventBus.swung` sale en cada golpe (para animación y, en T11, sonido);
+  `attacked` sigue saliendo solo cuando pega.

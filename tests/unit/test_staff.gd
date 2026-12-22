@@ -28,3 +28,11 @@ func test_disarm_returns_remaining_voxels() -> void:
 		staff.step(Cfg.Staff.COOLDOWN)
 	assert_eq(staff.disarm(), 3)
 	assert_false(staff.armed)
+
+
+func test_sweep_covers_from_left_to_right_within_reach() -> void:
+	var near: float = Cfg.Staff.REACH - 0.1
+	for side: Vector3 in [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]:
+		assert_true(PlayerStaff.in_sweep(side * near, Vector3.FORWARD), str(side))
+	assert_false(PlayerStaff.in_sweep(Vector3.BACK * near, Vector3.FORWARD))
+	assert_false(PlayerStaff.in_sweep(Vector3.LEFT * (Cfg.Staff.REACH + 0.1), Vector3.FORWARD))

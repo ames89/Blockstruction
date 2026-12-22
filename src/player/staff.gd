@@ -24,6 +24,27 @@ func disarm() -> int:
 	return returned
 
 
+## Whether a target at `offset` from the sphere is inside the horizontal swing:
+## within reach, from the left side to the right side of `forward`.
+static func in_sweep(offset: Vector3, forward: Vector3) -> bool:
+	if offset.length() > Cfg.Staff.REACH:
+		return false
+	var flat: Vector3 = Vector3(offset.x, 0.0, offset.z)
+	var ahead: Vector3 = Vector3(forward.x, 0.0, forward.z)
+	# The margin keeps the exact sides in despite float rounding.
+	return ahead.angle_to(flat) <= Cfg.Staff.ARC * 0.5 + Cfg.Staff.ARC_MARGIN
+
+
+## Yaw offsets from the aim to look for blocks: center first, then both sides.
+static func sweep_angles() -> Array[float]:
+	var angles: Array[float] = [0.0]
+	for i: int in range(1, Cfg.Staff.SWEEP_RAYS + 1):
+		var angle: float = Cfg.Staff.ARC * 0.5 * float(i) / float(Cfg.Staff.SWEEP_RAYS)
+		angles.append(angle)
+		angles.append(-angle)
+	return angles
+
+
 func step(delta: float) -> void:
 	cooldown = maxf(cooldown - delta, 0.0)
 

@@ -1,6 +1,6 @@
 # Valores del capítulo 1
 
-Unidades: metros, segundos, radianes. 1 bloque = 1 m. La esfera mide 1 m de
+Unidades: metros, segundos, radianes. 1 bloque = 1 m. La esfera mide 0.9 m de
 diámetro. Cada tabla es una clase interna de `src/core/cfg.gd`: la tabla
 `PLAYER` es `class Player`, `GLIDER` es `class Glider`, y así. Las constantes
 llevan el mismo nombre. Los valores marcados **(prototipo 1)** ya se probaron;
@@ -12,7 +12,7 @@ Ejemplo:
 class_name Cfg
 
 class Player:
-    const RADIUS: float = 0.5
+    const RADIUS: float = 0.45
     const GRAVITY: float = 26.0
     # ...
 ```
@@ -25,7 +25,7 @@ Grados se guardan en radianes con `deg_to_rad()`.
 
 | Constante | Valor | Nota |
 |---|---|---|
-| `RADIUS` | 0.5 | (prototipo 1) |
+| `RADIUS` | 0.45 | esfera de 0.9 m de diámetro |
 | `GRAVITY` | 26 | m/s² (prototipo 1) |
 | `MAX_FALL_SPEED` | 30 | m/s |
 | `ROLL_SPEED` | 8.5 | m/s (prototipo 1) |
@@ -93,7 +93,9 @@ números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
 | `FOV` | 60 | grados (prototipo 1) |
 | `DISTANCE_PORTRAIT` | 10.5 | pantalla vertical (prototipo 1) |
 | `FOV_PORTRAIT` | 72 | (prototipo 1) |
-| `PITCH_MIN` / `PITCH_MAX` | 0.05 / 1.2 | (prototipo 1) |
+| `PITCH_MIN` / `PITCH_MAX` | -0.5 / 1.2 | negativo mira hacia arriba (≈29°; el borde superior de la pantalla llega a ≈59°) |
+| `LOOK_UP_DROP` / `LOOK_UP_FOCUS_MIN` | 1.0 / -0.2 m | al mirar arriba la cámara desciende, para que la esfera y la mira sigan en pantalla |
+| `PITCH_ORBIT_MIN` | 0.05 | por debajo de esto la cámara no baja más: solo inclina la vista, para no meterse en el suelo |
 | `PITCH_START` | 0.38 | (prototipo 1) |
 | `LOOK_OFFSET_Y` | 0.8 | (prototipo 1) |
 | `MOUSE_SENS` | 0.005 | rad/px (prototipo 1) |
@@ -141,7 +143,7 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `View.ATTACHED_CUBE_SIZE` / `ATTACHED_CUBE_OFFSET` | 0.18 / 0.06 | m, cubitos pegados: lado y separación de la esfera (T04) |
 | `View.HURT_BLINK_RATE` | 16 | cambios por segundo del parpadeo tras un golpe (T04) |
 | `View.CUBES_SEED_OFFSET` | 300 | semilla de los cubitos = `World.SEED` + 300 (T04) |
-| `View.STAFF_CUBE_GAP` / `STAFF_SWEEP_ANGLE` | 0.22 m / 2.1 rad | separación de cubos y recorrido del barrido (T06) |
+| `View.STAFF_LENGTH` / `STAFF_CUBE_GAP` / `SMEAR_*` | 0.96 × `LENGTH_SCALE` m / se calcula / ver `cfg.gd` | largo del bastón con 4 cubos y separación entre ellos; estela del golpe: color, opacidad 0.55, borde 0.18 m, desvanecido 0.14 s, 24 segmentos. Al golpear, los cubos se estiran hasta `REACH` |
 | `View.STAFF_START` / `STAFF_REST_ANGLE` | 0.8 m / 1.2 rad | en reposo el bastón va a la derecha para que la esfera no lo tape (T06) |
 
 ## BAG — voxels
@@ -314,15 +316,19 @@ oreja con 3 barras (ruido > 0, > 3.5, > 7).
 | `LOCK_MESSAGE_TIME` | 1 | s que se muestra «Faltan N» si no alcanza la bolsa |
 | `HITS_PER_VOXEL` | 2 | pierde 1 voxel del bastón cada 2 impactos (diseño) |
 | `DAMAGE` | 1 | |
-| `REACH` | 2.3 | m desde el centro de la esfera (antes 1.7; se sentía corto, T06) |
-| `ARC` | 110° | delante de la cámara, en el plano XZ |
-| `BLOCK_RAY` | 2.3 | m (antes 2.2); rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
+| `LENGTH_SCALE` | 1.1 | escala el bastón que se ve y el alcance del golpe (`REACH` y `BLOCK_RAY`) |
+| `REACH` | 2.3 × `LENGTH_SCALE` = 2.53 | m desde el centro de la esfera (antes 1.7; se sentía corto, T06) |
+| `ARC` | 180° | barrido horizontal de izquierda a derecha respecto a la cámara, en el plano XZ; pega a todos los enemigos y balas que cubre |
+| `ARC_MARGIN` | 0.001 rad | tolerancia para que los lados exactos cuenten |
+| `SWEEP_RAYS` | 9 | rayos por lado para hallar un bloque a la altura de la esfera si al frente no hay ninguno; cada golpe daña un solo bloque |
+| `BLOCK_RAY` | 2.3 × `LENGTH_SCALE` = 2.53 | m (antes 2.2); rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
 | `AIM_HEIGHT` / `AIM_LIFT` | 0.35 m / 0.25 rad | el rayo sale un poco arriba del centro y sube respecto a la cámara, para que la esfera no tape el golpe (T06) |
 | `ACTIVE_TIME` | 0.12 | s |
 | `COOLDOWN` | 0.32 | s entre golpes |
 | `FINISHER_LOOT_MULT` | 1.5 | si el golpe que mata es del bastón, botín × 1.5 redondeado arriba |
 
-Solo los impactos cuentan para el desgaste; golpear el aire no cuesta. Un golpe
+Un golpe es un solo impacto aunque dé a varios enemigos. La estela sale en
+cada golpe, acierte o no. Solo los impactos cuentan para el desgaste; golpear el aire no cuesta. Un golpe
 que da a un enemigo no rompe bloque. Al desarmar (rueda → esfera), los voxels
 que queden en el bastón vuelven a la bolsa. El desgaste y el `COOLDOWN` no se
 reinician al desarmar. Los voxels del bastón cuentan como tuyos al guardar y en
@@ -464,6 +470,7 @@ el mundo, su máscara es 0 y vuela moviendo `global_position`):
 | `TURRET_AIM_TOLERANCE` / `TURRET_MUZZLE` | 0.3 rad / 1.6 m | no dispara hasta apuntar; la bala sale a 1.6 m del centro |
 | `BIRD_HIT_RADIUS` | 1.0 | m, la picada pega a esa distancia |
 | `BIRD_DIVE_MAX_TIME` / `BIRD_ARRIVE_DIST` | 1.5 s / 0.6 m | una picada que falla termina en 1.5 s |
+| `BIRD_HOVER_TIME` | 0.2 s | tras la picada (pegue o falle) se queda quieto donde atacó antes de subir, para poder golpearlo |
 | `BIRD_CIRCLE_PULL` | 2.0 | 1/s, atracción al círculo; el Ave va por la tangente y se corrige al radio y la altura. El nodo se coloca en el ancla y el Ave empieza ya arriba |
 | `LOS_EYE_HEIGHT` | 0.4 | m sobre el centro, de donde sale el rayo de visión |
 | `FRAGMENT_RADIUS` / `FRAGMENT_SIZE` / `FRAGMENT_COLOR` | 0.8 / 0.45 / `#ff59e6` | el fragmento, sin tiempo de vida |

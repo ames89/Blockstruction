@@ -129,7 +129,7 @@ tests/
   class_name Cfg
 
   class Player:
-      const RADIUS: float = 0.5
+      const RADIUS: float = 0.45
       const GRAVITY: float = 26.0
   ```
 
@@ -171,6 +171,7 @@ signal checkpoint_reached(cp: String)
 signal glide_started
 signal glide_ended(reason: String)
 signal attacked
+signal swung
 signal weapon_broken
 signal enemy_hit(id: String)
 signal enemy_died(id: String, at: Vector3)

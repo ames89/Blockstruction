@@ -5,7 +5,7 @@ class_name Cfg
 
 
 class Player:
-	const RADIUS: float = 0.5
+	const RADIUS: float = 0.45
 	const GRAVITY: float = 26.0
 	const MAX_FALL_SPEED: float = 30.0
 	const ROLL_SPEED: float = 8.5
@@ -68,7 +68,11 @@ class Camera:
 	const FOV: float = deg_to_rad(60.0)
 	const DISTANCE_PORTRAIT: float = 10.5
 	const FOV_PORTRAIT: float = deg_to_rad(72.0)
-	const PITCH_MIN: float = 0.05
+	## Negative looks up. Under PITCH_ORBIT_MIN the camera stays put and only tilts.
+	const PITCH_MIN: float = -0.5
+	const LOOK_UP_DROP: float = 1.0  ## m the camera sinks at PITCH_MIN, to keep the sphere in view
+	const LOOK_UP_FOCUS_MIN: float = -0.2  ## lowest look point, from the sphere center
+	const PITCH_ORBIT_MIN: float = 0.05
 	const PITCH_MAX: float = 1.2
 	const PITCH_START: float = 0.38
 	const LOOK_OFFSET_Y: float = 0.8
@@ -131,10 +135,16 @@ class View:
 	const ATTACHED_CUBE_OFFSET: float = 0.06
 	const HURT_BLINK_RATE: float = 16.0
 	const CUBES_SEED_OFFSET: int = 300
-	const STAFF_CUBE_GAP: float = 0.22
+	## From the first cube's inner face to the tip of the last one, with 4 cubes.
+	const STAFF_LENGTH: float = 0.96 * Staff.LENGTH_SCALE
+	const STAFF_CUBE_GAP: float = (STAFF_LENGTH - ATTACHED_CUBE_SIZE) / 3.0
 	const STAFF_START: float = 0.8
 	const STAFF_REST_ANGLE: float = 1.2
-	const STAFF_SWEEP_ANGLE: float = 2.1
+	const SMEAR_COLOR: Color = Color("#fff1d0")
+	const SMEAR_ALPHA: float = 0.55
+	const SMEAR_RIM_WIDTH: float = 0.18
+	const SMEAR_FADE_TIME: float = 0.14
+	const SMEAR_SEGMENTS: int = 24
 
 
 class Bag:
@@ -319,15 +329,20 @@ class Staff:
 	const LOCK_MESSAGE_TIME: float = 1.0
 	const HITS_PER_VOXEL: int = 2
 	const DAMAGE: int = 1
-	const REACH: float = 2.3
-	const ARC: float = deg_to_rad(110.0)
-	const BLOCK_RAY: float = 2.3
+	## Scales the staff you see and how far it hits. 1.0 = the T06 size.
+	const LENGTH_SCALE: float = 1.1
+	const REACH: float = 2.3 * LENGTH_SCALE
+	const ARC: float = deg_to_rad(180.0)
+	const ARC_MARGIN: float = 0.001
+	## Side rays on each half of the arc, to find a block when the aim finds none.
+	const SWEEP_RAYS: int = 9
+	const BLOCK_RAY: float = 2.3 * LENGTH_SCALE
 	## The aim starts above the center and tilts up, so the sphere does not cover it.
 	const AIM_HEIGHT: float = 0.35
 	const AIM_LIFT: float = 0.25
 	const BLOCK_RAY_PITCH_MAX: float = deg_to_rad(45.0)
 	const ACTIVE_TIME: float = 0.12
-	const COOLDOWN: float = 0.32
+	const COOLDOWN: float = 0.25
 	const FINISHER_LOOT_MULT: float = 1.5
 
 
@@ -394,6 +409,7 @@ class Enemies:
 	const BIRD_TELEGRAPH: float = 0.5
 	const BIRD_PREDICT_TIME: float = 0.3
 	const BIRD_COOLDOWN: float = 2.5
+	const BIRD_HOVER_TIME: float = 0.6
 
 	const ELITE_SOLDIER_HP: int = 6
 	const ELITE_SOLDIER_DAMAGE: int = 4

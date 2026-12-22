@@ -1,9 +1,10 @@
 class_name BirdBrain
 extends EnemyBrain
 ## Bird: circles 8 m wide and 8 m above its anchor. If you stay in the air it
-## screeches 0.5 s, dives at where you will be, climbs back and waits 2.5 s.
+## screeches 0.5 s, dives at where you will be, hangs there a moment so it can be
+## hit, climbs back and waits 2.5 s.
 
-enum State { PATROL, TELEGRAPH, DIVE, RISE, WAIT }
+enum State { PATROL, TELEGRAPH, DIVE, HOVER, RISE, WAIT }
 
 var anchor: Vector3 = Vector3.ZERO
 var dive_target: Vector3 = Vector3.ZERO
@@ -25,10 +26,10 @@ func state_name() -> String:
 	return State.keys()[state]
 
 
-## The dive landed: climb back.
+## The dive landed.
 func on_hit_target() -> void:
 	if state == State.DIVE:
-		state = State.RISE
+		_start_hover()
 
 
 ## Whether the target is somewhere the bird goes for.
@@ -41,7 +42,7 @@ func detects(s: Sense) -> bool:
 
 
 func _on_stunned() -> void:
-	if state == State.TELEGRAPH or state == State.DIVE:
+	if state == State.TELEGRAPH or state == State.DIVE or state == State.HOVER:
 		state = State.RISE
 
 
@@ -72,10 +73,14 @@ func _think(delta: float, s: Sense) -> void:
 				or _dive_time >= Cfg.Enemies.BIRD_DIVE_MAX_TIME
 			):
 				diving = false
-				state = State.RISE
+				_start_hover()
 			else:
 				wish = to_target.normalized() * Cfg.Enemies.BIRD_DIVE_SPEED
 				face = flat_dir(s.self_pos, dive_target)
+		State.HOVER:
+			_timer -= delta
+			if _timer <= 0.0:
+				state = State.RISE
 		State.RISE:
 			_fly_circle(s)
 			if (
@@ -89,6 +94,11 @@ func _think(delta: float, s: Sense) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				state = State.PATROL
+
+
+func _start_hover() -> void:
+	state = State.HOVER
+	_timer = Cfg.Enemies.BIRD_HOVER_TIME
 
 
 ## Flies around the circle above the anchor: along the tangent, pulled toward the

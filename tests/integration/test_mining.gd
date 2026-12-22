@@ -232,3 +232,56 @@ func test_broken_spike_block_stops_hurting() -> void:
 	player.respawn_at(Vector3(spike) + Vector3.ONE * 0.5)
 	await wait_physics_frames(5)
 	assert_signal_not_emitted(EventBus, "hurt")
+
+
+func test_one_swing_hits_both_sides_and_wears_once() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = _armed_player(scene, 4)
+	await wait_physics_frames(30)
+	var right: Vector3 = scene.get_viewport().get_camera_3d().global_basis.x
+	for side: float in [-1.0, 1.0]:
+		var target: Node3D = Node3D.new()
+		target.add_to_group(&"hittable")
+		scene.add_child(target)
+		target.global_position = player.global_position + right * side * 1.5
+	var input: Types.InputState = Types.InputState.new()
+	input.attack_pressed = true
+	watch_signals(EventBus)
+	InputRouter.override(input)
+	await wait_physics_frames(2)
+	assert_signal_emit_count(EventBus, "attacked", 1)
+	assert_eq(player.staff.hits, 1)
+
+
+func test_a_miss_still_shows_the_smear() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = _armed_player(scene, 4)
+	await wait_physics_frames(30)
+	var input: Types.InputState = Types.InputState.new()
+	input.attack_pressed = true
+	InputRouter.override(input)
+	await wait_physics_frames(3)
+	var smear: MeshInstance3D = player.find_child("StaffSmear", true, false) as MeshInstance3D
+	assert_gt((smear.mesh as ImmediateMesh).get_surface_count(), 0)
+	assert_eq(player.staff.hits, 0)
+
+
+func test_camera_and_aim_reach_well_above_the_horizon() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = _armed_player(scene, 4)
+	await wait_physics_frames(30)
+	var camera: Camera3D = scene.get_viewport().get_camera_3d()
+	var height: float = camera.global_position.y
+	var input: Types.InputState = Types.InputState.new()
+	input.cam_delta = Vector2(0.0, -10.0)
+	InputRouter.override(input)
+	await wait_physics_frames(2)
+	input.cam_delta = Vector2.ZERO
+	await wait_physics_frames(30)
+	assert_almost_eq(asin(-camera.global_basis.z.y), -Cfg.Camera.PITCH_MIN, 0.01)
+	assert_gt(camera.global_position.y, player.global_position.y, "not in the floor")
+	assert_lt(camera.global_position.y, height)
+	var point: Vector3 = player.staff_aim()["point"]
+	assert_gt(point.y, player.global_position.y + 1.5)
+	var screen: Rect2 = scene.get_viewport().get_visible_rect()
+	assert_true(screen.has_point(camera.unproject_position(point)), "crosshair on screen")

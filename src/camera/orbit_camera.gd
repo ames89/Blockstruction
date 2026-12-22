@@ -90,7 +90,14 @@ func _place(delta: float) -> void:
 	_camera.fov = rad_to_deg(Cfg.Camera.FOV_PORTRAIT if _is_portrait() else Cfg.Camera.FOV)
 	var from: Vector3 = _clear_focus()
 	var wanted: float = _base_distance()
-	var used_pitch: float = pitch
+	var used_pitch: float = maxf(pitch, Cfg.Camera.PITCH_ORBIT_MIN)
+	# Looking up: the rest of the pitch only turns the view, or the camera would
+	# go into the floor.
+	var tilt: float = used_pitch - pitch
+	if tilt > 0.0:
+		var span: float = Cfg.Camera.PITCH_ORBIT_MIN - Cfg.Camera.PITCH_MIN
+		var lowest: float = _player.global_position.y + Cfg.Camera.LOOK_UP_FOCUS_MIN
+		from.y = maxf(from.y - Cfg.Camera.LOOK_UP_DROP * tilt / span, lowest)
 	var free: float = _free_distance(from, _direction(used_pitch), wanted)
 	# In a narrow place, even the minimum distance is inside a wall: look from
 	# higher up instead of going through it.
@@ -103,7 +110,7 @@ func _place(delta: float) -> void:
 		_distance = lerpf(_distance, free, minf(1.0, Cfg.Camera.DISTANCE_RECOVER_LERP * delta))
 	var direction: Vector3 = _direction(used_pitch)
 	_camera.global_position = from + direction * _distance + _shake_offset(delta)
-	_camera.global_basis = Basis.looking_at(-direction)
+	_camera.global_basis = Basis.looking_at(-_direction(used_pitch - tilt))
 
 
 ## From the focus point towards the camera.

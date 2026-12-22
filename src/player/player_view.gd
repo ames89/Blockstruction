@@ -9,6 +9,9 @@ var _shadow: MeshInstance3D = MeshInstance3D.new()
 var _glide_wings: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _staff: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _staff_sweep: float = 0.0
+var _smear: MeshInstance3D = MeshInstance3D.new()
+var _smear_mesh: ImmediateMesh = ImmediateMesh.new()
+var _smear_time: float = 0.0  ## time left of the swing plus its fade
 var _wings_open: float = 0.0  ## 0 = sphere, 1 = wings
 var _last_position: Vector3 = Vector3.ZERO
 var _blink_time: float = 0.0
@@ -21,6 +24,7 @@ func _ready() -> void:
 	_build_cubes()
 	_build_glide_wings()
 	_build_staff()
+	_build_smear()
 	_build_shadow()
 	_last_position = _body.global_position
 
@@ -34,6 +38,7 @@ func _physics_process(delta: float) -> void:
 	_update_cubes()
 	_update_glide(delta)
 	_update_staff(delta)
+	_update_smear(delta)
 	_update_blink(delta)
 
 
@@ -147,7 +152,7 @@ func _build_staff() -> void:
 	_staff.multimesh = multimesh
 	_staff.visible = false
 	add_child(_staff)
-	EventBus.attacked.connect(_on_attacked)
+	EventBus.swung.connect(_on_swung)
 
 
 func _update_staff(delta: float) -> void:
@@ -159,24 +164,82 @@ func _update_staff(delta: float) -> void:
 	var multimesh: MultiMesh = _staff.multimesh
 	if multimesh.instance_count != count:
 		multimesh.instance_count = count
+	var swinging: bool = _staff_sweep > 0.0
 	for i: int in count:
-		var x: float = Cfg.View.STAFF_START + float(i) * Cfg.View.STAFF_CUBE_GAP
-		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
-	var swing: float = 0.0
-	if _staff_sweep > 0.0:
-		_staff_sweep = maxf(_staff_sweep - delta, 0.0)
-		var progress: float = 1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME
-		var half: float = Cfg.View.STAFF_SWEEP_ANGLE * 0.5
-		swing = lerpf(-half, half, progress)
+		var cube: Transform3D = Transform3D(
+			Basis.IDENTITY,
+			Vector3(Cfg.View.STAFF_START + float(i) * Cfg.View.STAFF_CUBE_GAP, 0.0, 0.0)
+		)
+		if swinging:
+			# Smear frame: the cubes stretch into one bar that ends at the reach.
+			var length: float = (Cfg.Staff.REACH - Cfg.View.STAFF_START) / float(count)
+			cube.basis = Basis.from_scale(Vector3(length / Cfg.View.ATTACHED_CUBE_SIZE, 1.0, 1.0))
+			cube.origin.x = Cfg.View.STAFF_START + (float(i) + 0.5) * length
+		multimesh.set_instance_transform(i, cube)
 	# The cubes lie along +X; a quarter turn points them where the camera looks.
 	# At rest they are held to the right, where the sphere does not hide them.
-	var held: float = swing if _staff_sweep > 0.0 else -Cfg.View.STAFF_REST_ANGLE
+	var held: float = -Cfg.View.STAFF_REST_ANGLE
+	if swinging:
+		_staff_sweep = maxf(_staff_sweep - delta, 0.0)
+		held = _swing_angle(1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME)
 	_staff.rotation.y = _body.cam_yaw + PI * 0.5 + held
 
 
-func _on_attacked() -> void:
-	if _body.staff.armed:
-		_staff_sweep = Cfg.Staff.ACTIVE_TIME
+## Yaw from the camera direction along the swing: left side at 0, right side at 1.
+func _swing_angle(progress: float) -> float:
+	var half: float = Cfg.Staff.ARC * 0.5
+	return lerpf(half, -half, clampf(progress, 0.0, 1.0))
+
+
+func _on_swung() -> void:
+	_staff_sweep = Cfg.Staff.ACTIVE_TIME
+	_smear_time = Cfg.Staff.ACTIVE_TIME + Cfg.View.SMEAR_FADE_TIME
+	_smear.rotation.y = _body.cam_yaw
+
+
+func _build_smear() -> void:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_smear.name = "StaffSmear"
+	_smear.mesh = _smear_mesh
+	_smear.material_override = material
+	_smear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_smear)
+
+
+## A flat trail over the area already swept, out to the real reach. It outlives
+## the swing for a moment, and the staff breaking does not cut it.
+func _update_smear(delta: float) -> void:
+	_smear_mesh.clear_surfaces()
+	if _smear_time <= 0.0:
+		return
+	_smear_time = maxf(_smear_time - delta, 0.0)
+	var elapsed: float = Cfg.Staff.ACTIVE_TIME + Cfg.View.SMEAR_FADE_TIME - _smear_time
+	var head: float = _swing_angle(elapsed / Cfg.Staff.ACTIVE_TIME)
+	var fade: float = clampf((elapsed - Cfg.Staff.ACTIVE_TIME) / Cfg.View.SMEAR_FADE_TIME, 0.0, 1.0)
+	var tail: float = _swing_angle(fade)
+	if is_equal_approx(head, tail):
+		return
+	var alpha: float = Cfg.View.SMEAR_ALPHA * (1.0 - fade)
+	var rim: float = Cfg.Staff.REACH - Cfg.View.SMEAR_RIM_WIDTH
+	_add_smear_band(tail, head, Cfg.View.STAFF_START, rim, alpha * 0.5)
+	_add_smear_band(tail, head, rim, Cfg.Staff.REACH, minf(alpha * 2.0, 1.0))
+
+
+## One ring sector, fading towards the tail.
+func _add_smear_band(tail: float, head: float, inner: float, outer: float, alpha: float) -> void:
+	_smear_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i: int in Cfg.View.SMEAR_SEGMENTS + 1:
+		var t: float = float(i) / float(Cfg.View.SMEAR_SEGMENTS)
+		var direction: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, lerpf(tail, head, t))
+		_smear_mesh.surface_set_color(Color(Cfg.View.SMEAR_COLOR, alpha * t))
+		_smear_mesh.surface_add_vertex(direction * inner)
+		_smear_mesh.surface_set_color(Color(Cfg.View.SMEAR_COLOR, alpha * t))
+		_smear_mesh.surface_add_vertex(direction * outer)
+	_smear_mesh.surface_end()
 
 
 ## The attached cubes travel between the ball and the wings while these open or close.
