@@ -238,8 +238,8 @@ Formato:
 
 ## T08 — Nivel del capítulo 1 (2026-12-21)
 - Qué me costó: `03-mapa.md` tenía 15 fallos (elementos encimados, saltos
-  imposibles, atajos). Los parches están en su sección "Cambios hechos en T08" y
-  la solución de fondo en `05-correcciones-mapa.md` (T14).
+  imposibles, atajos). T14 los corrigió; el registro está en
+  `05-correcciones-mapa.md`.
 - Qué no decía el plan:
   - Un escalón de 2 bloques solo se sube si hay pared en que apoyarse. Un bloque
     flotante 2 más arriba no se alcanza (el salto sube 1.85 m).
@@ -264,4 +264,20 @@ Formato:
   - La cámara necesita `far = Cfg.Aguja.CAMERA_FAR` para ver la Aguja.
   - Godot con `--fixed-fps 60` corre las pruebas de física sin esperar al reloj:
     las rutas del nivel pasan de decenas de segundos a 2 s.
-  - No probé la cadena de corrientes U4 → U5 → U6 → mesa planeando.
+
+## T14 — Correcciones de fondo del mapa (2026-12-21)
+- Qué me costó: arreglar un fallo destapaba otro. Al probar el cañón de verdad, las
+  alas no alcanzaban (F16); al techar las torres, las torretas no veían (F17).
+- Qué no decía el plan:
+  - Con 25 voxels se vuela 3.5 s. Las corrientes pausan el tiempo, no lo devuelven.
+  - El golpe al suelo rompe 3×3: un hueco más grande se abre por partes.
+  - Un muro que no se debe pasar tiene que superar la cima de las corrientes
+    cercanas, no solo el salto.
+- Qué cambié del plan (archivo y por qué): `Cfg.World.SIZE_X` 288 → 304 (también en
+  `02-valores.md`), para separar CP5, la arena y el mirador. `03-mapa.md` tiene ya las
+  medidas finales.
+- Consejo para el siguiente:
+  - `tests/unit/walk_map.gd` (`WalkMap`) dice a dónde se llega caminando. Úsalo si
+    cambias el mapa; las reglas G1 a G5 están en `test_cap1_rules.gd`.
+  - T09: usa `area` en CP5 y crea un `BarrierBody` por cada `barrier`.
+  - T10: `BuildCap1.arena_door(este)` y `BuildCap1.arena_steps(ángulo)` dan las celdas.

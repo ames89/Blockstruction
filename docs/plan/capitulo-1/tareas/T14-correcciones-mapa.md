@@ -6,12 +6,12 @@
 
 ## Objetivo
 
-Cambiar los parches de T08 por la solución adecuada de cada fallo (F1 a F15) y
+Cambiar los parches de T08 por la solución adecuada de cada fallo (F1 a F17) y
 dejar pruebas que impidan que se repitan.
 
 ## Pasos
 
-Una subtarea por PR:
+Se hizo entera en una rama (`cap1/T14-correcciones-mapa`), en este orden:
 
 | Subtarea | Fallos |
 |---|---|
@@ -32,13 +32,13 @@ En cada una:
 
 ## Criterios de aceptación
 
-- [ ] Cada fallo F1 a F15 tiene su comprobación en verde.
-- [ ] Reglas G1 a G5 en `tests/unit/test_cap1_rules.gd`.
-- [ ] `test_cap1_build`, `test_cap1_entities` y `test_cap1_routes` siguen pasando,
+- [x] Cada fallo F1 a F17 tiene su comprobación en verde.
+- [x] Reglas G1 a G5 en `tests/unit/test_cap1_rules.gd`.
+- [x] `test_cap1_build`, `test_cap1_entities` y `test_cap1_routes` siguen pasando,
       con las coordenadas nuevas.
-- [ ] Hornear menos de 20 s; cargar y armar menos de 5 s.
-- [ ] `cap1.voxels` y `mapa-cap1.png` regenerados.
-- [ ] Capturas de los 4 puntos de `cap1_view.tscn` más el mirador.
+- [x] Hornear menos de 20 s; cargar y armar menos de 5 s.
+- [x] `cap1.voxels` y `mapa-cap1.png` regenerados.
+- [x] Capturas de los 4 puntos de `cap1_view.tscn` más el mirador.
 
 ## Fuera de alcance
 

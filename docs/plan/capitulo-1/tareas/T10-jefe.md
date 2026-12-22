@@ -39,8 +39,10 @@ núcleos de cristal que brillan; solo se le hace daño en los núcleos.
 1. `src/boss/collector.tscn` + `collector_brain.gd` (pura) con la máquina de
    fases y ataques.
 2. Vista hecha de cubos, con animación por partes (brazo, cabeza).
-3. Trigger de la arena: cierra la entrada, E15, empieza.
-4. Final: mirador, cámara hacia la Aguja, E17, línea de Brisa si aplica, fundido
+3. Trigger de la arena: cierra la entrada, E15, empieza. Las celdas de las puertas
+   las da `BuildCap1.arena_door(este)`: al empezar se llena la oeste con Basalt; al
+   ganar se vacían las dos. El anillo que cae son los bloques Sand de `y = 25`.
+4. Final (solo con `flags.boss_defeated`): mirador, cámara hacia la Aguja, E17, línea de Brisa si aplica, fundido
    y pantalla de fin (`src/ui/end_screen.tscn`) con las estadísticas de
    `04-historia.md`.
 5. `-- --scene=boss`: empieza en CP5 con 40 voxels, bastón y planeador.

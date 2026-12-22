@@ -41,22 +41,34 @@ static func from_grid(grid: VoxelGrid) -> Array[Dictionary]:
 func _add_z0() -> void:
 	_list.append({"kind": "spawn", "pos": Vector3(28.0, 13.5, 64.0)})
 	_checkpoint("CP0", Vector3(28, 13, 66), 0)
-	for x: int in range(30, 41):
-		if x != 33:  # the jump wall is there
-			_voxel("z0", Vector3(x + 0.5, 13.5, 64.0))
+	# The line shows the way and the jump over the wall at x = 33.
+	var line: Dictionary[float, float] = {
+		29.5: 13.5,
+		30.5: 13.5,
+		31.5: 13.5,
+		32.5: 14.5,
+		33.5: 15.5,
+		34.5: 14.5,
+		35.5: 13.5,
+		36.5: 13.5,
+		37.5: 13.5,
+		38.5: 13.5
+	}
+	for x: float in line:
+		_voxel("z0", Vector3(x, line[x], 64.0))
 	for at: Vector3i in BuildCap1.FALLEN_SPHERES:
 		_voxel("z0", Vector3(at.x + 2.0, 13.5, at.z))
 	_voxel("z0", Vector3(28.0, 13.5, 60.0))
-	for z: int in [62, 64, 66, 68]:
+	for z: int in [60, 62, 66, 68]:
 		_voxel("z0", Vector3(33.5, 15.5, z))
 	for x: int in range(51, 56):
 		_voxel("z0", Vector3(x, 14.5, 64.0))
-	_chapa("C1", Vector3(23.5, 9.5, 75.5))
-	_secret_voxels("c1", Rect2i(21, 73, 5, 5), C1_CEILING, Vector2i(23, 75), 10)
+	_chapa("C1", Vector3(22.5, 9.5, 67.5))
+	_secret_voxels("c1", Rect2i(18, 66, 6, 6), C1_CEILING, Vector2i(22, 67), 10)
 
 	_trigger_box("hint:H02", Vector3i(29, 13, 56), Vector3i(34, 18, 72))
-	_trigger_box("hint:H03", Vector3i(46, 14, 52), Vector3i(57, 25, 76))
-	_trigger_box("hint:H04", Vector3i(59, 20, 62), Vector3i(61, 29, 67))
+	_trigger_box("hint:H03", Vector3i(46, 14, 1), Vector3i(57, 25, 126))
+	_trigger_box("hint:H04", Vector3i(59, 20, 72), Vector3i(61, 29, 77))
 	_trigger_box("hint:H05", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
 	_trigger_box("radio:E02", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
 
@@ -87,6 +99,7 @@ func _add_z1() -> void:
 	_trigger_ball("hint:H06", Vector3(87.5, 20.5, 35.5), 4.0)
 	_trigger_ball("radio:E07", Vector3(116, 20.5, 64), 6.0)
 	_trigger_ball("hint:H13", Vector3(113, 34.5, 52), 4.0)
+	_trigger_ball("hint:H13", Vector3(107, 20.5, 52.5), 3.0, "door")
 	_trigger_box("story:ambush", Vector3i(118, 18, 84), Vector3i(126, 32, 92))
 
 
@@ -108,43 +121,45 @@ func _add_z1_enemies() -> void:
 
 func _add_z2() -> void:
 	_checkpoint("CP3", Vector3(182, 20, 92), 12)
-	_checkpoint("CP4", Vector3(206, 20, 64), 25)
+	_checkpoint("CP4", Vector3(198, 20, 64), 25)
 	_list.append({"kind": "brisa", "id": "BRISA", "pos": Vector3(174, 20.5, 92)})
 	_voxels_on_path("z2", BuildCap1.PATH_RUINS, Vector3(8.0, 12.0, 4.0), 4)
 	for x: int in [167, 169]:
 		for z: int in [88, 90, 93, 95]:
 			_voxel("z2", Vector3(x + 0.5, 20.5, z + 0.5))
-	_voxel_ring("z2", Vector2(194.5, 92.5), 4.0, 6)
+	_voxel_ring("z2", Vector2(197.5, 92.5), 4.0, 6)
 	for i: int in 5:
 		_voxel_on_ground("z2", Vector2(146.5 + 5.0 * i, 48.5), TRENCH_CEILING)
 		_voxel_on_ground("z2", Vector2(154.5 + 7.0 * i, 80.5), TRENCH_CEILING)
-	_chapa("C4", Vector3(177.5, 15.5, 97.5))
-	_secret_voxels("c4", Rect2i(175, 95, 5, 5), C4_CEILING, Vector2i(177, 97), 10)
-	for x: float in [199.5, 200.5, 201.5]:  # roof of the tower that U3 reaches
+	_chapa("C4", Vector3(178.5, 15.5, 95.5))
+	_secret_voxels("c4", Rect2i(174, 94, 6, 6), C4_CEILING, Vector2i(178, 95), 10)
+	for x: float in [199.5, 200.5, 201.5]:  # top floor of the tower that U3 reaches
 		for z: float in [31.5, 33.5]:
 			_voxel("u3", Vector3(x, _ground(Vector2(x, z)) + 0.5, z), "crystal")
-	_updraft("U1", Vector3(194.5, 12, 92.5), 30)
+	_updraft("U1", Vector3(197.5, 12, 92.5), 30)
 	_updraft("U2", Vector3(163.5, 20, 28.5), 42)
 	_updraft("U3", Vector3(196.5, 20, 40.5), 36)
 
 	_trigger_zone("radio:E10", BuildCap1.Z2_FIRST_X, BuildCap1.Z2_LAST_X)
 	_trigger_ball("radio:E11", Vector3(174, 20.5, 92), 20.0)
-	_trigger_ball("radio:E14", Vector3(206, 20.5, 64), Cfg.Checkpoint.RADIUS)
+	_trigger_ball("radio:E14", Vector3(198, 20.5, 64), Cfg.Checkpoint.RADIUS)
 
 
 func _add_z2_enemies() -> void:
 	_enemy("S6", "soldier", Vector2(148, 64), {"to": Vector2(160, 64)})
 	_enemy("S7", "soldier", Vector2(160, 96))
-	_enemy("T3", "turret", Vector2(154.5, 60.5))
-	_enemy("T4", "turret", Vector2(188.5, 70.5))
+	_enemy("T3", "turret", Vector2(154.5, 62.5))
+	_enemy("T4", "turret", Vector2(188.5, 68.5))
 	_enemy("TE1", "turret", Vector2(158, 28), {"drops": "F2"})
-	_bird("A1", Vector3(194, 28, 92), "glider_unlocked")
+	_bird("A1", Vector3(197, 28, 92), "glider_unlocked")
 	_bird("A2", Vector3(170, 30, 50))
 	_bird("A3", Vector3(196, 30, 60))
 
 
 func _add_z3() -> void:
-	_checkpoint("CP5", Vector3(246, 26, 64), 25)
+	# CP5 counts anywhere on the west side of the mesa, wherever the glide ends.
+	var landing: AABB = _box(Vector3i(244, 26, 1), Vector3i(256, 63, 126))
+	_checkpoint("CP5", Vector3(250, 26, 64), 25, landing)
 	_bird("A4", Vector3(228, 40, 64), "bird_a4")
 	var tops: Array[int] = [36, 40, 40]
 	for i: int in BuildCap1.WIND_PILLARS.size():
@@ -163,19 +178,25 @@ func _add_z3() -> void:
 			}
 		)
 	)
-	_list.append({"kind": "overlook", "id": "OVERLOOK", "pos": Vector3(285, 26, 64)})
+	_list.append({"kind": "overlook", "id": "OVERLOOK", "pos": Vector3(298, 26, 64)})
 	_trigger_zone("story:bird_a4", 216, BuildCap1.ABYSS_LAST_X)
 	_trigger_ball("radio:E15", BuildCap1.ARENA_CENTER, BuildCap1.ARENA_RING_R)
 	_kill_volume(Vector3i(209, 0, 1), Vector3i(243, 6, 126))
-	_kill_volume(Vector3i(244, 0, 1), Vector3i(286, 6, 20))  # under the broken bridge
-	_kill_volume(Vector3i(250, 0, 49), Vector3i(279, 19, 78))  # under the arena ring
+	_kill_volume(Vector3i(244, 0, 1), Vector3i(275, 6, 22))  # under the broken bridge
+	_kill_volume(Vector3i(261, 0, 49), Vector3i(290, 19, 78))  # under the arena ring
+	# Invisible wall over the railing of the lookout
+	var edge: AABB = _box(Vector3i(303, 27, 1), Vector3i(303, 63, 126))
+	_list.append({"kind": "barrier", "id": "EAST_EDGE", "box": edge})
 
 
 # --- One entity ---
 
 
-func _checkpoint(id: String, pos: Vector3, min_voxels: int) -> void:
-	_list.append({"kind": "checkpoint", "id": id, "pos": pos, "min_voxels": min_voxels})
+## `area` is where it activates; empty means the usual radius around it.
+func _checkpoint(id: String, pos: Vector3, min_voxels: int, area: AABB = AABB()) -> void:
+	_list.append(
+		{"kind": "checkpoint", "id": id, "pos": pos, "min_voxels": min_voxels, "area": area}
+	)
 
 
 func _chapa(id: String, pos: Vector3) -> void:
@@ -240,9 +261,19 @@ func _updraft(id: String, base: Vector3, top: float, radius: float = SMALL_RADIU
 	)
 
 
-func _trigger_ball(event: String, center: Vector3, r: float) -> void:
-	_list.append(
-		{"kind": "trigger", "id": _trigger_id(event), "center": center, "r": r, "event": event}
+## `suffix` tells apart two triggers of the same event.
+func _trigger_ball(event: String, center: Vector3, r: float, suffix: String = "") -> void:
+	(
+		_list
+		. append(
+			{
+				"kind": "trigger",
+				"id": (_trigger_id(event) + "_" + suffix).trim_suffix("_"),
+				"center": center,
+				"r": r,
+				"event": event,
+			}
+		)
 	)
 
 

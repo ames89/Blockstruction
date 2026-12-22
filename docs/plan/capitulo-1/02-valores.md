@@ -554,7 +554,7 @@ se apunta arrastrando desde FORMA.
 | Constante | Valor |
 |---|---|
 | `CHUNK` | 16 |
-| `SIZE_X`, `SIZE_Y`, `SIZE_Z` | 288, 64, 128 |
+| `SIZE_X`, `SIZE_Y`, `SIZE_Z` | 304, 64, 128 (eran 288 en `x`: T14 dio espacio a la arena) |
 | `SEED` | 1 |
 
 ## ATLAS, MESHER y STREAMING (agregados en T01)

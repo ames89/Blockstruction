@@ -1,12 +1,14 @@
 class_name CheckpointNode
 extends Node3D
-## Light pillar checkpoint: each time the player comes within RADIUS it saves the
+## Light pillar checkpoint: each time the player comes in range it saves the
 ## bag snapshot and the game. Also holds the respawn rule.
 
 const GROUP: StringName = &"checkpoints"
 
 @export var id: String = "CP0"
 @export var min_voxels: int = 0
+## Global box where it activates. Without volume, RADIUS around the node is used.
+@export var area: AABB = AABB()
 
 var _pillar: MeshInstance3D = MeshInstance3D.new()
 var _material: StandardMaterial3D = StandardMaterial3D.new()
@@ -26,11 +28,16 @@ func _physics_process(_delta: float) -> void:
 	var player: Node = get_tree().get_first_node_in_group(PlayerBody.GROUP)
 	if not (player is Node3D):
 		return
-	var dist: float = (player as Node3D).global_position.distance_to(global_position)
-	var inside: bool = dist <= Cfg.Checkpoint.RADIUS
+	var inside: bool = is_in_range((player as Node3D).global_position)
 	if inside and not _inside:
 		activate()
 	_inside = inside
+
+
+func is_in_range(at: Vector3) -> bool:
+	if area.has_volume():
+		return area.has_point(at)
+	return at.distance_to(global_position) <= Cfg.Checkpoint.RADIUS
 
 
 func activate() -> void:

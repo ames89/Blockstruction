@@ -47,7 +47,7 @@ func test_ground_heights_of_every_zone() -> void:
 	assert_eq(grid.ground_at(53, 64), 14, "ditch")
 	assert_eq(grid.ground_at(62, 10), 30, "barrier")
 	assert_eq(grid.ground_at(75, 64), 20, "forest path")
-	assert_eq(grid.ground_at(190, 95), 12, "practice crater")
+	assert_eq(grid.ground_at(200, 95), 12, "practice crater")
 	assert_eq(grid.ground_at(220, 20), 3, "abyss")
 	assert_eq(grid.ground_at(250, 100), 26, "mesa")
 
@@ -76,7 +76,7 @@ func test_forest_paths_are_flat_and_open() -> void:
 
 
 func test_arena_ring_is_one_layer_over_the_void() -> void:
-	var ring: Vector3i = Vector3i(265 + 11, 25, 64)
+	var ring: Vector3i = Vector3i(276 + 11, 25, 64)
 	assert_eq(grid.get_block(ring), Types.BlockId.SAND)
 	assert_false(grid.is_solid(ring + Vector3i.DOWN))
-	assert_true(grid.is_solid(Vector3i(265, 10, 64)), "the disc reaches the floor")
+	assert_true(grid.is_solid(Vector3i(276, 10, 64)), "the disc reaches the floor")

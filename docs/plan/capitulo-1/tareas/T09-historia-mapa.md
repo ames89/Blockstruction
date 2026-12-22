@@ -49,6 +49,8 @@ El capítulo 1 se juega de CP0 a CP5 con toda la historia. El jefe queda para T1
     baliza, y "?" en el puente roto. Baliza B1: cuesta 10, revela toda Z1. Sin
     mapa hasta usar la terminal.
 13. Volúmenes de muerte y reaparición conectados.
+14. `checkpoint.area` va a `CheckpointNode.area`, y cada `barrier` crea un
+    `BarrierBody` (`src/gameplay/barrier.gd`).
 
 ## Criterios de aceptación
 

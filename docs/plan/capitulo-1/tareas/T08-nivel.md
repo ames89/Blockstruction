@@ -25,7 +25,7 @@ paralelo con T03 a T07.
    | `kind` | Campos |
    |---|---|
    | `spawn` | `pos` |
-   | `checkpoint` | `id`, `pos`, `min_voxels` |
+   | `checkpoint` | `id`, `pos`, `min_voxels`, `area` (`AABB`; vacía = radio normal) |
    | `voxel` | `id`, `pos`, `voxel` (`generic`, `crystal`) |
    | `enemy` | `id`, `type` (`soldier`, `thief`, `turret`, `bird`), `elite`, `pos`, `patrol` (`[a, b]` o vacío), `group`, `dormant`, `drops` |
    | `updraft` | `id`, `base`, `radius`, `height`, `requires_flag` |
@@ -33,6 +33,7 @@ paralelo con T03 a T07.
    | `chapa` | `id`, `pos` |
    | `trigger` | `id`, `box` (`AABB`) o `center` + `r`, `event` |
    | `kill_volume` | `box` |
+   | `barrier` | `id`, `box`: pared invisible (T14) |
    | `boss_arena` | `center`, `radius` |
 
    Ids como en `03-mapa.md` (CP0, S1, T1, U1, C1...). Voxels sueltos

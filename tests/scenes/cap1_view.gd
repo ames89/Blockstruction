@@ -1,7 +1,7 @@
 extends Node3D
 ## Look around the baked chapter 1 with its entities as markers (T08).
 ## Click captures the mouse, WASD moves, Shift goes faster, G shows a 16 m grid.
-## `-- --view=spawn|puesto7|hangar|arena` starts at a fixed point.
+## `-- --view=spawn|puesto7|hangar|arena|overlook|bridge` starts at a fixed point.
 
 const SPEED: float = 14.0
 const FAST_SPEED: float = 60.0
@@ -16,7 +16,9 @@ const VIEWS: Dictionary[String, Array] = {
 	"spawn": [Vector3(18.0, 19.0, 64.0), Vector3(62.0, 24.0, 64.0)],
 	"puesto7": [Vector3(80.0, 36.0, 56.0), Vector3(90.0, 20.0, 36.0)],
 	"hangar": [Vector3(148.0, 32.0, 92.0), Vector3(176.0, 22.0, 92.0)],
-	"arena": [Vector3(236.0, 46.0, 64.0), Vector3(265.0, 26.0, 64.0)],
+	"overlook": [Vector3(294.5, 29.0, 64.0), Vector3(900.0, 200.0, 64.0)],
+	"bridge": [Vector3(250.0, 38.0, 34.0), Vector3(262.0, 22.0, 10.0)],
+	"arena": [Vector3(247.0, 46.0, 64.0), Vector3(276.0, 26.0, 64.0)],
 }
 const COLORS: Dictionary[String, Color] = {
 	"spawn": Color.WHITE,

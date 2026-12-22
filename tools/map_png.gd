@@ -4,6 +4,8 @@ extends SceneTree
 ## Run: godot --headless --script tools/map_png.gd
 
 const OUT_PATH: String = "res://docs/plan/capitulo-1/mapa-cap1.png"
+const SHADE_PER_BLOCK: float = 0.15
+const SHADE_MAX: float = 0.45
 const KIND_COLORS: Dictionary[String, Color] = {
 	"spawn": Color.WHITE,
 	"checkpoint": Color.LIME,
@@ -25,13 +27,20 @@ func _initialize() -> void:
 		for x: int in Cfg.World.SIZE_X:
 			var top: int = grid.ground_at(x, z) - 1
 			var block: int = grid.get_block(Vector3i(x, top, z))
-			image.set_pixel(x, z, Cfg.Blocks.BASE_COLOR[block])
+			var rise: int = top + 1 - grid.ground_at(maxi(x - 1, 0), z)
+			image.set_pixel(x, z, _shaded(Cfg.Blocks.BASE_COLOR[block], rise))
 	for entity: Dictionary in Cap1Entities.from_grid(grid):
 		_draw_entity(image, entity)
 	var error: Error = image.save_png(ProjectSettings.globalize_path(OUT_PATH))
 	if error != OK:
 		push_error("Could not save %s (%s)" % [OUT_PATH, error_string(error)])
 	quit(0 if error == OK else 1)
+
+
+## Lighter where the ground goes up towards the east, darker where it goes down.
+func _shaded(color: Color, rise: int) -> Color:
+	var amount: float = minf(absi(rise) * SHADE_PER_BLOCK, SHADE_MAX)
+	return color.lightened(amount) if rise > 0 else color.darkened(amount)
 
 
 ## Voxels are one pixel, the rest a cross. Areas have no marker of their own.
