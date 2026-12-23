@@ -1,74 +1,32 @@
-# T09 — Nivel jugable: Eco, Brisa, fragmentos, huella, mapa y baliza
+# T09 — Nivel jugable e historia (dividida)
 
-**Depende de:** T05, T07, T08. **Lee:** `04-historia.md` completo; `03-mapa.md`
-(entidades); `02-valores.md` (MAP).
+Esta tarea era demasiado grande y se dividió en tres. Hazlas en orden, un PR por
+cada una. Donde otro documento dice "T09", se refiere a estas tres.
 
-## Objetivo
+| Tarea | Qué deja listo |
+|---|---|
+| [T09a](T09a-nivel-jugable.md) | El nivel se juega de CP0 a CP5: entidades, guardado, muerte, triggers y consola |
+| [T09b](T09b-historia.md) | Eco, pistas, terminal y Brisa |
+| [T09c](T09c-coleccionables-mapa.md) | Fragmentos, chapas, inventario, huella, mapa y baliza |
 
-El capítulo 1 se juega de CP0 a CP5 con toda la historia. El jefe queda para T10
-(la arena existe, vacía y abierta).
+La revisión del 2026-12-23 comparó el plan con el código de T01 a T08 y T14.
+Cada fallo quedó asignado a una tarea:
 
-## Pasos
-
-1. `levels/cap1/cap1.tscn` + `cap1.gd`: carga `cap1.voxels`, instancia todas las
-   entidades de `entities.gd` con las escenas de T04 a T07, y aplica el guardado
-   (pickups recogidos, enemigos muertos, bloques cambiados, banderas). Pasa a ser
-   la escena que abre el juego (hasta que T11 ponga el título).
-2. `src/gameplay/triggers.gd`: `Area3D` de una vez; emiten `hint`, `radio` o
-   `story` según `event`. Los grupos `dormant` (la emboscada) despiertan con su
-   trigger.
-3. `levels/cap1/texts.gd`: todos los textos de `04-historia.md` con sus ids.
-4. `levels/cap1/story_script.gd`: las reglas de la historia, escuchando
-   `EventBus`. Ejemplo:
-
-   ```gdscript
-   func _on_story(flag: String) -> void:
-       if flag == "terminal_closed":
-           Game.state.flags.map_unlocked = true
-           Game.state.flags.staff_unlocked = true
-           EventBus.radio.emit("E05")
-           _queue_hints(["H07", "H08", "H09"])
-   ```
-
-5. `src/ui/radio.tscn`: subtítulos de Eco con cola, letra por letra, según
-   `04-historia.md`. Las líneas dichas se guardan en `flags.radio_played`.
-6. `src/ui/hints.tscn`: pistas en versión PC o táctil según el dispositivo.
-7. Terminal: `interact` a menos de 2 m, `src/ui/terminal.tscn` con el texto exacto.
-8. Brisa: `src/story/brisa.tscn` con la secuencia de 9 pasos de
-   `04-historia.md`. Burbujas con `Label3D` (billboard). `src/ui/choice.tscn`
-   para Usar / Guardar. Vista: esfera azul claro con cubos morados que flotan.
-9. Fragmentos y chapas: recoger, mostrar el nombre 2 s, guardar, EF1/EF2.
-10. Pausa con pestaña Inventario (chapas, fragmentos, Relicario) y "Preguntar a
-    Eco" (EF1 → EF2 → EF3 en ciclo). Si T11 aún no hizo la pausa, haz una mínima
-    con esta pestaña; T11 la amplía.
-11. `src/core/huella.gd`: reglas de `04-historia.md`.
-12. `src/gameplay/map_fog.gd` + `src/ui/map_screen.tscn`: celdas de 4 m
-    reveladas a 12 m. Pantalla con vista cenital (una `Image` con los colores de
-    bloque, como `mapa-cap1.png`, tapada donde no se ha revelado), la esfera como
-    flecha, checkpoints, Brisa (si ya la viste), vetas de cristal vistas, la
-    baliza, y "?" en el puente roto. Baliza B1: cuesta 10, revela toda Z1. Sin
-    mapa hasta usar la terminal.
-13. Volúmenes de muerte y reaparición conectados.
-14. `checkpoint.area` va a `CheckpointNode.area`, y cada `barrier` crea un
-    `BarrierBody` (`src/gameplay/barrier.gd`).
-
-## Criterios de aceptación
-
-- [ ] Integración "recorrido": con `Debug.run_command("tp ...")` y
-      `wait_physics_frames`, pasa por cada punto de control en orden y comprueba
-      que cada trigger de lugar emitió su señal (`radio` E03, `hint` H05, etc.).
-- [ ] Integración: usar la terminal desbloquea mapa y bastón y emite E05, H07,
-      H08, H09.
-- [ ] Integración: Brisa con "Usar" deja 12 `brisa` en la bolsa y huella +12;
-      con "Guardar", capacidad 87.
-- [ ] Integración: matar a SE1 suelta F1; recogerlo agrega `F1` a
-      `flags.fragments` y emite EF1.
-- [ ] Integración: la emboscada despierta al entrar a la caja; E08 al matar al
-      último.
-- [ ] Integración: activar la baliza con 10 voxels revela todas las celdas de Z1.
-- [ ] Se puede llegar de CP0 a CP5 sin quedar atascado jugando con controles
-      reales (con xvfb o en tu máquina). Documenta en el PR el recorrido probado.
-
-## Fuera de alcance
-
-El jefe y el final (T10). Título y ajustes (T11).
+| # | Fallo | Se corrige en |
+|---|---|---|
+| R1 | Las partes de Brisa (usadas o guardadas) se pierden al morir antes del siguiente punto de control | T09b |
+| R2 | Con la bolsa casi llena no entran los 12 voxels de Brisa | T09b |
+| R3 | Un fragmento sin recoger se pierde al salir y cargar | T09c |
+| R4 | Cambiar la escena inicial rompe `--scene` y `--quality`; la web no llega al nivel | T09a |
+| R5 | El plan usaba `Game.state`, que no existe | Corregido en el plan |
+| R6 | Faltan `tp`, `cp`, `kill`, `flag` y `--cp` | T09a |
+| R7 | `EnemyBase` no tiene enemigos dormidos | T09a |
+| R8 | Los enemigos vivos no vuelven a su inicio cuando mueres | T09a |
+| R9 | Los volúmenes de muerte no tienen cómo matar al jugador | T09a |
+| R10 | `block_broken` no dice cuántos voxels salieron | T09c |
+| R11 | Las pantallas no liberan el ratón; no se puede bloquear al jugador ni mover la cámara | T09b |
+| R12 | El plan no pedía HUD, rueda, táctil, luz ni la Aguja en el nivel | T09a |
+| R13 | La prueba del recorrido no pasaba por todos los triggers | T09a |
+| R14 | H07 pedía golpear antes de enseñar a armar el bastón | Orden corregido en el plan; T09b |
+| R15 | El plan decía que la arena está abierta, y la puerta este empieza cerrada | Corregido en el plan |
+| R16 | La prueba de 20 enemigos falla a veces si la máquina está cargada | T09a |

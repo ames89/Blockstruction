@@ -1,6 +1,6 @@
 # T10 — Jefe: el Colector y final del capítulo
 
-**Depende de:** T09. **Lee:** `02-valores.md` (BOSS); `03-mapa.md` (arena);
+**Depende de:** T09c. **Lee:** `02-valores.md` (BOSS); `03-mapa.md` (arena);
 `04-historia.md` (final).
 
 ## Objetivo

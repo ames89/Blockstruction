@@ -64,8 +64,8 @@ el jugador hace la acción. Cada una sale una vez. Hay versión de PC y táctil.
 | H04 | Al entrar al pozo | Salta contra una pared y vuelve a saltar. | Salta contra una pared y vuelve a saltar. |
 | H05 | Sobre la barrera | En el aire, C para caer en picada y romper el suelo. | En el aire, ABAJO para caer en picada. |
 | H06 | Cerca de la terminal | F para usar. | USAR. |
-| H07 | Al recibir el bastón | Clic para golpear. Cada 2 golpes gastan 1 voxel. | GOLPE para golpear. |
-| H08 | Después de H07 | Mantén Tab para elegir forma. 1 y 2 también sirven. | Mantén FORMA para elegir. |
+| H07 | Después de H08 | Clic para golpear. Cada 2 golpes gastan 1 voxel. | GOLPE para golpear. |
+| H08 | Al recibir el bastón | Mantén Tab para elegir forma. 1 y 2 también sirven. | Mantén FORMA para elegir. |
 | H09 | Al recibir el mapa | M para ver el mapa. | MAPA arriba a la derecha. |
 | H10 | Al aprender el planeador | Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels. | SALTO dos veces y se abren las alas. |
 | H11 | Al entrar a la primera corriente planeando | Las corrientes te elevan. Con 25 voxels o más, mucho más. | Igual |
@@ -86,7 +86,7 @@ Fin de la transmisión.
 ```
 
 Botón **Cerrar**. Al cerrar: se desbloquean el mapa y el bastón, suenan E05 y las
-pistas H07, H08 y H09 (en ese orden, una tras otra).
+pistas H08, H07 y H09 (en ese orden, una tras otra: primero armar, luego golpear).
 
 ## Brisa
 
@@ -117,7 +117,9 @@ Secuencia (se dispara al llegar a 3 m de ella):
    claro). Huella +12. Suena E12a.
 8. **Guardar:** van al Relicario. Ocupan 12 de capacidad (99 → 87). No se pueden
    gastar ni perder. Suena E12b.
-9. La decisión se guarda y no se puede cambiar.
+9. La decisión se guarda al momento y no se puede cambiar. Morir después no quita las
+   partes. Si la bolsa está llena, los 12 entran siempre: lo que sobra se suelta
+   alrededor, en el orden de `LOSE_ORDER`.
 
 Si el jugador se va del hangar antes del paso 4, Brisa espera. Si llega a CP4 sin
 haber hecho el paso 4, la secuencia sigue pendiente; no bloquea el avance.
@@ -147,7 +149,7 @@ Inventario muestra las chapas encontradas.
 
 ## Huella (oculta)
 
-Nunca se muestra. Se guarda en `Game.state.huella`:
+Nunca se muestra. `Game.huella` guarda `taken`:
 
 - `taken`: +1 por cada voxel que sale de romper terreno (no los de enemigos ni
   los sueltos del mapa). +12 si se usan las partes de Brisa.
@@ -175,7 +177,7 @@ Fragmentos        n / 2
 
 Continuar vuelve al título. El guardado marca `chapter1_done = true`.
 
-## Banderas de historia (`Game.state.flags`)
+## Banderas de historia (`Game.flags`)
 
 `map_unlocked`, `staff_unlocked`, `glider_unlocked`, `brisa_met`,
 `brisa_glide_seen`, `brisa_choice` (`"use"`, `"keep"` o `""`), `ambush_done`,

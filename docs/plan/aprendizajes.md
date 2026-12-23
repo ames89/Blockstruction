@@ -294,3 +294,13 @@ Formato:
 - Un golpe congela el juego (`HitStop`) y también el enfriamiento del bastón. En una
   prueba con varios golpes, espera a `player.staff.cooldown <= 0.0`, no un número fijo
   de cuadros.
+
+## Revisión del plan de T09 (2026-12-23)
+- Qué cambié del plan: T09 se dividió en T09a, T09b y T09c. Los 16 fallos encontrados
+  están en `T09-historia-mapa.md`, cada uno con la tarea que lo corrige.
+- `Game.state` no existe: usa `Game.set_flag`, `Game.has_flag` (solo booleanos),
+  `Game.flags` y `Game.huella`.
+- Morir por un golpe devuelve la bolsa a la foto del punto de control, Relicario
+  incluido. Lo que se gane para siempre necesita `Game.take_bag_snapshot()` y guardar.
+- Consejo para el siguiente: no corras `tools/test.sh` a la vez que otra cosa pesada;
+  la prueba de 20 enemigos mide tiempo y puede fallar (T09a la hace más estable).

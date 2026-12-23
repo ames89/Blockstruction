@@ -71,6 +71,7 @@ src/
     bag.gd                      # bolsa de voxels y Relicario
     huella.gd
     platform.gd                 # móvil o PC, también dentro del navegador
+    graphics.gd                 # aplica la calidad gráfica (T09a)
     save_data.gd                # serializar / deserializar a Dictionary
   world/
     blocks.gd                   # tabla de bloques (pura)
@@ -79,6 +80,7 @@ src/
     block_damage.gd             # daño acumulado (pura)
     chunk_mesher.gd             # ArrayMesh por trozo (pura: devuelve arrays)
     chunk_collider.gd           # cajas fusionadas por trozo (pura: devuelve AABBs)
+    map_image.gd                # imagen cenital del nivel (pura, T09c)
     voxel_world.gd / .tscn      # nodo: crea MeshInstance3D y StaticBody3D por trozo
   player/
     player.gd / .tscn           # CharacterBody3D + máquina de estados
@@ -96,9 +98,11 @@ src/
   boss/collector.tscn
   gameplay/
     noise.gd  checkpoints.gd  triggers.gd  updrafts.gd  kill_volume.gd  map_fog.gd
-  story/eco.gd  brisa.tscn  fragments.gd  chapas.gd
+    barrier.gd  usable.gd
+  story/brisa.tscn  chapas.gd     # Eco: ui/radio.tscn + levels/cap1/story_script.gd
   ui/                           # Control + Theme
     hud.tscn  wheel.tscn  radio.tscn  hints.tscn  map_screen.tscn  choice.tscn
+    modal_screen.gd  toast.tscn
     terminal.tscn  pause_menu.tscn  title.tscn  settings.tscn  end_screen.tscn
     theme.tres
   audio/sfx.gd                  # autoload: sonidos generados por código
@@ -175,7 +179,7 @@ signal wall_jumped
 signal landed(speed: float)
 signal pounded(at: Vector3)
 signal block_hit(at: Vector3i, block: int)
-signal block_broken(at: Vector3i, block: int)
+signal block_broken(at: Vector3i, block: int, drops: int)  # drops: desde T09c
 signal picked_up(kind: int)
 signal hurt(amount: int)
 signal died(reason: String)
