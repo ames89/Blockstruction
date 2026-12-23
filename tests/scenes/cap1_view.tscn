@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://tests/scenes/cap1_view.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/world/voxel_world.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://levels/cap1/aguja.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/input/touch_controls.tscn" id="4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.623529, 0.768627, 0.909804, 1)
@@ -41,6 +42,8 @@ shadow_enabled = true
 [node name="VoxelWorld" parent="." instance=ExtResource("2")]
 
 [node name="Aguja" parent="." instance=ExtResource("3")]
+
+[node name="TouchControls" parent="." instance=ExtResource("4")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
 current = true

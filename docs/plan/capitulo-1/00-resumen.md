@@ -27,7 +27,7 @@ pelear con voxels como vida y munición?**
 | Historia | Eco por radio (subtítulos), Brisa (usar o guardar sus partes), Relicario, 2 fragmentos con el símbolo del Consejo, 4 chapas secretas, contador oculto de huella |
 | Mapa | Terminal que da el mapa, se llena al explorar, una baliza |
 | Guardado | Puntos de control con guardado en `user://` |
-| Plataformas | PC (teclado y ratón, mando) y móvil (táctil) |
+| Plataformas | PC (teclado y ratón, mando), móvil (táctil) y web |
 | Menús | Título, pausa, ajustes, pantalla de fin de capítulo |
 | Gráficos | Cubos con texturas pixeladas de 16×16 generadas por código. Calidad baja y alta |
 | Sonido | Efectos generados por código. Sin música |
@@ -89,7 +89,8 @@ alguna, actualiza este archivo y el archivo de valores.
    del Consejo. Cada uno suelta un fragmento.
 6. Para no quedar atascado, cada punto de control asegura un mínimo de voxels al
    reaparecer.
-7. Builds de Windows, Linux y Android desde CI (T11). Sin versión web.
+7. Builds de Windows, Linux y Android desde CI (T11). La versión web también es
+   oficial y se publica en GitHub Pages desde CI.
 8. La esfera sube sola escalones de 1 bloque al rodar. Los obstáculos de 2 o más
    piden salto. Sin esto, el terreno de cubos frenaría la esfera en cada paso.
 9. "Cuesta abajo gana velocidad" no aplica en el capítulo 1: el terreno de cubos

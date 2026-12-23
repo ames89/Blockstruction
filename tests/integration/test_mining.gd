@@ -173,7 +173,7 @@ func test_wheel_marks_the_choice_and_keeps_the_form_without_aim() -> void:
 	InputRouter.override(input)
 	await wait_physics_frames(2)
 	await wait_process_frames(2)
-	assert_string_contains(choices.get_parsed_text(), "▶ Bastón ◀")
+	assert_string_contains(choices.get_parsed_text(), "» Bastón «")
 	assert_does_not_have(choices.get_parsed_text().split(" "), "Faltan")
 	input.wheel_held = false
 	await wait_physics_frames(2)
@@ -183,7 +183,7 @@ func test_wheel_marks_the_choice_and_keeps_the_form_without_aim() -> void:
 	input.wheel_aim = Vector2.LEFT
 	await wait_physics_frames(2)
 	await wait_process_frames(2)
-	assert_string_contains(choices.get_parsed_text(), "▶ Esfera ◀")
+	assert_string_contains(choices.get_parsed_text(), "» Esfera «")
 	input.wheel_held = false
 	await wait_physics_frames(2)
 	await wait_process_frames(2)

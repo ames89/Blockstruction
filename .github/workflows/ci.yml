@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,11 +14,47 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install "gdtoolkit==4.*"
       - run: tools/get_godot.sh
       - run: tools/check.sh
       - run: tools/test.sh
+
+  # Exports the web version on every PR too, so a change that breaks it shows up.
+  web:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .godot-bin
+          key: godot-web-${{ hashFiles('tools/get_godot.sh', 'tools/get_web_template.sh') }}
+      - run: tools/get_godot.sh
+      - run: tools/export_web.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: export/web
+
+  # Publishes to https://ames89.github.io/Blockstruction/
+  deploy:
+    needs: web
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

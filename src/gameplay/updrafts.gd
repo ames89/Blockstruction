@@ -38,8 +38,7 @@ func _on_body_exited(body: Node3D) -> void:
 
 
 func _build_particles() -> void:
-	var default_quality: String = "low" if OS.has_feature("mobile") else "high"
-	set_high_quality(Debug.get_arg("quality", default_quality) != "low")
+	set_high_quality(Debug.get_arg("quality", Platform.default_quality()) != "low")
 	_particles.lifetime = Cfg.Updraft.PARTICLE_LIFETIME
 	_particles.emitting = true
 	_particles.visibility_aabb = AABB(

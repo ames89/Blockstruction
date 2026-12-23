@@ -74,7 +74,7 @@ func _render(forms: Array[PlayerForms.Form]) -> void:
 			text += " · Faltan %d" % missing
 			color = Cfg.Wheel.DISABLED_COLOR
 		if form == _selected:
-			text = "▶ %s ◀" % text
+			text = "» %s «" % text
 			if color == Cfg.Wheel.IDLE_COLOR:
 				color = Cfg.Wheel.SELECTED_COLOR
 		labels.append("[color=#%s]%s[/color]" % [color.to_html(false), text])

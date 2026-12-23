@@ -490,6 +490,9 @@ class Checkpoint:
 
 
 class Hud:
+	const NOISE_BAR_SIZE: float = 12.0
+	const NOISE_BAR_GAP: float = 4.0
+	const NOISE_LINE_WIDTH: float = 1.5
 	const CROSSHAIR_RADIUS: float = 7.0
 	const CROSSHAIR_TICK: float = 5.0
 	const CROSSHAIR_WIDTH: float = 2.0
