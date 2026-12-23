@@ -39,13 +39,24 @@ dibuja. En Mac las capturas salen directo, sin xvfb.
 | Plataforma | Renderizador | Notas |
 |---|---|---|
 | PC (Windows, Linux) | Forward+ | Teclado y ratón, mando |
+| Web (GitHub Pages) | Compatibility | Teclado y ratón, mando y táctil. Sin hilos |
 | Móvil (Android) | Mobile | Táctil. `rendering/renderer/rendering_method.mobile = "mobile"` |
 
-Se publica para Windows, Linux y Android. macOS es solo la máquina de
+Se publica para Windows, Linux, Android y web. macOS es solo la máquina de
 desarrollo: el juego corre ahí desde Godot, pero no se exporta.
 
-No hay versión web: Godot web solo usa Compatibility y no vale la pena para
-este juego.
+La versión web se publica sola en https://ames89.github.io/Blockstruction/ con cada
+push a `main` que pasa el CI. Al cambiar gráficos o carga, ten en cuenta:
+
+- Godot web solo usa Compatibility: la luz y los efectos se ven distinto que en PC.
+- Se exporta sin hilos, porque GitHub Pages no manda las cabeceras que piden. El
+  `WorkerThreadPool` funciona, pero todo corre en el hilo principal.
+- En el navegador de un teléfono `OS.has_feature("mobile")` es falso. Usa
+  `Platform.is_mobile()` (`src/core/platform.gd`).
+- El navegador no presta fuentes del sistema: símbolos como ■ o ▶ salen como
+  cuadritos. Dibújalos o usa solo letras y signos latinos.
+- Mientras no exista el título (T11), la web abre `src/ui/scene_menu.tscn`, un menú
+  temporal de escenas de prueba.
 
 ## Carpetas (`res://`)
 
@@ -59,6 +70,7 @@ src/
     rng.gd                      # envoltura de RandomNumberGenerator con semilla
     bag.gd                      # bolsa de voxels y Relicario
     huella.gd
+    platform.gd                 # móvil o PC, también dentro del navegador
     save_data.gd                # serializar / deserializar a Dictionary
   world/
     blocks.gd                   # tabla de bloques (pura)
@@ -105,6 +117,7 @@ levels/cap1/
 assets/
   atlas.png                     # generado por tools/gen_atlas.gd
 tools/
+  get_web_template.sh  export_web.sh
   godot_path.sh  get_godot.sh  check.sh  test.sh  shot.sh  play.sh
   gen_atlas.gd  bake_cap1.gd  map_png.gd
 tests/
@@ -303,5 +316,7 @@ Por defecto: baja en móvil, alta en PC. Se cambia en ajustes.
 
 GitHub Actions (`.github/workflows/ci.yml`): en cada PR y push a `main`, baja
 Godot 4.8 headless, importa el proyecto (`--headless --import`), corre
-`tools/check.sh` y `tools/test.sh`. Las exportaciones a Windows, Linux y Android
-llegan en T11.
+`tools/check.sh` y `tools/test.sh`. Si pasan, exporta la versión web con
+`tools/export_web.sh`; en `main`, además, la publica en GitHub Pages. También se
+puede lanzar a mano (Actions → CI → Run workflow). Las exportaciones a Windows,
+Linux y Android llegan en T11.

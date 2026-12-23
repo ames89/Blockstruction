@@ -10,8 +10,7 @@ const TEST_SCENE_PATH: String = "res://tests/scenes/%s.tscn"
 func _ready() -> void:
 	if _open_requested_scene():
 		return
-	var default_quality: String = "low" if OS.has_feature("mobile") else "high"
-	_apply_quality(Debug.get_arg("quality", default_quality) == "low")
+	_apply_quality(Debug.get_arg("quality", Platform.default_quality()) == "low")
 
 
 func _apply_quality(low: bool) -> void:

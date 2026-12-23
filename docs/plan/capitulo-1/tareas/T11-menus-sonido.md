@@ -13,7 +13,8 @@ para PC y Android.
    `Control`), fondo con el cráter de Z0 y la Aguja (cámara girando lento).
    Botones: **Continuar** (si hay guardado), **Nueva partida** (pide confirmar si
    hay guardado), **Ajustes**, **Salir** (solo en PC). Pasa a ser la escena
-   principal.
+   principal, también en web: borra `src/ui/scene_menu.*`, su prueba y
+   `run/main_scene.web` de `project.godot`. En web tampoco hay **Salir**.
 2. `src/ui/pause_menu.tscn` (Esc / P / Start / botón): **Seguir**,
    **Inventario** (de T09), **Mapa**, **Ajustes**, **Volver al punto de
    control**, **Salir al título**. Pausa con `get_tree().paused`.
@@ -35,7 +36,7 @@ para PC y Android.
    ajustes. Con `--mute`, volumen 0.
 6. Ambiente: viento suave en bucle en exteriores. Sin música.
 7. Pantalla de carga mientras se arman los trozos.
-8. `export_presets.cfg`: Windows, Linux y Android (arm64). Íconos simples
+8. `export_presets.cfg` (ya tiene Web): agrega Windows, Linux y Android (arm64). Íconos simples
    generados (cubo con esfera).
 9. `.github/workflows/export.yml`: al crear un tag `v*` (o a mano con
    `workflow_dispatch`), baja Godot y las plantillas de exportación 4.8,
@@ -49,6 +50,7 @@ para PC y Android.
 - [ ] Integración: cambiar calidad a baja apaga sombras sin reiniciar.
 - [ ] Ningún efecto pasa de 0.5 s salvo el viento y el golpe sísmico.
 - [ ] Menús usables con teclado, ratón, táctil y mando (foco visible).
+- [ ] La versión web abre el título y se puede jugar.
 - [ ] El workflow de exportar corre a mano y produce los tres archivos.
 
 ## Fuera de alcance

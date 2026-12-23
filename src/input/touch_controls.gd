@@ -155,8 +155,8 @@ func _unit_scale() -> float:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var stretch: float = get_viewport().get_final_transform().get_scale().x
 	var pixels: float = 1.0
-	if OS.has_feature("mobile"):
-		pixels = DisplayServer.screen_get_dpi() / Cfg.Touch.ANDROID_BASE_DPI
+	if Platform.is_mobile():
+		pixels = Platform.pixels_per_dp()
 	elif size.y > size.x:
 		pixels = minf(size.x, size.y) * stretch / Cfg.Touch.PORTRAIT_REFERENCE
 	return pixels / stretch

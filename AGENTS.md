@@ -99,6 +99,7 @@ tools/check.sh           # formato + lint + pruebas unitarias
 tools/test.sh            # unitarias + integración
 tools/shot.sh <escena> <salida.png> [args]   # captura real
 tools/play.sh -- --cp=CP1                    # jugar desde un punto de control
+tools/export_web.sh                          # versión web en export/web/
 ```
 
 En cada terminal nueva, corre `source .venv/bin/activate` antes de

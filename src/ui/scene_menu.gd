@@ -1,0 +1,32 @@
+extends Control
+## First screen of the web build: picks a test scene. Temporary, until the title
+## screen (T11) opens the real level (T09).
+
+const SCENES: Dictionary[String, String] = {
+	"Arena": "res://tests/scenes/arena.tscn",
+	"Movement": "res://tests/scenes/movement.tscn",
+	"Glide": "res://tests/scenes/glide.tscn",
+	"Cap1": "res://tests/scenes/cap1_view.tscn",
+}
+
+@onready var _rows: VBoxContainer = $Center/Rows
+@onready var _loading: Label = $Center/Rows/Loading
+
+
+func _ready() -> void:
+	for button_name: String in SCENES:
+		var button: Button = _rows.get_node(button_name) as Button
+		button.pressed.connect(_open.bind(SCENES[button_name]))
+	(_rows.get_node("Arena") as Button).grab_focus()
+	if TouchControls.wanted():
+		_loading.text = "Para volver a este menú, recarga la página."
+
+
+func _open(path: String) -> void:
+	for button_name: String in SCENES:
+		(_rows.get_node(button_name) as Button).disabled = true
+	_loading.text = "Cargando…"
+	# Building the terrain blocks the page: draw the message before that.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(path)

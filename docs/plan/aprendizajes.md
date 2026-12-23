@@ -287,3 +287,10 @@ Formato:
   todos los `hittable` del arco y daña como máximo un bloque por golpe.
 - `EventBus.swung` sale en cada golpe (para animación y, en T11, sonido);
   `attacked` sigue saliendo solo cuando pega.
+
+## Versión web en GitHub Pages (2026-12-23)
+- Qué no decía el plan: decía "sin versión web"; ahora es plataforma oficial (decisión
+  del usuario). Los detalles están en `01-arquitectura.md`.
+- Un golpe congela el juego (`HitStop`) y también el enfriamiento del bastón. En una
+  prueba con varios golpes, espera a `player.staff.cooldown <= 0.0`, no un número fijo
+  de cuadros.

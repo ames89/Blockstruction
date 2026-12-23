@@ -149,7 +149,10 @@ func test_three_staff_hits_kill_a_soldier_and_burst_into_eight_voxels() -> void:
 	watch_signals(EventBus)
 	for _i: int in 3:
 		input.attack_pressed = true
-		await wait_physics_frames(ceili(Cfg.Staff.COOLDOWN * 60.0) + 2)
+		await wait_physics_frames(2)
+		# Every hit freezes the game (HitStop) and the cooldown with it, so the
+		# frames until the next swing are not fixed.
+		await wait_until(func() -> bool: return player.staff.cooldown <= 0.0, 2.0)
 	assert_signal_emit_count(EventBus, "enemy_died", 1)
 	assert_eq(pickups.count(), 8, "ceil(5 * 1.5)")
 

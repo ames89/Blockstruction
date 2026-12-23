@@ -526,6 +526,7 @@ los pickups ya recogidos.
 |---|---|
 | `HURT_FLASH_TIME` | 0.3 s en rojo y temblando |
 | `HURT_SHAKE_PX` | 8 px |
+| `NOISE_BAR_SIZE` / `NOISE_BAR_GAP` / `NOISE_LINE_WIDTH` | 12 / 4 / 1.5 px, oreja y barras de ruido |
 | `CROSSHAIR_RADIUS` / `CROSSHAIR_TICK` / `CROSSHAIR_WIDTH` | 7 / 5 / 2 px, mira del bastón (T06) |
 | `CROSSHAIR_TARGET_COLOR` / `CROSSHAIR_IDLE_COLOR` | dorado si el golpe alcanza algo / blanco con alfa 0.55 si no |
 | `EMPTY_BLINK_RATE` | 4 cambios por segundo con 0 voxels |
