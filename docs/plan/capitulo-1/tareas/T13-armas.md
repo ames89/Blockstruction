@@ -41,7 +41,8 @@ tarea aparte.
    bandera. Si no alcanzan los voxels, la casilla se ve apagada con «faltan N».
 4. **Espada** (`player.gd`): igual que el bastón, pero con `SWORD_*`. Busca
    enemigos y balas de Torreta en el arco; no mina bloques (si no hay objetivo
-   no gasta ni hace ruido). Daña con `take_hit(SWORD_DAMAGE, "sword")`. Vista:
+   no gasta ni hace ruido). Daña con `take_hit(SWORD_DAMAGE, "sword")` y, si pegó,
+   llama a `_weapon_impact()` (pausa y chispas de T17, igual que el bastón). Vista:
    hoja de cubos con barrido en arco.
 5. **Punto de mira.** Rayo desde el centro de la cámara hasta `AIM_RANGE` (con la
    inclinación limitada de T06) contra bloques y `hittable`. Los disparos salen de

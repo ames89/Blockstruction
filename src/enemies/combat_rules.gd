@@ -25,6 +25,11 @@ static func damage_of(source: String) -> int:
 	return 0
 
 
+## Real seconds the game freezes when a weapon lands.
+static func weapon_pause(killed: bool) -> float:
+	return Cfg.Attack.FINISHER_HITSTOP if killed else Cfg.Attack.WEAPON_HITSTOP
+
+
 static func dash_lands(player_pos: Vector3, enemy_pos: Vector3) -> bool:
 	return player_pos.distance_to(enemy_pos) <= Cfg.Attack.CONTACT_REACH
 

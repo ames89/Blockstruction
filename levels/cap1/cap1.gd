@@ -10,6 +10,8 @@ const ENEMY_SCENES: Dictionary[String, PackedScene] = {
 	"thief": preload("res://src/enemies/thief.tscn"),
 	"turret": preload("res://src/enemies/turret.tscn"),
 	"bird": preload("res://src/enemies/bird.tscn"),
+	"hopper": preload("res://src/enemies/hopper.tscn"),
+	"worm": preload("res://src/enemies/worm.tscn"),
 }
 
 var _spawn: Vector3 = Vector3.ZERO

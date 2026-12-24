@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## for, resolves what the brain attacks and draws the cube model. The origin is
 ## the center of the body. The bird has no collision with the world: its mask is 0.
 
-enum Kind { SOLDIER, THIEF, TURRET, BIRD }
+enum Kind { SOLDIER, THIEF, TURRET, BIRD, HOPPER, WORM }
 
 const GROUP: StringName = &"enemies"
 const HITTABLE: StringName = &"hittable"
@@ -100,8 +100,14 @@ func kill() -> void:
 		_die()
 
 
-## Damage from the player or the staff. Returns whether it landed.
-func take_hit(damage: int, source: String) -> bool:
+## The point of the body closest to `_from`. Attacks measure their reach to it.
+func contact_point(_from: Vector3) -> Vector3:
+	return global_position
+
+
+## Damage from the player or the staff. Returns whether it landed. `_at` is where
+## the attack comes from; only bodies with several parts use it.
+func take_hit(damage: int, source: String, _at: Vector3 = Vector3.INF) -> bool:
 	if dead or damage <= 0 or not brain.can_be_hit():
 		return false
 	hp -= damage
@@ -117,23 +123,33 @@ func take_hit(damage: int, source: String) -> bool:
 
 func _die() -> void:
 	dead = true
-	if not id.is_empty() and not Game.dead_enemies.has(id):
-		Game.dead_enemies.append(id)
-	EventBus.enemy_died.emit(id, global_position)
+	var gone_id: String = id if _is_last_piece() else ""
+	if not gone_id.is_empty() and not Game.dead_enemies.has(gone_id):
+		Game.dead_enemies.append(gone_id)
+	EventBus.enemy_died.emit(gone_id, global_position)
 	var stolen: int = 0
 	if brain is ThiefBrain:
 		stolen = (brain as ThiefBrain).stolen
 	var loot: int = CombatRules.loot_count(_base_loot(), stolen, last_source)
-	var pickups: Node = get_tree().get_first_node_in_group(PickupSystem.GROUP)
-	if pickups is PickupSystem:
-		(pickups as PickupSystem).scatter(
-			global_position + Vector3.UP * Cfg.Enemies.DEATH_HEIGHT,
-			{Types.VoxelKind.GENERIC: loot},
-			Cfg.Bag.LOOT_LIFETIME
-		)
+	_burst(global_position, loot)
 	if elite:
 		_drop_fragment()
 	queue_free()
+
+
+## Whether nothing of this enemy stays alive when this body dies.
+func _is_last_piece() -> bool:
+	return true
+
+
+func _burst(at: Vector3, loot: int) -> void:
+	var pickups: Node = get_tree().get_first_node_in_group(PickupSystem.GROUP)
+	if pickups is PickupSystem:
+		(pickups as PickupSystem).scatter(
+			at + Vector3.UP * Cfg.Enemies.DEATH_HEIGHT,
+			{Types.VoxelKind.GENERIC: loot},
+			Cfg.Bag.LOOT_LIFETIME
+		)
 
 
 func _drop_fragment() -> void:
@@ -154,6 +170,10 @@ func _make_brain() -> EnemyBrain:
 			var bird: BirdBrain = BirdBrain.new()
 			bird.anchor = spawn_pos
 			return bird
+		Kind.HOPPER:
+			var hopper: HopperBrain = HopperBrain.new()
+			hopper.home = spawn_pos
+			return hopper
 	var soldier: SoldierBrain = SoldierBrain.new()
 	soldier.set_patrol(spawn_pos, spawn_pos + patrol_offset)
 	return soldier
@@ -178,6 +198,8 @@ func _max_hp() -> int:
 			return Cfg.Enemies.ELITE_TURRET_HP if elite else Cfg.Enemies.TURRET_HP
 		Kind.BIRD:
 			return Cfg.Enemies.BIRD_HP
+		Kind.HOPPER:
+			return Cfg.Enemies.HOPPER_HP
 	return Cfg.Enemies.ELITE_SOLDIER_HP if elite else Cfg.Enemies.SOLDIER_HP
 
 
@@ -191,6 +213,8 @@ func _base_loot() -> int:
 			return Cfg.Enemies.TURRET_LOOT
 		Kind.BIRD:
 			return Cfg.Enemies.BIRD_LOOT
+		Kind.HOPPER:
+			return Cfg.Enemies.HOPPER_LOOT
 	return Cfg.Enemies.SOLDIER_LOOT
 
 
@@ -200,6 +224,8 @@ func _damage() -> int:
 			return Cfg.Enemies.ELITE_TURRET_DAMAGE if elite else Cfg.Enemies.TURRET_DAMAGE
 		Kind.BIRD:
 			return Cfg.Enemies.BIRD_DAMAGE
+		Kind.HOPPER:
+			return Cfg.Enemies.HOPPER_DAMAGE
 	return Cfg.Enemies.ELITE_SOLDIER_DAMAGE if elite else Cfg.Enemies.SOLDIER_DAMAGE
 
 
@@ -211,6 +237,10 @@ func _height() -> float:
 			return Cfg.Enemies.TURRET_HEIGHT
 		Kind.BIRD:
 			return Cfg.Enemies.BIRD_HEIGHT
+		Kind.HOPPER:
+			return Cfg.Enemies.HOPPER_HEIGHT
+		Kind.WORM:
+			return Cfg.Enemies.WORM_SPACING
 	return Cfg.Enemies.SOLDIER_HEIGHT
 
 
@@ -258,6 +288,7 @@ func _voxel_world() -> VoxelWorld:
 func _build_sense(player: PlayerBody) -> EnemyBrain.Sense:
 	var sense: EnemyBrain.Sense = EnemyBrain.Sense.new()
 	sense.self_pos = global_position
+	sense.on_floor = is_on_floor()
 	var forward: Vector3 = -global_basis.z
 	sense.facing = Vector3(forward.x, 0.0, forward.z)
 	if player == null:
@@ -298,14 +329,19 @@ func _move(delta: float) -> void:
 	elif type != Kind.TURRET:
 		velocity.x = wish.x
 		velocity.z = wish.z
-		if is_on_floor():
-			velocity.y = 0.0
-		else:
-			velocity.y = maxf(velocity.y - Cfg.Player.GRAVITY * delta, -Cfg.Player.MAX_FALL_SPEED)
+		velocity.y = _vertical_speed(delta)
 		move_and_slide()
 	if type != Kind.TURRET and brain.face != Vector3.ZERO:
 		var wanted: float = atan2(-brain.face.x, -brain.face.z)
 		rotation.y = lerp_angle(rotation.y, wanted, minf(Cfg.Enemies.TURN_SPEED * delta, 1.0))
+
+
+func _vertical_speed(delta: float) -> float:
+	if brain.jump > 0.0:
+		return brain.jump
+	if is_on_floor():
+		return 0.0
+	return maxf(velocity.y - Cfg.Player.GRAVITY * delta, -Cfg.Player.MAX_FALL_SPEED)
 
 
 func _attack(player: PlayerBody) -> void:
@@ -328,6 +364,15 @@ func _attack(player: PlayerBody) -> void:
 			and player.hurt(_damage(), global_position)
 		):
 			bird.on_hit_target()
+	elif brain is HopperBrain:
+		var hopper: HopperBrain = brain as HopperBrain
+		var reach: float = Cfg.Enemies.HOPPER_HIT_RADIUS
+		if (
+			hopper.hurting
+			and global_position.distance_to(player.global_position) <= reach
+			and player.hurt(_damage(), global_position)
+		):
+			hopper.on_hit_target()
 
 
 func _soldier_attack(soldier: SoldierBrain, player: PlayerBody) -> void:
@@ -374,3 +419,18 @@ func _update_visuals(delta: float) -> void:
 		var angle: float = sin(_wing_phase) * Cfg.Enemies.WING_FLAP_ANGLE
 		_parts.wing_left.rotation.z = -angle
 		_parts.wing_right.rotation.z = angle
+	elif brain is HopperBrain:
+		_stretch_hopper(brain as HopperBrain, delta)
+
+
+## Squashes to crouch and stretches in the air, with the feet on the floor.
+func _stretch_hopper(hopper: HopperBrain, delta: float) -> void:
+	var tall: float = 1.0
+	if hopper.state == HopperBrain.State.CROUCH:
+		tall = Cfg.Enemies.HOPPER_SQUASH
+	elif hopper.state == HopperBrain.State.AIR:
+		tall = Cfg.Enemies.HOPPER_STRETCH
+	var now: float = move_toward(_parts.root.scale.y, tall, Cfg.Enemies.HOPPER_SCALE_SPEED * delta)
+	var wide: float = 1.0 / sqrt(now)
+	_parts.root.scale = Vector3(wide, now, wide)
+	_parts.root.position.y = (now - 1.0) * Cfg.Enemies.HOPPER_HEIGHT * 0.5

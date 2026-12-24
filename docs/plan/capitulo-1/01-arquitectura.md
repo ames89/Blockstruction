@@ -94,7 +94,10 @@ src/
   pickups/pickup_system.gd      # pickups en MultiMeshInstance3D
   enemies/
     enemy_base.gd
-    soldier.tscn  thief.tscn  turret.tscn  bird.tscn
+    hit_stop.gd  weapon_burst.gd   # pausa y chispas al pegar
+    soldier.tscn  thief.tscn  turret.tscn  bird.tscn  hopper.tscn  worm.tscn
+    worm_enemy.gd               # el gusano: cabeza + voxels que la siguen (T16)
+    worm_rules.gd  worm_trail.gd  # cortes y rastro (puras, T16)
   boss/collector.tscn
   gameplay/
     noise.gd  checkpoints.gd  triggers.gd  updrafts.gd  kill_volume.gd  map_fog.gd
@@ -189,6 +192,7 @@ signal glide_started
 signal glide_ended(reason: String)
 signal attacked
 signal swung
+signal weapon_hit(at: Vector3, killed: bool)  # arma contra enemigo o bala, no bloque
 signal weapon_broken
 signal enemy_hit(id: String)
 signal enemy_died(id: String, at: Vector3)
