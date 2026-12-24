@@ -467,7 +467,8 @@ Detalles:
 - **Soldado:** patrulla entre dos puntos. Al verte persigue. A menos de 1.8 m
   carga 0.45 s (brilla), golpea 0.15 s con arco de 90° y alcance 1.6 m, espera
   1.2 s. Al recibir daño se aturde 0.3 s. Pierde el rastro si no te ve en 4 s
-  y vuelve a patrullar.
+  y vuelve a patrullar. Un arma en mano le corta la extremidad más cercana a ti,
+  una por punto de daño: sin piernas va más lento y sin brazos pega menos (T20).
 - **Ladrón:** está medio enterrado hasta que te acercas a 10 m. Corre hacia ti.
   Al tocarte roba `min(5, voxels)` y huye. Si no lo matas en 6 s, se entierra y
   lo robado se pierde.
@@ -545,6 +546,17 @@ Agregado en T16:
 | `WORM_WAVE_HEIGHT` / `WORM_WAVE_SPEED` / `WORM_WAVE_STEP` | 0.18 m / 8 rad/s / 1.1 rad | onda del lomo |
 | `WORM_REAR_HEIGHT` / `WORM_REAR_VOXELS` | 0.6 m / 3 | cuánto y cuántos voxels se levantan |
 | `WORM_STRIPE_COLOR` / `EYE_COLOR` | `#b880f2` / `#ffd959` | voxels alternos; ojos de los dos |
+
+Agregado en T20 (extremidades del Soldado):
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `SOLDIER_LIMP_SCALE` / `SOLDIER_CRAWL_SCALE` | 0.55 / 0.25 | fracción de su velocidad con una pierna y sin ninguna |
+| `SOLDIER_ONE_HAND_LOSS` / `SOLDIER_UNARMED_DAMAGE` | 1 / 1 | daño que pierde sin el brazo libre; daño sin el brazo del arma |
+| `LIMP_LEAN` / `LIMP_HEIGHT` / `LIMP_SPEED` | 0.15 rad / 0.12 m / 9 rad/s | cojera |
+| `LIMB_FALL_SPEED` / `LIMB_LEAN_SPEED` | 4 m/s / 1.5 rad/s | qué tan rápido cae o se inclina el cuerpo |
+| `LIMB_PUSH` / `LIMB_LIFT` / `LIMB_SPIN` | 3.5 m/s / 4 m/s / 8 rad/s | cómo sale volando el pedazo |
+| `LIMB_LIFETIME` / `LIMB_SHRINK_TIME` | 4 / 0.5 | s que se ve el pedazo; s que tarda en encogerse al final |
 
 El aturdimiento al recibir daño es `SOLDIER_STUN` (0.3 s) para todos. El Ladrón
 enterrado no recibe daño. Si se entierra de nuevo, **conserva** lo robado (se suelta

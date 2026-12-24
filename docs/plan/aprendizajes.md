@@ -360,3 +360,11 @@ Formato:
   golpes inclinados bajan solo hasta 35° pasada la mira y giran 0.45 m más arriba.
 - Consejo para el siguiente: `StaffCombo` es solo visual; `PlayerStaff.in_sweep` sigue
   decidiendo a quién pega. T13 puede reutilizarlo con la espada.
+
+## T20 — Soldado destructible (2026-12-24)
+- Qué no decía el plan:
+  - El Soldado no tenía brazos: se agregaron. El bastón va en el brazo derecho.
+  - Sin piernas solo baja el modelo; la cápsula de colisión no cambia.
+- Consejo para el siguiente:
+  - T13: la espada corta sola si llama `take_hit(daño, "sword", posición_del_jugador)`.
+  - Para otro enemigo: una clase pura como `SoldierBody` y `_parts.limbs` en el modelo.

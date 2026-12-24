@@ -541,6 +541,22 @@ class Enemies:
 	const WORM_STRIPE_COLOR: Color = Color(0.72, 0.5, 0.95)  ## every other voxel
 	const EYE_COLOR: Color = Color(1.0, 0.85, 0.35)  ## hopper and worm
 
+	## Added in T20: the soldier loses limbs.
+	const SOLDIER_LIMP_SCALE: float = 0.55  ## fraction of its speed with one leg
+	const SOLDIER_CRAWL_SCALE: float = 0.25  ## fraction of its speed with no legs
+	const SOLDIER_ONE_HAND_LOSS: int = 1  ## damage it loses without the free arm
+	const SOLDIER_UNARMED_DAMAGE: int = 1  ## damage without the arm that holds the staff
+	const LIMP_LEAN: float = 0.15  ## rad it leans toward the missing leg
+	const LIMP_HEIGHT: float = 0.12  ## m it hops as it moves
+	const LIMP_SPEED: float = 9.0  ## rad/s of the hops
+	const LIMB_FALL_SPEED: float = 4.0  ## m/s the body drops when it loses its legs
+	const LIMB_LEAN_SPEED: float = 1.5  ## rad/s
+	const LIMB_PUSH: float = 3.5  ## m/s away from the attacker
+	const LIMB_LIFT: float = 4.0  ## m/s up
+	const LIMB_SPIN: float = 8.0  ## rad/s, at most on each axis
+	const LIMB_LIFETIME: float = 4.0  ## s a cut limb is seen
+	const LIMB_SHRINK_TIME: float = 0.5  ## s it takes to shrink away at the end
+
 
 class Boss:
 	const SIZE: Vector3i = Vector3i(7, 10, 7)

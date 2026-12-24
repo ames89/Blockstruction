@@ -17,6 +17,7 @@ class Parts:
 	var barrel: Node3D = null  ## turret: turns with the aim
 	var wing_left: Node3D = null  ## bird
 	var wing_right: Node3D = null  ## bird
+	var limbs: Dictionary[SoldierBody.Part, Node3D] = {}  ## soldier: what can be cut
 
 
 static func build(type: int, elite: bool, material: Material) -> Parts:
@@ -66,13 +67,21 @@ static func cube_block(cells: Vector3i, center: Vector3, material: Material) -> 
 
 
 static func _soldier(parts: Parts, material: Material) -> void:
-	var c: float = Cfg.Enemies.CUBE_SIZE
 	parts.root.add_child(cube_block(Vector3i(3, 4, 2), Vector3(0, 0, 0), material))
 	parts.root.add_child(cube_block(Vector3i(2, 2, 2), Vector3(0, 0.75, 0), material))
-	parts.root.add_child(cube_block(Vector3i(1, 2, 1), Vector3(-c, -0.75, 0), material))
-	parts.root.add_child(cube_block(Vector3i(1, 2, 1), Vector3(c, -0.75, 0), material))
-	# The staff: 4 cubes held on the right side, pointing up.
-	parts.root.add_child(cube_block(Vector3i(1, 4, 1), Vector3(0.6, 0.25, -0.3), material))
+	for part: SoldierBody.Part in SoldierBody.CENTERS:
+		parts.limbs[part] = soldier_limb(part, material)
+		parts.root.add_child(parts.limbs[part])
+
+
+## One limb, in its place on the body. The weapon arm holds the staff: 4 cubes
+## pointing up.
+static func soldier_limb(part: SoldierBody.Part, material: Material) -> Node3D:
+	var limb: Node3D = cube_block(SoldierBody.CELLS[part], SoldierBody.CENTERS[part], material)
+	if part == SoldierBody.Part.WEAPON_ARM:
+		var staff_at: Vector3 = Vector3(0.6, 0.5, -0.3) - SoldierBody.CENTERS[part]
+		limb.add_child(cube_block(Vector3i(1, 4, 1), staff_at, material))
+	return limb
 
 
 static func _thief(parts: Parts, material: Material) -> void:
