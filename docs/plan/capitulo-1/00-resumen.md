@@ -61,7 +61,8 @@ Eso ya no aplica: **manda este plan**.
 | [T07](tareas/T07-enemigos.md) | Enemigos, combate y botín | T06 |
 | [T08](tareas/T08-nivel.md) | Construir el nivel del capítulo 1 | T01 |
 | [T09a](tareas/T09a-nivel-jugable.md) | Nivel jugable: entidades, guardado, muerte y consola | T05, T07, T08 |
-| [T09b](tareas/T09b-historia.md) | Historia: Eco, pistas, terminal y Brisa | T09a |
+| [T15](tareas/T15-bolsa-por-material.md) | Una bolsa por material: genéricos y cristal | T09a |
+| [T09b](tareas/T09b-historia.md) | Historia: Eco, pistas, terminal y Brisa | T09a, T15 |
 | [T09c](tareas/T09c-coleccionables-mapa.md) | Fragmentos, chapas, inventario, huella, mapa y baliza | T09b |
 | [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |

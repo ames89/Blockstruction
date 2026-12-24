@@ -17,7 +17,8 @@ Cambia solo la fila de tu tarea.
 | T07 Enemigos | hecha (cap1/T07-enemigos) | T06 | 20 enemigos a 120 FPS en Mac (calidad baja). Paso de física 4.4 ms en headless. |
 | T08 Nivel | hecha (cap1/T08-nivel) | T01 | Fallos del mapa corregidos en T14. |
 | T09a Nivel jugable | en curso (cap1/T09a-nivel-jugable) | T05, T07, T08 | T09 se dividió en tres; ver `T09-historia-mapa.md`. |
-| T09b Historia: Eco, terminal y Brisa | pendiente | T09a | |
+| T15 Una bolsa por material | pendiente | T09a | Va antes de T09b, que usa las reglas de la bolsa. |
+| T09b Historia: Eco, terminal y Brisa | pendiente | T09a, T15 | |
 | T09c Coleccionables, huella y mapa | pendiente | T09b | |
 | T10 Jefe y final | pendiente | T09c | |
 | T11 Menús, sonido y exportar | pendiente | T04 | |

@@ -1,6 +1,6 @@
 # T09b — Historia: Eco, pistas, terminal y Brisa
 
-**Depende de:** T09a. **Lee:** `04-historia.md` completo; `02-valores.md` (BAG,
+**Depende de:** T09a, T15. **Lee:** `04-historia.md` completo; `02-valores.md` (BAG,
 GLIDER); la sección web de `01-arquitectura.md` (fuentes).
 
 ## Objetivo
@@ -66,8 +66,8 @@ la decisión de Brisa.
     despierta a A1.
 11. **La decisión** (`src/ui/choice.tscn`), en este orden:
     1. Desarma el bastón, para que sus voxels cuenten.
-    2. Hace lugar (R2): quita de la bolsa lo que sobre para que entren los 12, en el
-       orden de `LOSE_ORDER`, y lo suelta alrededor con `PickupSystem.scatter`.
+    2. Hace lugar (R2): quita los genéricos que sobren para que entren los 12 (el
+       cristal tiene su propio límite desde T15 y no se toca), y los suelta alrededor con `PickupSystem.scatter`.
        Aplica igual para Usar y Guardar.
     3. Agrega 12 `BRISA` o 12 `RELIC` y guarda `brisa_choice` (`"use"` o `"keep"`).
     4. Llama a `Game.take_bag_snapshot()` y `SaveSystem.save_game()` (R1), para que
@@ -79,7 +79,7 @@ la decisión de Brisa.
       H07 y H09, en ese orden.
 - [ ] Integración: "Usar" deja 12 `brisa` en la bolsa; "Guardar", 12 en el
       Relicario y capacidad 87.
-- [ ] Integración: lo mismo empezando con 99 voxels, y con el bastón armado. Lo
+- [ ] Integración: lo mismo empezando con 99 genéricos, y con el bastón armado. Lo
       desplazado aparece como pickups.
 - [ ] Integración: decidir y morir por un golpe antes de otro punto de control
       conserva las 12 partes, con cada opción. También al guardar y cargar.

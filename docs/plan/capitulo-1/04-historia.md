@@ -118,8 +118,8 @@ Secuencia (se dispara al llegar a 3 m de ella):
 8. **Guardar:** van al Relicario. Ocupan 12 de capacidad (99 → 87). No se pueden
    gastar ni perder. Suena E12b.
 9. La decisión se guarda al momento y no se puede cambiar. Morir después no quita las
-   partes. Si la bolsa está llena, los 12 entran siempre: lo que sobra se suelta
-   alrededor, en el orden de `LOSE_ORDER`.
+   partes. Si la bolsa está llena, los 12 entran siempre: los genéricos que sobran
+   se sueltan alrededor. El cristal no se toca (T15).
 
 Si el jugador se va del hangar antes del paso 4, Brisa espera. Si llega a CP4 sin
 haber hecho el paso 4, la secuencia sigue pendiente; no bloquea el avance.
