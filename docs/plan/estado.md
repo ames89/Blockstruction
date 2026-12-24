@@ -28,6 +28,7 @@ Cambia solo la fila de tu tarea.
 | T20 Soldado destructible | hecha (claude/project-thread-kdoep3) | T07, T17 | Pedido de Angel. Primera versión, solo el Soldado. |
 | T21 Los demás enemigos pierden partes | hecha (claude/project-thread-kdoep3) | T20 | Ladrón, Torreta, Ave y Saltarín. |
 | T22 Ataque del Soldado sin brazos | hecha (claude/project-thread-kdoep3) | T20 | Pedido de Angel: cae hacia adelante, estilo Caballero Negro. |
+| T23 Animar el golpe del Soldado | hecha (claude/project-thread-kdoep3) | T22 | Pedido de Angel. |
 | T14 Correcciones de fondo del mapa | hecha (cap1/T14-correcciones-mapa) | T08 | Medidas finales en `03-mapa.md`. |
 | T12 Revisión | pendiente | todas | |
 | T17 Pausa y chispas al golpear | hecha (claude/project-thread-utds1j) | T07 | Pedido de Angel. La espada (T13) lo reutiliza. |

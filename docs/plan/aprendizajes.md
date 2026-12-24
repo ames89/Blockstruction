@@ -385,3 +385,7 @@ Formato:
   actualiza. Con clases nuevas sale "Could not find type" y no aparecen enemigos.
 - Ahora `tools/play.sh` y `tools/shot.sh` importan solos si algo cambió. Si llamas a
   Godot directo, corre antes `--headless --path . --import`.
+
+## T23 — Animar el golpe del Soldado (2026-12-24)
+- Qué no decía el plan: probar una animación solo con el élite engaña. El Soldado normal
+  tiene 3 de vida y pierde como máximo 2 partes; revisa también ese caso.

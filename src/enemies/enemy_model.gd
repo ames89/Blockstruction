@@ -82,8 +82,10 @@ static func soldier_limb(part: int, material: Material) -> MultiMeshInstance3D:
 		SoldierBody.CELLS[part], SoldierBody.CENTERS[part], material
 	)
 	if part == SoldierBody.Part.WEAPON_ARM:
-		var staff_at: Vector3 = Vector3(0.6, 0.5, -0.3) - SoldierBody.CENTERS[part]
-		limb.add_child(cube_block(Vector3i(1, 4, 1), staff_at, material))
+		var staff: Node3D = cube_block(Vector3i(1, 4, 1), Vector3.ZERO, material)
+		staff.name = "Staff"
+		staff.transform = SoldierBody.staff_place(0.0)
+		limb.add_child(staff)
 	return limb
 
 

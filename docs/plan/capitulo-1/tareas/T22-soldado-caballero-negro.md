@@ -9,7 +9,7 @@ hacia adelante, como el Caballero Negro de Monty Python.
 
 ## Reglas
 
-1. Sin el brazo del arma ataca con el cuerpo: se echa atrás en el aviso, cae hacia
+1. Sin piernas (desde T23) o sin el brazo del arma ataca con el cuerpo: se echa atrás en el aviso, cae hacia
    adelante en el golpe, se queda un momento y se levanta en el descanso.
 2. Sin piernas cae de cara, plano. Con piernas da un cabezazo.
 3. Es solo visual: daño, alcance y tiempos no cambian.
@@ -21,4 +21,4 @@ hacia adelante, como el Caballero Negro de Monty Python.
 
 ## Fuera de alcance
 
-Animar el golpe con el bastón y los sonidos (T11).
+Animar el golpe con el bastón (T23) y los sonidos (T11).

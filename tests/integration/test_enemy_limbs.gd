@@ -153,3 +153,61 @@ func test_a_torso_falls_on_its_face_and_gets_up() -> void:
 		soldier._update_visuals(1.0 / 60.0)
 	assert_eq(soldier._pitch, 0.0)
 	assert_almost_eq(root.position.z, 0.0, 0.001)
+
+
+## Lets its brain attack a still target in front, without moving, until the strike
+## ends.
+func _attack_until_it_lands(soldier: SoldierEnemy) -> void:
+	var brain: SoldierBrain = soldier.brain as SoldierBrain
+	brain.stun_left = 0.0
+	brain.state = SoldierBrain.State.CHASE
+	var sense: EnemyBrain.Sense = EnemyBrain.Sense.new()
+	sense.self_pos = soldier.global_position
+	sense.facing = -soldier.global_basis.z
+	sense.target_pos = sense.self_pos + sense.facing * 1.5
+	var struck: bool = false
+	for _i: int in 90:
+		brain.step(1.0 / 60.0, sense)
+		soldier._update_visuals(1.0 / 60.0)
+		if struck and not brain.striking:
+			return
+		struck = brain.striking
+	fail_test("it never attacked")
+
+
+## The end of the staff away from the hand, seen from the soldier.
+func _staff_tip(soldier: SoldierEnemy) -> Vector3:
+	var arm: Node3D = soldier._parts.limbs[SoldierBody.Part.WEAPON_ARM]
+	var tip: Vector3 = (arm.get_node("Staff") as Node3D).to_global(Vector3(0.0, 0.5, 0.0))
+	return soldier.to_local(tip)
+
+
+func test_a_normal_soldier_swings_the_staff_at_the_target() -> void:
+	var arena: Node3D = await _arena()
+	var soldier: SoldierEnemy = _soldier(arena)
+	soldier.set_physics_process(false)
+	var rest: Vector3 = _staff_tip(soldier)
+	_attack_until_it_lands(soldier)
+	var tip: Vector3 = _staff_tip(soldier)
+	assert_lt(tip.z, -1.0, "reaches ahead")
+	assert_lt(tip.y, 0.0, "and down, where the sphere is")
+	assert_gt(tip.y, -soldier.half_height(), "above the floor")
+	for _i: int in 90:
+		(soldier.brain as SoldierBrain).state = SoldierBrain.State.CHASE
+		soldier._update_visuals(1.0 / 60.0)
+	assert_almost_eq(_staff_tip(soldier), rest, Vector3.ONE * 0.01, "back to rest")
+
+
+func test_a_normal_soldier_without_legs_falls_on_you() -> void:
+	var arena: Node3D = await _arena()
+	var soldier: SoldierEnemy = _soldier(arena)
+	soldier.set_physics_process(false)
+	soldier.take_hit(2, "staff", _beside(soldier, Cfg.Player.RADIUS))
+	assert_false(soldier.dead)
+	for _i: int in 30:
+		soldier._update_visuals(1.0 / 60.0)
+	_attack_until_it_lands(soldier)
+	assert_almost_eq(soldier._pitch, Cfg.Enemies.BUTT_FALL_ANGLE, 0.01)
+	var tip: Vector3 = _staff_tip(soldier)
+	assert_lt(tip.z, -1.5, "the staff ahead of the head")
+	assert_gt(tip.y, -soldier.half_height(), "above the floor")
