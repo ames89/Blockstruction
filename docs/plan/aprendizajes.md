@@ -327,3 +327,17 @@ Formato:
     despierta a A1. `ambush_done` puede salir diferido al cargar.
   - T09b/T09c/T10: `Cap1Level._add_entity` ignora `terminal`, `beacon`, `brisa`,
     `chapa`, `overlook` y `boss_arena`; agrega ahí cada una.
+
+## T16 — Saltarín y gusano (2026-12-24)
+- Qué me costó: `top_level = true` dentro del árbol conserva la posición global: hay
+  que poner `global_transform` en identidad después. Las pruebas pasaban y el gusano se
+  dibujaba en otro lado; lo mostró una captura.
+- Qué no decía el plan:
+  - Un enemigo puede tener varias partes. Mide el alcance con
+    `enemy.contact_point(desde)`, no con `global_position`, y pasa a `take_hit` el
+    tercer argumento (de dónde viene el golpe).
+  - Los pedazos de un gusano comparten `id` y `family`. `enemy_died` sale por cada
+    pedazo, pero con el `id` solo en el último.
+- Consejo para el siguiente:
+  - T13: los disparos y la explosión deben usar `contact_point` y pasar el punto de
+    impacto a `take_hit`, para que el gusano se parta donde pegó la bala.

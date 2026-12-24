@@ -159,21 +159,19 @@ func _hit_enemies() -> void:
 		if not node is EnemyBase or (node as EnemyBase).dead:
 			continue
 		var enemy: EnemyBase = node as EnemyBase
+		var contact: Vector3 = enemy.contact_point(global_position)
 		if motor.state == PlayerMotor.State.DASH:
-			if (
-				_dash_hits.has(enemy)
-				or not CombatRules.dash_lands(global_position, enemy.global_position)
-			):
+			if _dash_hits.has(enemy) or not CombatRules.dash_lands(global_position, contact):
 				continue
 			_dash_hits.append(enemy)
-			if enemy.take_hit(Cfg.Attack.DASH_DAMAGE, "dash"):
+			if enemy.take_hit(Cfg.Attack.DASH_DAMAGE, "dash", global_position):
 				motor.rebound()
 				return
 		elif (
 			motor.state == PlayerMotor.State.AIR
-			and CombatRules.stomp_lands(global_position, -motor.velocity.y, enemy.global_position)
+			and CombatRules.stomp_lands(global_position, -motor.velocity.y, contact)
 		):
-			if enemy.take_hit(Cfg.Attack.STOMP_DAMAGE, "stomp"):
+			if enemy.take_hit(Cfg.Attack.STOMP_DAMAGE, "stomp", global_position):
 				motor.velocity.y = Cfg.Attack.STOMP_BOUNCE
 				return
 
@@ -183,8 +181,8 @@ func _pound_enemies() -> void:
 	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
 		if node is EnemyBase and not (node as EnemyBase).dead:
 			var enemy: EnemyBase = node as EnemyBase
-			if CombatRules.pound_lands(feet, enemy.global_position):
-				enemy.take_hit(Cfg.Attack.POUND_DAMAGE, "pound")
+			if CombatRules.pound_lands(feet, enemy.contact_point(feet)):
+				enemy.take_hit(Cfg.Attack.POUND_DAMAGE, "pound", feet)
 
 
 ## For glides cut short from outside the motor's step().
@@ -242,7 +240,9 @@ func _attack_staff() -> void:
 	if target.has("enemies"):
 		var enemies: Array[Node3D] = target["enemies"]
 		for enemy: Node3D in enemies:
-			if enemy.has_method("take_hit"):
+			if enemy is EnemyBase:
+				(enemy as EnemyBase).take_hit(Cfg.Staff.DAMAGE, "staff", global_position)
+			elif enemy.has_method("take_hit"):
 				enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff")
 	else:
 		var world: VoxelWorld = _voxel_world()
@@ -262,7 +262,7 @@ func staff_aim() -> Dictionary:
 	var target: Dictionary = _staff_target()
 	if target.has("enemies"):
 		var enemies: Array[Node3D] = target["enemies"]
-		return {"point": enemies[0].global_position, "on_target": true}
+		return {"point": _hit_spot(enemies[0]), "on_target": true}
 	if target.has("point"):
 		return {"point": target["point"], "on_target": true}
 	return {"point": _aim_origin() + _aim_direction() * Cfg.Staff.BLOCK_RAY, "on_target": false}
@@ -293,11 +293,18 @@ func _staff_target() -> Dictionary:
 		if not candidate is Node3D:
 			continue
 		var node: Node3D = candidate as Node3D
-		if PlayerStaff.in_sweep(node.global_position - global_position, aim):
+		if PlayerStaff.in_sweep(_hit_spot(node) - global_position, aim):
 			enemies.append(node)
 	if not enemies.is_empty():
 		return {"enemies": enemies}
 	return _staff_block(aim)
+
+
+## Where an attack from here touches a target.
+func _hit_spot(target: Node3D) -> Vector3:
+	if target is EnemyBase:
+		return (target as EnemyBase).contact_point(global_position)
+	return target.global_position
 
 
 ## The aimed block first; otherwise the closest to the aim across the swing,

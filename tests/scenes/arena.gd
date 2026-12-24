@@ -1,7 +1,7 @@
 extends Node3D
 ## Test scene for T07: a flat stone arena with one enemy of each type.
 ## `-- --scene=arena --enemy=soldier` spawns only that one (soldier, thief, turret,
-## bird, soldier_elite, turret_elite; `none` spawns nothing). `--count=20` spawns
+## bird, hopper, worm, soldier_elite, turret_elite; `none` spawns nothing). `--count=20` spawns
 ## that many soldiers, thieves and turrets in a grid instead, to measure the
 ## frame rate.
 
@@ -15,7 +15,11 @@ const SOLDIER_SCENE: PackedScene = preload("res://src/enemies/soldier.tscn")
 const THIEF_SCENE: PackedScene = preload("res://src/enemies/thief.tscn")
 const TURRET_SCENE: PackedScene = preload("res://src/enemies/turret.tscn")
 const BIRD_SCENE: PackedScene = preload("res://src/enemies/bird.tscn")
-const ORDER: Array[String] = ["soldier", "thief", "turret", "bird", "soldier_elite", "turret_elite"]
+const HOPPER_SCENE: PackedScene = preload("res://src/enemies/hopper.tscn")
+const WORM_SCENE: PackedScene = preload("res://src/enemies/worm.tscn")
+const ORDER: Array[String] = [
+	"soldier", "thief", "turret", "bird", "soldier_elite", "turret_elite", "hopper", "worm"
+]
 const FLOOR_GAP: float = 0.05  ## m above the floor so it falls into place
 const GRID_STEP: float = 4.0
 const GRID_COLUMNS: int = 7
@@ -69,6 +73,10 @@ func spawn(kind: String, at: Vector2, patrol: bool = false) -> EnemyBase:
 			scene = TURRET_SCENE
 		"bird":
 			scene = BIRD_SCENE
+		"hopper":
+			scene = HOPPER_SCENE
+		"worm":
+			scene = WORM_SCENE
 	var enemy: EnemyBase = scene.instantiate() as EnemyBase
 	enemy.elite = kind.ends_with("_elite")
 	if enemy.elite:

@@ -454,6 +454,57 @@ class Enemies:
 	const WING_FLAP_SPEED: float = 14.0  ## rad/s
 	const WING_FLAP_ANGLE: float = 0.6  ## rad
 
+	## Added in T16: the hopper.
+	const HOPPER_HP: int = 2
+	const HOPPER_DAMAGE: int = 2
+	const HOPPER_LOOT: int = 4
+	const HOPPER_SIGHT: float = 14.0
+	const HOPPER_LOSE_SIGHT_TIME: float = 4.0
+	const HOPPER_HEIGHT: float = 0.75
+	const HOPPER_LEAP_HEIGHT: float = 2.2  ## m, enough to land on a ledge of 2 blocks
+	const HOPPER_LEAP_RANGE: float = 5.0  ## m, longest leap at the player
+	const HOPPER_CROUCH: float = 0.35  ## s it crouches (and glows) before a leap
+	const HOPPER_REST: float = 0.6  ## s on the floor between leaps
+	const HOPPER_IDLE_REST: float = 1.6  ## s between hops while nobody is near
+	const HOPPER_IDLE_RADIUS: float = 1.5  ## m around its start where it hops
+	const HOPPER_HIT_RADIUS: float = 1.1  ## m between centers to hurt in the air
+	const HOPPER_MIN_AIR_TIME: float = 0.1  ## s before the floor counts as a landing
+	const HOPPER_SQUASH: float = 0.65  ## height scale while crouching
+	const HOPPER_STRETCH: float = 1.2  ## height scale in the air
+	const HOPPER_SCALE_SPEED: float = 6.0  ## 1/s, how fast it squashes and stretches
+
+	## Added in T16: the worm. Its health is its length.
+	const WORM_LENGTH: int = 8  ## voxels
+	const WORM_MIN_LENGTH: int = 2  ## voxels; a shorter piece dies
+	const WORM_SEGMENT: float = 0.55  ## m, side of a voxel
+	const WORM_SPACING: float = 0.6  ## m between voxels
+	const WORM_SPEED: float = 3.0  ## m/s, whole
+	const WORM_SMALL_SPEED: float = 5.0  ## m/s, at the minimum length
+	const WORM_CRAWL_SCALE: float = 0.5  ## fraction of its speed while nobody is near
+	const WORM_VOXELS_PER_DAMAGE: int = 3  ## 1 of damage for each 3 voxels, rounded up
+	const WORM_SIGHT: float = 14.0
+	const WORM_LOSE_SIGHT_TIME: float = 4.0
+	const WORM_CRAWL_RADIUS: float = 2.5  ## m around its start where it crawls
+	const WORM_WEAVE_ANGLE: float = 0.7  ## rad, how far it swings to the sides
+	const WORM_WEAVE_SPEED: float = 4.0  ## rad/s
+	const WORM_LUNGE_RANGE: float = 3.5  ## m
+	const WORM_REAR_TIME: float = 0.5  ## s it raises the head (and glows)
+	const WORM_LUNGE_TIME: float = 0.35  ## s
+	const WORM_LUNGE_SPEED: float = 10.0  ## m/s
+	const WORM_REST: float = 0.9  ## s after a lunge
+	const WORM_HIT_RADIUS: float = 1.0  ## m from the head to hurt in a lunge
+	const WORM_CLIMB_SPEED: float = 3.0  ## m/s up a wall
+	const WORM_CLIMB_MAX: float = 3.0  ## m it climbs before it falls
+	const WORM_SPLIT_STUN: float = 0.5  ## s a new worm takes to react
+	const WORM_TRAIL_STEP: float = 0.1  ## m between the points of its trail
+	const WORM_WAVE_HEIGHT: float = 0.18  ## m the back rises as it crawls
+	const WORM_WAVE_SPEED: float = 8.0  ## rad/s
+	const WORM_WAVE_STEP: float = 1.1  ## rad between neighbor voxels
+	const WORM_REAR_HEIGHT: float = 0.6  ## m the head rises before a lunge
+	const WORM_REAR_VOXELS: int = 3  ## voxels that rise with the head
+	const WORM_STRIPE_COLOR: Color = Color(0.72, 0.5, 0.95)  ## every other voxel
+	const EYE_COLOR: Color = Color(1.0, 0.85, 0.35)  ## hopper and worm
+
 
 class Boss:
 	const SIZE: Vector3i = Vector3i(7, 10, 7)
