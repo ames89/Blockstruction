@@ -115,6 +115,8 @@ func _add_z1_enemies() -> void:
 	_enemy("L3", "thief", Vector2(120, 86), {"group": "ambush"})
 	_enemy("L4", "thief", Vector2(123, 90), {"group": "ambush"})
 	_enemy("L5", "thief", Vector2(119, 92), {"group": "ambush"})
+	_enemy("J1", "hopper", Vector2(120, 55))
+	_enemy("J2", "hopper", Vector2(132, 42))
 	_enemy("S4", "soldier", Vector2(126, 88), {"group": "ambush"})
 	_enemy("S5", "soldier", Vector2(118, 96), {"group": "ambush"})
 
@@ -151,6 +153,9 @@ func _add_z2_enemies() -> void:
 	_enemy("T3", "turret", Vector2(154.5, 62.5))
 	_enemy("T4", "turret", Vector2(188.5, 68.5))
 	_enemy("TE1", "turret", Vector2(158, 28), {"drops": "F2"})
+	_enemy("J3", "hopper", Vector2(168, 36))
+	_enemy("W1", "worm", Vector2(166, 62))
+	_enemy("W2", "worm", Vector2(188, 36))
 	_bird("A1", Vector3(197, 28, 92), "glider_unlocked")
 	_bird("A2", Vector3(170, 30, 50))
 	_bird("A3", Vector3(196, 30, 60))

@@ -32,6 +32,8 @@ static func build(type: int, elite: bool, material: Material) -> Parts:
 			_turret(parts, material)
 		EnemyBase.Kind.BIRD:
 			_bird(parts, material)
+		EnemyBase.Kind.HOPPER:
+			_hopper(parts, material)
 	if elite:
 		parts.root.scale = Vector3.ONE * Cfg.Enemies.ELITE_SIZE_SCALE
 		parts.root.add_child(_symbol_sprite(type))
@@ -105,6 +107,50 @@ static func _bird(parts: Parts, material: Material) -> void:
 	parts.wing_right.position = Vector3(c, 0.0, 0.0)
 	parts.wing_right.add_child(cube_block(Vector3i(4, 1, 1), Vector3(c * 2.0, 0, 0), material))
 	parts.root.add_child(parts.wing_right)
+
+
+static func _hopper(parts: Parts, material: Material) -> void:
+	var c: float = Cfg.Enemies.CUBE_SIZE
+	parts.root.add_child(cube_block(Vector3i(4, 2, 3), Vector3(0, c * 0.5, 0), material))
+	for side: float in [-1.0, 1.0]:
+		# Folded back leg, front foot and bulging eye.
+		parts.root.add_child(
+			cube_block(Vector3i(1, 2, 2), Vector3(side * c * 2.5, -c * 0.5, c), material)
+		)
+		parts.root.add_child(
+			cube_block(Vector3i(1, 1, 1), Vector3(side * c * 1.5, -c, -c), material)
+		)
+		parts.root.add_child(
+			cube_block(Vector3i(1, 1, 1), Vector3(side * c * 1.5, c * 2.0, -c), eye_material())
+		)
+
+
+## One voxel of the worm. The first one has eyes toward -Z.
+static func worm_segment(head: bool, material: Material) -> Node3D:
+	var side: float = Cfg.Enemies.WORM_SEGMENT
+	var segment: Node3D = Node3D.new()
+	segment.add_child(_box(Vector3.ONE * side, Vector3.ZERO, material))
+	if head:
+		var eye: Vector3 = Vector3.ONE * side * 0.25
+		for x: float in [-0.25, 0.25]:
+			segment.add_child(_box(eye, Vector3(x, 0.15, -0.5) * side, eye_material()))
+	return segment
+
+
+static func eye_material() -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Cfg.Enemies.EYE_COLOR
+	return material
+
+
+static func _box(size: Vector3, center: Vector3, material: Material) -> MeshInstance3D:
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = size
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = center
+	return instance
 
 
 ## The Council symbol on the front face: a circle with a horizontal arc inside.

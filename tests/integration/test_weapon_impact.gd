@@ -113,3 +113,23 @@ func test_the_freeze_shows_the_staff_on_the_target() -> void:
 	var apart: float = Vector2(points.x, points.z).angle_to(Vector2(to_enemy.x, to_enemy.z))
 	# One step of the swing may pass before the freeze.
 	assert_lt(absf(apart), Cfg.Staff.ARC / (Cfg.Staff.ACTIVE_TIME * 60.0) + 0.05)
+
+
+func test_the_worm_and_the_hopper_spark_where_they_are_hit() -> void:
+	for kind: String in ["worm", "hopper"]:
+		var arena: Node3D = await _armed_arena()
+		var player: PlayerBody = arena.get_node("Player") as PlayerBody
+		var made: Variant = arena.call("spawn", kind, Vector2(24.5, 39.0))
+		var foe: EnemyBase = made
+		foe.set_physics_process(false)
+		var hp: int = foe.hp
+		var spot: Vector3 = foe.contact_point(player.global_position)
+		watch_signals(EventBus)
+		input.attack_pressed = true
+		await wait_for_signal(EventBus.weapon_hit, 2.0)
+		assert_lt(foe.hp, hp, kind)
+		assert_eq(HitStop._seconds, Cfg.Attack.WEAPON_HITSTOP, kind)
+		var at: Vector3 = get_signal_parameters(EventBus, "weapon_hit")[0]
+		assert_almost_eq(at.distance_to(spot), Cfg.HitBurst.SURFACE_OFFSET, 0.1, kind)
+		await wait_until(func() -> bool: return Engine.time_scale > 0.0, 2.0)
+		arena.free()
