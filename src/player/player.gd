@@ -230,6 +230,7 @@ func disarm_staff() -> void:
 func _attack_staff() -> void:
 	if not staff.armed or staff.cooldown > 0.0:
 		return
+	staff.combo.advance()
 	EventBus.swung.emit()
 	var target: Dictionary = _staff_target()
 	if target.is_empty():

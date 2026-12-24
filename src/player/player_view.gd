@@ -9,6 +9,7 @@ var _shadow: MeshInstance3D = MeshInstance3D.new()
 var _glide_wings: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _staff: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _staff_sweep: float = 0.0
+var _swing: StaffCombo.Swing = StaffCombo.Swing.new()
 var _smear: MeshInstance3D = MeshInstance3D.new()
 var _smear_mesh: ImmediateMesh = ImmediateMesh.new()
 var _smear_time: float = 0.0  ## time left of the swing plus its fade
@@ -180,29 +181,30 @@ func _update_staff(delta: float) -> void:
 	# The cubes lie along +X; a quarter turn points them where the camera looks.
 	# At rest they are held to the right, where the sphere does not hide them.
 	var held: float = -Cfg.View.STAFF_REST_ANGLE
+	var plane: Basis = Basis(Vector3.UP, _body.cam_yaw)
+	var lift: float = 0.0
 	if swinging:
 		_staff_sweep = maxf(_staff_sweep - delta, 0.0)
-		held = _swing_angle(1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME)
-	_staff.rotation.y = _body.cam_yaw + PI * 0.5 + held
-
-
-## Yaw from the camera direction along the swing: left side at 0, right side at 1.
-func _swing_angle(progress: float) -> float:
-	var half: float = Cfg.Staff.ARC * 0.5
-	return lerpf(half, -half, clampf(progress, 0.0, 1.0))
+		held = _swing.angle(1.0 - _staff_sweep / Cfg.Staff.ACTIVE_TIME)
+		plane = _swing.plane(_body.cam_yaw)
+		lift = _swing.lift()
+	_staff.basis = plane * Basis(Vector3.UP, PI * 0.5 + held)
+	_staff.position.y = lift
 
 
 func _on_swung() -> void:
 	_staff_sweep = Cfg.Staff.ACTIVE_TIME
 	_smear_time = Cfg.Staff.ACTIVE_TIME + Cfg.View.SMEAR_FADE_TIME
-	_smear.rotation.y = _body.cam_yaw
+	_swing = _body.staff.combo.swing
+	_smear.basis = _swing.plane(_body.cam_yaw)
+	_smear.position.y = _swing.lift()
 
 
 ## Moves the swing on to the target, so the freeze shows the staff touching it.
 ## With several targets it stops at the last one it crosses.
 func _on_weapon_hit(at: Vector3, _killed: bool) -> void:
 	var offset: Vector3 = (at - _body.global_position).rotated(Vector3.UP, -_body.cam_yaw)
-	var progress: float = PlayerStaff.swing_progress(offset)
+	var progress: float = _swing.progress_at(offset)
 	var left: float = Cfg.Staff.ACTIVE_TIME * (1.0 - progress)
 	if left < _staff_sweep:
 		_staff_sweep = left
@@ -230,9 +232,9 @@ func _update_smear(delta: float) -> void:
 		return
 	_smear_time = maxf(_smear_time - delta, 0.0)
 	var elapsed: float = Cfg.Staff.ACTIVE_TIME + Cfg.View.SMEAR_FADE_TIME - _smear_time
-	var head: float = _swing_angle(elapsed / Cfg.Staff.ACTIVE_TIME)
+	var head: float = _swing.angle(elapsed / Cfg.Staff.ACTIVE_TIME)
 	var fade: float = clampf((elapsed - Cfg.Staff.ACTIVE_TIME) / Cfg.View.SMEAR_FADE_TIME, 0.0, 1.0)
-	var tail: float = _swing_angle(fade)
+	var tail: float = _swing.angle(fade)
 	if is_equal_approx(head, tail):
 		return
 	var alpha: float = Cfg.View.SMEAR_ALPHA * (1.0 - fade)
