@@ -379,3 +379,9 @@ Formato:
 ## T22 — Ataque del Soldado sin brazos (2026-12-24)
 - Qué me costó: girar el modelo por su centro lo hunde en el suelo. Gira sobre su borde
   delantero (`SoldierBody.tip`).
+
+## Arreglo — La arena no corría tras un `git pull` (2026-12-24)
+- Qué pasó: Godot guarda la lista de `class_name` en `.godot/` y al jugar no la
+  actualiza. Con clases nuevas sale "Could not find type" y no aparecen enemigos.
+- Ahora `tools/play.sh` y `tools/shot.sh` importan solos si algo cambió. Si llamas a
+  Godot directo, corre antes `--headless --path . --import`.

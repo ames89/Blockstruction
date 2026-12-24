@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Source this file and call godot_path to print the Godot executable.
+# Source this file and call godot_path to print the Godot executable, or
+# import_if_needed to refresh .godot/ when project files changed.
 # Search order: $GODOT, godot in PATH, /Applications on macOS, .godot-bin/.
 
 godot_path() {
@@ -27,4 +28,26 @@ godot_path() {
     echo "  O define GODOT con la ruta al ejecutable." >&2
     return 1
   fi
+}
+
+# Running the game does not refresh the class list in .godot/, so after a git pull
+# new `class_name` scripts fail with "Could not find type". This imports only when a
+# project file or folder is newer than the last import. Call it from the repo root.
+import_if_needed() {
+  local godot="$1" stamp=".godot/last_import" changed log status=0
+  if [ -f "$stamp" ]; then
+    changed="$(find project.godot src levels assets addons tests \
+      -path tests/shots -prune -o -newer "$stamp" -print)"
+    if [ -z "$changed" ]; then
+      return 0
+    fi
+  fi
+  echo "Actualizando el proyecto de Godot…" >&2
+  log="$("$godot" --headless --path . --import 2>&1)" || status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "$log" >&2
+    echo "FALLÓ: importar el proyecto" >&2
+    return 1
+  fi
+  touch "$stamp"
 }
