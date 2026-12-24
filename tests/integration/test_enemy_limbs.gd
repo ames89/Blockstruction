@@ -126,3 +126,30 @@ func test_a_turret_without_its_tip_shoots_slower() -> void:
 	)
 	var speed: float = (bullets[0] as TurretBullet).velocity.length()
 	assert_almost_eq(speed, Cfg.Enemies.TURRET_BULLET_SPEED * 0.8, 0.01)
+
+
+func test_a_torso_falls_on_its_face_and_gets_up() -> void:
+	var arena: Node3D = await _arena()
+	var soldier: SoldierEnemy = _soldier(arena, "soldier_elite")
+	soldier.set_physics_process(false)
+	soldier.take_hit(4, "sword", _beside(soldier, Cfg.Player.RADIUS))
+	await wait_until(func() -> bool: return Engine.time_scale > 0.0, 2.0)
+	var brain: SoldierBrain = soldier.brain as SoldierBrain
+	brain.stun_left = 0.0
+	var root: Node3D = soldier._parts.root
+	for _i: int in 60:
+		soldier._update_visuals(1.0 / 60.0)
+	brain.striking = true
+	for _i: int in 10:  # SOLDIER_ATTACK_TIME
+		soldier._update_visuals(1.0 / 60.0)
+	assert_almost_eq(soldier._pitch, Cfg.Enemies.BUTT_FALL_ANGLE, 0.01)
+	var feet: float = soldier.global_position.y - soldier.half_height()
+	var chest: Vector3 = root.to_global(Vector3(0.0, 0.0, -0.25))
+	assert_almost_eq(chest.y, feet, 0.02, "the front lies on the floor")
+	var head: Vector3 = root.to_global(Vector3(0.0, 1.0, 0.0)) - soldier.global_position
+	assert_gt(head.dot(-soldier.global_basis.z), 1.0, "it fell forward")
+	brain.striking = false
+	for _i: int in 60:
+		soldier._update_visuals(1.0 / 60.0)
+	assert_eq(soldier._pitch, 0.0)
+	assert_almost_eq(root.position.z, 0.0, 0.001)

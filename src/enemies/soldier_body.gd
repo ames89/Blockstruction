@@ -53,6 +53,25 @@ func drop() -> float:
 	return CELLS[Part.LEFT_LEG].y * Cfg.Enemies.CUBE_SIZE
 
 
+## Forward tilt (rad) it wants while attacking. Without the weapon arm it hits with the
+## body: it leans back as a warning, drops on the target, lies there and gets up.
+func attack_pitch(brain: SoldierBrain) -> float:
+	if has(Part.WEAPON_ARM):
+		return 0.0
+	if brain.telegraph:
+		return -Cfg.Enemies.BUTT_WINDUP
+	if brain.striking or brain.rest_left() > Cfg.Enemies.BUTT_RISE_TIME:
+		return Cfg.Enemies.BUTT_ANGLE if legs() > 0 else Cfg.Enemies.BUTT_FALL_ANGLE
+	return 0.0
+
+
+## The point it tips over: the front edge of what touches the floor.
+func tip() -> Vector3:
+	if legs() > 0:
+		return Vector3(0.0, -4.0, -0.5) * Cfg.Enemies.CUBE_SIZE
+	return Vector3(0.0, -2.0, -1.0) * Cfg.Enemies.CUBE_SIZE
+
+
 ## Which way it leans: -1 left, 1 right, 0 straight.
 func lean() -> float:
 	if legs() != 1:

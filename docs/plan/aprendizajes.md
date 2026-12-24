@@ -375,3 +375,7 @@ Formato:
 - Consejo para el siguiente: un enemigo nuevo que pierda partes usa `LimbedEnemy`: agrega
   sus lugares en `LimbSet`, llena `_parts.limbs` en `EnemyModel` y lee `limb_scale` en su
   cerebro.
+
+## T22 — Ataque del Soldado sin brazos (2026-12-24)
+- Qué me costó: girar el modelo por su centro lo hunde en el suelo. Gira sobre su borde
+  delantero (`SoldierBody.tip`).

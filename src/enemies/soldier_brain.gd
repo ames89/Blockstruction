@@ -42,6 +42,11 @@ func state_name() -> String:
 	return State.keys()[state]
 
 
+## Seconds left of the rest after a strike; 0 in any other state.
+func rest_left() -> float:
+	return _timer if state == State.RECOVER else 0.0
+
+
 ## Whether a target at `target_pos` is inside the strike: reach and arc, from the
 ## facing locked at the start of the strike.
 func strike_hits(from: Vector3, target_pos: Vector3) -> bool:
