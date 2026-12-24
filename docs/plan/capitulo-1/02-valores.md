@@ -314,7 +314,7 @@ oreja con 3 barras (ruido > 0, > 3.5, > 7).
 |---|---|---|
 | `ARM_COST` | 4 | voxels que salen de la bolsa al armarlo (diseño) |
 | `LOCK_MESSAGE_TIME` | 1 | s que se muestra «Faltan N» si no alcanza la bolsa |
-| `HITS_PER_VOXEL` | 2 | pierde 1 voxel del bastón cada 2 impactos (diseño) |
+| `HITS_PER_VOXEL` | 4 | pierde 1 voxel del bastón cada 4 impactos: 16 en total (antes 2; Angel sintió que se gastaba muy rápido) |
 | `DAMAGE` | 1 | |
 | `LENGTH_SCALE` | 1.1 | escala el bastón que se ve y el alcance del golpe (`REACH` y `BLOCK_RAY`) |
 | `REACH` | 2.3 × `LENGTH_SCALE` = 2.53 | m desde el centro de la esfera (antes 1.7; se sentía corto, T06) |

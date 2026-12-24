@@ -11,7 +11,8 @@ Que golpear seguido se vea como un combo (pedido de Angel, 2026-12-24).
 1. Primer golpe horizontal. Segundo inclinado 45° a un lado al azar. Tercero
    inclinado al otro lado: cruza al segundo a 90°. Luego vuelve al primero.
 2. Tras `COMBO_RESET` sin golpear, vuelve al primero.
-3. Solo cambia lo que se ve. Alcance, daño, espera y desgaste siguen igual.
+3. El combo solo cambia lo que se ve: alcance, daño y espera siguen igual.
+4. El bastón dura el doble: `HITS_PER_VOXEL` 2 → 4 (pedido de Angel).
 
 ## Criterios de aceptación
 

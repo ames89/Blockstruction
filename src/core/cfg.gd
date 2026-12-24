@@ -327,7 +327,7 @@ class NoiseLevel:
 class Staff:
 	const ARM_COST: int = 4
 	const LOCK_MESSAGE_TIME: float = 1.0
-	const HITS_PER_VOXEL: int = 2
+	const HITS_PER_VOXEL: int = 4
 	const DAMAGE: int = 1
 	## Scales the staff you see and how far it hits. 1.0 = the T06 size.
 	const LENGTH_SCALE: float = 1.1

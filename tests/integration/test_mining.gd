@@ -55,9 +55,9 @@ func test_staff_form_spends_and_returns_remaining_voxels() -> void:
 	await wait_physics_frames(1)
 	assert_true(player.staff.armed)
 	assert_eq(Game.bag.total(), 0)
-	player.staff.hit()
-	player.staff.step(Cfg.Staff.COOLDOWN)
-	player.staff.hit()
+	for _i: int in Cfg.Staff.HITS_PER_VOXEL:
+		player.staff.hit()
+		player.staff.step(Cfg.Staff.COOLDOWN)
 	assert_eq(player.staff.voxels, 3)
 	var select_sphere: Types.InputState = Types.InputState.new()
 	select_sphere.quick_form = 1

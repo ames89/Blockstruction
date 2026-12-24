@@ -43,7 +43,7 @@ el bastón mina y pelea, pero se gasta.
 - [ ] Unitaria: golpe al suelo sobre Grass 3×3 rompe 9 bloques y suelta 9 a 18
       genéricos con la semilla fija (comprueba el número exacto).
 - [ ] Unitaria: Crystal necesita 4 golpes de bastón y 5 de golpe al suelo.
-- [ ] Unitaria: bastón de 4 voxels da exactamente 8 impactos y se rompe; golpear
+- [ ] Unitaria: bastón de 4 voxels da exactamente 16 impactos y se rompe; golpear
       el aire no gasta.
 - [ ] Unitaria: desarmar con 3 voxels en el bastón devuelve 3 a la bolsa.
 - [ ] Unitaria: el ruido sube con golpes y baja 1 por segundo.
