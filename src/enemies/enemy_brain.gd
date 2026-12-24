@@ -16,6 +16,7 @@ class Sense:
 	var target_air_time: float = 0.0  ## s since the target left the floor
 	var target_gliding: bool = false
 	var target_voxels: int = 0
+	var on_floor: bool = true
 
 
 var elite: bool = false
@@ -23,11 +24,13 @@ var state: int = 0
 var wish: Vector3 = Vector3.ZERO  ## desired velocity, m/s
 var face: Vector3 = Vector3.ZERO  ## flat direction to turn toward; zero keeps the facing
 var telegraph: bool = false  ## about to attack: the body glows
+var jump: float = 0.0  ## one step: speed up of a leap that starts now, m/s
 var stun_left: float = 0.0
 
 
 func step(delta: float, sense: Sense) -> void:
 	telegraph = false
+	jump = 0.0
 	if stun_left > 0.0:
 		stun_left = maxf(stun_left - delta, 0.0)
 		wish = Vector3.ZERO

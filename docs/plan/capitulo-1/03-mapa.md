@@ -134,6 +134,8 @@ Enemigos de Z1:
 | T2 | Torreta | sobre pilar 2×2 de 5 de alto en `(114,·,74)` |
 | L1 | Ladrón | `(110,·,98)` |
 | L2 | Ladrón | `(124,·,34)` |
+| J1 | Saltarín | `(120,·,55)`, camino sur |
+| J2 | Saltarín | `(132,·,42)`, camino sur |
 | SE1 | Soldado élite | centro del claro marcado, suelta F1 |
 | Emboscada | L3, L4, L5 salen del suelo en `(120,·,86) (123,·,90) (119,·,92)`; S4, S5 en `(126,·,88) (118,·,96)` | Se activan al entrar a la caja `x 118..126, z 84..92` (camino norte) |
 
@@ -175,6 +177,9 @@ Enemigos de Z2:
 | S7 | Soldado | quieto en `(160,·,96)` |
 | T3 | Torreta | piso de la torre `(152,58)`, en un hueco del borde sur, `(154.5,·,62.5)` |
 | T4 | Torreta | piso de la torre `(186,68)`, en un hueco del borde norte, `(188.5,·,68.5)` |
+| J3 | Saltarín | `(168,·,36)` |
+| W1 | Gusano | `(166,·,62)`, junto al camino; el cuerpo hacia el sur (+z) |
+| W2 | Gusano | `(188,·,36)`, campo abierto cerca de U3 |
 | TE1 | Torreta élite | techo de la torre alta, `(158, 38, 28)`, suelta F2 |
 | A1 | Ave | ancla `(197, 28, 92)`. Se activa con la bandera `glider_unlocked` |
 | A2 | Ave | ancla `(170, 30, 50)` |

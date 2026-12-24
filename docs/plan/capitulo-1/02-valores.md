@@ -432,6 +432,8 @@ invencibilidad de `DASH_INVULN_EXTRA`. El golpe al suelo no necesita arma.
 | Ladrón | 2 | 7 hacia ti, 9 huyendo | roba 5 | 4 + lo robado | 10 m, sin cono |
 | Torreta | 4 | fija, gira 3 rad/s | 3 por bala | 5 | 20 m, línea de vista |
 | Ave | 2 | 6 patrulla, 16 en picada | 3 y te saca del planeador | 4 | 18 m, solo si estás en el aire > 0.6 s o planeando |
+| Saltarín | 2 | saltos de hasta 5 m | 2 | 4 | 14 m, línea de vista |
+| Gusano | 8 (1 por voxel) | 3 entero, hasta 5 con 2 voxels | 1 por cada 3 voxels (3 entero) | 1 por voxel | 14 m, línea de vista |
 | Soldado élite | 6 | igual | 4 | 10 + fragmento | igual |
 | Torreta élite | 8 | igual | 4 por bala | 10 + fragmento | igual |
 
@@ -449,6 +451,15 @@ Detalles:
 - **Ave:** vuela en círculo de 8 m de radio, 8 m sobre su ancla. Chilla 0.5 s y
   se lanza en picada hacia tu posición prevista a 0.3 s. Luego sube y espera
   2.5 s.
+- **Saltarín:** solo se mueve saltando. Se agacha 0.35 s (brilla), salta 2.2 m de
+  alto hacia ti y descansa 0.6 s. Hace daño en el aire, una vez por salto, y rebota.
+  Sube escalones de 2 bloques. Sin nadie cerca da saltitos alrededor de su origen.
+- **Gusano:** 8 voxels que siguen el camino de la cabeza. Cada punto de daño rompe
+  el voxel más cercano al golpe. Donde se rompe, se parte: cada pedazo de 2 o más
+  voxels es un gusano nuevo; uno de 1 voxel muere. Al de 2, cualquier golpe lo mata.
+  Serpentea hacia ti; a 3.5 m levanta la cabeza 0.5 s (brilla), embiste 0.35 s y
+  descansa 0.9 s. Solo la cabeza hace daño. Trepa paredes de hasta 3 m. Cuenta como
+  muerto cuando no queda ningún pedazo; al reaparecer tú, vuelve entero.
 - **Élite:** mismo comportamiento, avisos 20 % más cortos, cuerpo gris oscuro
   con el símbolo del Consejo (un círculo con un arco horizontal dentro) en una
   cara. El élite tiene 1.25× el tamaño.
@@ -481,6 +492,34 @@ el mundo, su máscara es 0 y vuela moviendo `global_position`):
 | `BULLET_SIZE` / `BULLET_COLOR` | 0.3 / `#ff9926` | cubo de la bala |
 | `DEATH_HEIGHT` | 0.3 | m sobre el centro de donde estalla el botín |
 | `WING_FLAP_SPEED` / `WING_FLAP_ANGLE` | 14 rad/s / 0.6 rad | aleteo del Ave |
+
+Agregado en T16:
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `HOPPER_HP` / `HOPPER_DAMAGE` / `HOPPER_LOOT` | 2 / 2 / 4 | |
+| `HOPPER_SIGHT` / `HOPPER_LOSE_SIGHT_TIME` | 14 m / 4 s | |
+| `HOPPER_HEIGHT` | 0.75 | m, alto del cuerpo |
+| `HOPPER_LEAP_HEIGHT` / `HOPPER_LEAP_RANGE` | 2.2 / 5 | m |
+| `HOPPER_CROUCH` / `HOPPER_REST` / `HOPPER_IDLE_REST` | 0.35 / 0.6 / 1.6 | s |
+| `HOPPER_IDLE_RADIUS` / `HOPPER_HIT_RADIUS` | 1.5 / 1.1 | m |
+| `HOPPER_MIN_AIR_TIME` | 0.1 | s antes de que el suelo cuente como aterrizaje |
+| `HOPPER_SQUASH` / `HOPPER_STRETCH` / `HOPPER_SCALE_SPEED` | 0.65 / 1.2 / 6 | escala del alto al agacharse y en el aire; 1/s |
+| `WORM_LENGTH` / `WORM_MIN_LENGTH` | 8 / 2 | voxels |
+| `WORM_SEGMENT` / `WORM_SPACING` | 0.55 / 0.6 | m, lado del voxel y distancia entre centros |
+| `WORM_SPEED` / `WORM_SMALL_SPEED` / `WORM_CRAWL_SCALE` | 3 / 5 / 0.5 | m/s entero y con 2 voxels; fracción en reposo |
+| `WORM_VOXELS_PER_DAMAGE` | 3 | hacia arriba: 8 → 3, 4 → 2, 2 → 1 |
+| `WORM_SIGHT` / `WORM_LOSE_SIGHT_TIME` / `WORM_CRAWL_RADIUS` | 14 m / 4 s / 2.5 m | |
+| `WORM_WEAVE_ANGLE` / `WORM_WEAVE_SPEED` | 0.7 rad / 4 rad/s | serpenteo |
+| `WORM_LUNGE_RANGE` / `WORM_REAR_TIME` | 3.5 m / 0.5 s | aviso antes de embestir |
+| `WORM_LUNGE_TIME` / `WORM_LUNGE_SPEED` / `WORM_REST` | 0.35 s / 10 m/s / 0.9 s | |
+| `WORM_HIT_RADIUS` | 1.0 | m desde la cabeza |
+| `WORM_CLIMB_SPEED` / `WORM_CLIMB_MAX` | 3 m/s / 3 m | |
+| `WORM_SPLIT_STUN` | 0.5 | s que tarda en reaccionar tras un corte |
+| `WORM_TRAIL_STEP` | 0.1 | m entre puntos del rastro |
+| `WORM_WAVE_HEIGHT` / `WORM_WAVE_SPEED` / `WORM_WAVE_STEP` | 0.18 m / 8 rad/s / 1.1 rad | onda del lomo |
+| `WORM_REAR_HEIGHT` / `WORM_REAR_VOXELS` | 0.6 m / 3 | cuánto y cuántos voxels se levantan |
+| `WORM_STRIPE_COLOR` / `EYE_COLOR` | `#b880f2` / `#ffd959` | voxels alternos; ojos de los dos |
 
 El aturdimiento al recibir daño es `SOLDIER_STUN` (0.3 s) para todos. El Ladrón
 enterrado no recibe daño. Si se entierra de nuevo, **conserva** lo robado (se suelta

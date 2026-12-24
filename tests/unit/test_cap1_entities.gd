@@ -54,6 +54,8 @@ func test_every_planned_id_exists() -> void:
 		"T": Vector2i(1, 4),
 		"L": Vector2i(1, 5),
 		"A": Vector2i(1, 4),
+		"J": Vector2i(1, 3),
+		"W": Vector2i(1, 2),
 		"U": Vector2i(1, 10),
 		"C": Vector2i(1, 4),
 	}
@@ -95,6 +97,20 @@ func test_ground_enemies_fit_and_stand_on_something() -> void:
 				for up: int in 2:
 					assert_false(grid.is_solid(cell + Vector3i.UP * up), str(enemy))
 		assert_true(supported, str(enemy))
+
+
+## The body of a worm starts in line behind the head, toward +Z.
+func test_worms_have_room_for_the_whole_body() -> void:
+	for enemy: Dictionary in _of_kind("enemy"):
+		if enemy["type"] != "worm":
+			continue
+		var pos: Vector3 = enemy["pos"]
+		for index: int in Cfg.Enemies.WORM_LENGTH:
+			var cell: Vector3i = Vector3i(
+				(pos + Vector3.BACK * index * Cfg.Enemies.WORM_SPACING).floor()
+			)
+			assert_true(grid.is_solid(cell + Vector3i.DOWN), str(enemy))
+			assert_false(grid.is_solid(cell), str(enemy))
 
 
 func test_checkpoints_have_ground_and_room_to_respawn() -> void:

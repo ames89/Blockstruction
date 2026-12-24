@@ -94,7 +94,9 @@ src/
   pickups/pickup_system.gd      # pickups en MultiMeshInstance3D
   enemies/
     enemy_base.gd
-    soldier.tscn  thief.tscn  turret.tscn  bird.tscn
+    soldier.tscn  thief.tscn  turret.tscn  bird.tscn  hopper.tscn  worm.tscn
+    worm_enemy.gd               # el gusano: cabeza + voxels que la siguen (T16)
+    worm_rules.gd  worm_trail.gd  # cortes y rastro (puras, T16)
   boss/collector.tscn
   gameplay/
     noise.gd  checkpoints.gd  triggers.gd  updrafts.gd  kill_volume.gd  map_fog.gd
