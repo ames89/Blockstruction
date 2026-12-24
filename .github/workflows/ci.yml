@@ -10,7 +10,37 @@ permissions:
   contents: read
 
 jobs:
+  # Says whether a PR touches anything besides docs (`docs/` and `*.md`).
+  # Outside PRs the answer is always yes.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # HEAD is the PR merged into its base, so HEAD^1 is the base.
+            # --no-renames also lists the old path of a moved file.
+            files="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+            echo "$files"
+            if [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then
+              code=false
+            fi
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  # `check` and `web` are required checks. Skip them with `if`, never with `paths` in
+  # `on:`: a skipped job counts as passed, but one that never starts blocks the PR.
+  # If `changes` fails, both still run.
   check:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,6 +56,7 @@ jobs:
   # Exports the web version on every PR too, so a change that breaks it shows up.
   web:
     needs: check
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
