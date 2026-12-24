@@ -23,11 +23,9 @@ jobs:
       - run: tools/check.sh
       - run: tools/test.sh
 
-  # Skipped on PRs. Keep the condition here, not in `on:`: `web` is a required check,
-  # and a skipped job counts as passed while a workflow that never runs blocks the PR.
+  # Exports the web version on every PR too, so a change that breaks it shows up.
   web:
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
