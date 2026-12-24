@@ -342,6 +342,7 @@ class Staff:
 	const AIM_LIFT: float = 0.25
 	const BLOCK_RAY_PITCH_MAX: float = deg_to_rad(45.0)
 	const ACTIVE_TIME: float = 0.12
+	const SWING_HOLD_MAX: float = 0.8  ## furthest point of the swing where a hit freezes it (T17)
 	const COOLDOWN: float = 0.25
 	const FINISHER_LOOT_MULT: float = 1.5
 
@@ -354,11 +355,39 @@ class Attack:
 	const POUND_DAMAGE: int = 2
 	const HITSTOP: float = 0.05
 	const FLASH_TIME: float = 0.08
+	## Added in T17: hits with a weapon in hand (staff, and the sword of T13).
+	const WEAPON_HITSTOP: float = 0.09  ## real s
+	const FINISHER_HITSTOP: float = 0.14  ## real s, when that hit kills
 	## Added in T07.
 	const STOMP_MIN_SPEED: float = 4.0  ## m/s of fall needed to stomp
 	const STOMP_BOUNCE: float = 8.0  ## m/s up after stomping an enemy
 	const CONTACT_REACH: float = 2.0  ## m between centers for a dash or a stomp to land
 	const POUND_HEIGHT_TOLERANCE: float = 2.0  ## m above or below the feet the pound reaches
+
+
+## Sparks where a weapon lands (T17). They run in real time, so they fly in the freeze.
+class HitBurst:
+	const COUNT_HIGH: int = 16
+	const COUNT_LOW: int = 10
+	const FINISHER_MULT: float = 1.75  ## more sparks and a bigger flash on a kill
+	const LIFETIME: float = 0.35  ## s
+	const MAX_STEP: float = 0.034  ## s, the most a single frame advances the sparks
+	const SPEED_MIN: float = 7.0  ## m/s
+	const SPEED_MAX: float = 15.0
+	const DRAG: float = 7.0  ## 1/s, how fast a spark loses its speed
+	const GRAVITY: float = 9.0  ## m/s²
+	const BACK_BIAS: float = 0.4  ## toward the player, so the target does not hide them
+	const UP_BIAS: float = 0.35
+	const SIZE: float = 0.2  ## m, side of a spark
+	const STRETCH: float = 3.0  ## length of a spark when it starts, in sides
+	const FLASH_SIZE: float = 0.5  ## m, side of the cube that flashes at the center
+	const FLASH_TIME: float = 0.1  ## s
+	const SURFACE_OFFSET: float = 0.4  ## m from the target's center toward the player
+	const SEED_OFFSET: int = 400
+	const FLASH_COLOR: Color = Color(1.0, 0.98, 0.85)
+	const COLORS: Array[Color] = [
+		Color(1.0, 1.0, 1.0), Color(1.0, 0.9, 0.35), Color(1.0, 0.5, 0.15)
+	]
 
 
 class Enemies:

@@ -341,3 +341,16 @@ Formato:
 - Consejo para el siguiente:
   - T13: los disparos y la explosión deben usar `contact_point` y pasar el punto de
     impacto a `take_hit`, para que el gusano se parta donde pegó la bala.
+
+## T17 — Pausa y chispas al golpear (2026-12-24)
+- Qué me costó: la pausa ya existía (0.05 s), pero casi no se notaba. Además
+  congelaba el bastón al inicio del barrido, lejos del enemigo. Ahora el barrido
+  avanza hasta el objetivo antes de congelarse.
+- Qué no decía el plan:
+  - Con `Engine.time_scale = 0` los pasos de física siguen corriendo, con `delta` 0.
+    Todo efecto que deba verse en la pausa necesita tiempo real (`WeaponBurst`).
+  - `HitStop.trigger(tree, segundos)`: una pausa más larga reemplaza a la activa; una
+    igual o más corta se ignora.
+- Consejo para el siguiente:
+  - T13: la espada solo tiene que llamar `_weapon_impact()` tras un `take_hit` que pegó.
+  - T11: `EventBus.weapon_hit(at, killed)` sirve para el sonido del impacto.

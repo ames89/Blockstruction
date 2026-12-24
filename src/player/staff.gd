@@ -35,6 +35,14 @@ static func in_sweep(offset: Vector3, forward: Vector3) -> bool:
 	return ahead.angle_to(flat) <= Cfg.Staff.ARC * 0.5 + Cfg.Staff.ARC_MARGIN
 
 
+## How far along the swing (0 = left side, 1 = right side) it crosses a target at
+## `offset`, with -Z as the direction of the swing. It never reaches the end, so the
+## staff is still seen swinging.
+static func swing_progress(offset: Vector3) -> float:
+	var yaw: float = Vector3.FORWARD.signed_angle_to(Vector3(offset.x, 0.0, offset.z), Vector3.UP)
+	return clampf(0.5 - yaw / Cfg.Staff.ARC, 0.0, Cfg.Staff.SWING_HOLD_MAX)
+
+
 ## Yaw offsets from the aim to look for blocks: center first, then both sides.
 static func sweep_angles() -> Array[float]:
 	var angles: Array[float] = [0.0]
