@@ -86,6 +86,7 @@ src/
     player.gd / .tscn           # CharacterBody3D + máquina de estados
     player_motor.gd             # reglas de movimiento (pura, recibe contactos)
     glider.gd  staff.gd  forms.gd
+    staff_combo.gd              # cómo se ve cada golpe de la cadena (pura, T18)
     player_view.gd              # esfera, cubitos pegados, alas, bastón
   camera/orbit_camera.gd / .tscn
   input/

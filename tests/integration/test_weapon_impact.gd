@@ -106,13 +106,17 @@ func test_the_freeze_shows_the_staff_on_the_target() -> void:
 	var soldier: EnemyBase = _soldier_ahead(arena)
 	var player: PlayerBody = arena.get_node("Player") as PlayerBody
 	var staff: Node3D = player.find_child("StaffCubes", true, false) as Node3D
-	input.attack_pressed = true
-	await wait_until(func() -> bool: return Engine.time_scale == 0.0, 2.0)
-	var points: Vector3 = staff.global_basis.x
-	var to_enemy: Vector3 = soldier.global_position - player.global_position
-	var apart: float = Vector2(points.x, points.z).angle_to(Vector2(to_enemy.x, to_enemy.z))
-	# One step of the swing may pass before the freeze.
-	assert_lt(absf(apart), Cfg.Staff.ARC / (Cfg.Staff.ACTIVE_TIME * 60.0) + 0.05)
+	soldier.hp = 99
+	for swing: int in 3:
+		input.attack_pressed = true
+		await wait_until(func() -> bool: return Engine.time_scale == 0.0, 2.0)
+		var points: Vector3 = staff.global_basis.x
+		var to_enemy: Vector3 = soldier.global_position - player.global_position
+		var apart: float = Vector2(points.x, points.z).angle_to(Vector2(to_enemy.x, to_enemy.z))
+		# One step of the swing may pass before the freeze.
+		assert_lt(absf(apart), Cfg.Staff.ARC / (Cfg.Staff.ACTIVE_TIME * 60.0) + 0.05)
+		assert_eq(is_zero_approx(points.y), swing == 0, "only the first swing is flat")
+		await wait_until(func() -> bool: return player.staff.cooldown <= 0.0, 2.0)
 
 
 func test_the_worm_and_the_hopper_spark_where_they_are_hit() -> void:
