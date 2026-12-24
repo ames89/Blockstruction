@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   # Says whether a PR touches anything besides docs (`docs/` and `*.md`).
-  # Outside PRs the answer is always yes.
   changes:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -24,23 +24,22 @@ jobs:
       - id: diff
         run: |
           code=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # HEAD is the PR merged into its base, so HEAD^1 is the base.
-            # --no-renames also lists the old path of a moved file.
-            files="$(git diff --name-only --no-renames HEAD^1 HEAD)"
-            echo "$files"
-            if [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then
-              code=false
-            fi
+          # HEAD is the PR merged into its base, so HEAD^1 is the base.
+          # --no-renames also lists the old path of a moved file.
+          files="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+          echo "$files"
+          if [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then
+            code=false
           fi
           echo "code=$code" | tee -a "$GITHUB_OUTPUT"
 
   # `check` and `web` are required checks. Skip them with `if`, never with `paths` in
   # `on:`: a skipped job counts as passed, but one that never starts blocks the PR.
   # If `changes` fails, both still run.
+  # Pushes to main skip `check`: the PR already ran it, up to date with main.
   check:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -56,7 +55,7 @@ jobs:
   # Exports the web version on every PR too, so a change that breaks it shows up.
   web:
     needs: check
-    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.check.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,7 +73,8 @@ jobs:
   # Publishes to https://ames89.github.io/Blockstruction/
   deploy:
     needs: web
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Without !cancelled(), a skipped `check` would skip this job too.
+    if: ${{ !cancelled() && needs.web.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
