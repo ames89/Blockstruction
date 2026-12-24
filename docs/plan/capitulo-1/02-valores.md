@@ -558,14 +558,24 @@ Agregado en T20 (extremidades del Soldado):
 | `LIMB_PUSH` / `LIMB_LIFT` / `LIMB_SPIN` | 3.5 m/s / 4 m/s / 8 rad/s | cómo sale volando el pedazo |
 | `LIMB_LIFETIME` / `LIMB_SHRINK_TIME` | 4 / 0.5 | s que se ve el pedazo; s que tarda en encogerse al final |
 
-Agregado en T22 (ataque del Soldado sin el brazo del arma; solo visual, el golpe no cambia):
+Agregado en T22 (ataque del Soldado sin piernas o sin el brazo del arma; solo visual, el golpe no cambia):
 
 | Constante | Valor | Nota |
 |---|---|---|
 | `BUTT_WINDUP` | 0.3 rad | se echa atrás durante el aviso |
 | `BUTT_ANGLE` / `BUTT_FALL_ANGLE` | 0.8 rad / 90° | cuánto cae hacia adelante con piernas; sin piernas cae de cara |
-| `BUTT_FALL_SPEED` / `BUTT_RISE_SPEED` | 11 / 2.5 rad/s | caída y levantada |
+| `BUTT_FALL_SPEED` / `BUTT_RISE_SPEED` | 13 / 2.5 rad/s | caída y levantada |
 | `BUTT_RISE_TIME` | 0.8 s | antes de terminar el descanso, cuando empieza a levantarse |
+
+Agregado en T23 (golpe del Soldado; solo visual). Cada pose es (brazos hacia adelante,
+giro del bastón en la mano), en rad:
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `SWING_WINDUP` | (2.6, -2.1) | aviso: brazos arriba |
+| `SWING_HIT` | (0.9, -3.05) | golpe: bastón abajo, donde está la esfera |
+| `SWING_FALL` | (3.4, -3.4) | sin piernas: brazos estirados al caer |
+| `SWING_SPEED` / `SWING_REST_SPEED` | 16 / 5 rad/s | golpe y vuelta a su lugar |
 
 Agregado en T21. Fracción que conserva cada enemigo **sin ninguna** parte; con algunas,
 queda en proporción:

@@ -65,6 +65,9 @@ func test_without_the_weapon_arm_it_attacks_by_falling() -> void:
 	assert_eq(body.attack_pitch(brain), 0.0, "with the staff it stays up")
 	body.cut(HIGH_FRONT, 1)
 	assert_eq(body.attack_pitch(brain), Cfg.Enemies.BUTT_ANGLE)
+	var legless: SoldierBody = SoldierBody.new()
+	legless.cut(LOW_FRONT, 2)
+	assert_eq(legless.attack_pitch(brain), Cfg.Enemies.BUTT_FALL_ANGLE, "also with the staff")
 	body.cut(LOW_FRONT, 2)
 	assert_eq(body.attack_pitch(brain), Cfg.Enemies.BUTT_FALL_ANGLE, "flat without legs")
 	brain.striking = false
@@ -72,3 +75,15 @@ func test_without_the_weapon_arm_it_attacks_by_falling() -> void:
 	assert_eq(body.attack_pitch(brain), -Cfg.Enemies.BUTT_WINDUP, "warns leaning back")
 	brain.telegraph = false
 	assert_eq(body.attack_pitch(brain), 0.0, "gets up")
+
+
+func test_the_arms_rise_as_a_warning_and_come_down_to_hit() -> void:
+	var brain: SoldierBrain = SoldierBrain.new()
+	assert_eq(body.attack_pose(brain), Vector2.ZERO)
+	brain.telegraph = true
+	assert_eq(body.attack_pose(brain), Cfg.Enemies.SWING_WINDUP)
+	brain.telegraph = false
+	brain.striking = true
+	assert_eq(body.attack_pose(brain), Cfg.Enemies.SWING_HIT)
+	body.cut(LOW_FRONT, 2)
+	assert_eq(body.attack_pose(brain), Cfg.Enemies.SWING_FALL)

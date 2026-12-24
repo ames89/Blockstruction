@@ -379,3 +379,7 @@ Formato:
 ## T22 — Ataque del Soldado sin brazos (2026-12-24)
 - Qué me costó: girar el modelo por su centro lo hunde en el suelo. Gira sobre su borde
   delantero (`SoldierBody.tip`).
+
+## T23 — Animar el golpe del Soldado (2026-12-24)
+- Qué no decía el plan: probar una animación solo con el élite engaña. El Soldado normal
+  tiene 3 de vida y pierde como máximo 2 partes; revisa también ese caso.
