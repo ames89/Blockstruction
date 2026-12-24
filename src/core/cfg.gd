@@ -556,6 +556,18 @@ class Enemies:
 	const LIMB_SPIN: float = 8.0  ## rad/s, at most on each axis
 	const LIMB_LIFETIME: float = 4.0  ## s a cut limb is seen
 	const LIMB_SHRINK_TIME: float = 0.5  ## s it takes to shrink away at the end
+	## Added in T22: the soldier without its weapon arm drops on you.
+	const BUTT_WINDUP: float = 0.3  ## rad it leans back as a warning, without the weapon arm
+	const BUTT_ANGLE: float = 0.8  ## rad it tips forward to hit, with legs
+	const BUTT_FALL_ANGLE: float = deg_to_rad(90.0)  ## the same without legs: flat on its face
+	const BUTT_FALL_SPEED: float = 11.0  ## rad/s, so it lands within the strike
+	const BUTT_RISE_SPEED: float = 2.5  ## rad/s, getting up
+	const BUTT_RISE_TIME: float = 0.8  ## s before the end of its rest when it starts to get up
+	## Added in T21: how well the others work without any limb. With some left, in between.
+	const THIEF_NO_HANDS_SCALE: float = 0.2  ## of what it steals: 5, 3 with one hand, 1
+	const TURRET_NO_BARREL_SCALE: float = 0.4  ## of the bullet speed; the barrel has 3 cubes
+	const BIRD_NO_WINGS_SCALE: float = 0.3  ## of its speed; 0.65 with one wing
+	const HOPPER_NO_LEGS_SCALE: float = 0.2  ## of its leap; 0.6 with one leg
 
 
 class Boss:

@@ -52,8 +52,23 @@ func test_only_hand_weapons_cut() -> void:
 func test_the_brain_walks_at_the_scaled_speed() -> void:
 	var brain: SoldierBrain = SoldierBrain.new()
 	brain.set_patrol(Vector3.ZERO, Vector3(6, 0, 0))
-	brain.speed_scale = 0.5
+	brain.limb_scale = 0.5
 	var sense: EnemyBrain.Sense = EnemyBrain.Sense.new()
 	sense.target_alive = false
 	brain.step(0.016, sense)
 	assert_almost_eq(brain.wish.length(), Cfg.Enemies.SOLDIER_PATROL_SPEED * 0.5, 0.01)
+
+
+func test_without_the_weapon_arm_it_attacks_by_falling() -> void:
+	var brain: SoldierBrain = SoldierBrain.new()
+	brain.striking = true
+	assert_eq(body.attack_pitch(brain), 0.0, "with the staff it stays up")
+	body.cut(HIGH_FRONT, 1)
+	assert_eq(body.attack_pitch(brain), Cfg.Enemies.BUTT_ANGLE)
+	body.cut(LOW_FRONT, 2)
+	assert_eq(body.attack_pitch(brain), Cfg.Enemies.BUTT_FALL_ANGLE, "flat without legs")
+	brain.striking = false
+	brain.telegraph = true
+	assert_eq(body.attack_pitch(brain), -Cfg.Enemies.BUTT_WINDUP, "warns leaning back")
+	brain.telegraph = false
+	assert_eq(body.attack_pitch(brain), 0.0, "gets up")

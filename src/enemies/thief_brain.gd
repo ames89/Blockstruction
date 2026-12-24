@@ -27,6 +27,11 @@ func state_name() -> String:
 	return State.keys()[state]
 
 
+## Voxels it can hold in the hands it has left.
+func steal_amount() -> int:
+	return roundi(Cfg.Enemies.THIEF_STEAL * limb_scale)
+
+
 ## The node reports how many voxels the player really lost.
 func on_stolen(amount: int) -> void:
 	stolen += amount
@@ -47,7 +52,7 @@ func _think(delta: float, s: Sense) -> void:
 			face = flat_dir(s.self_pos, s.target_pos)
 			wish = face * Cfg.Enemies.THIEF_CHASE_SPEED
 			if s.target_alive and s.target_vulnerable and dist <= Cfg.Enemies.THIEF_TOUCH_RADIUS:
-				steal_request = mini(Cfg.Enemies.THIEF_STEAL, s.target_voxels)
+				steal_request = mini(steal_amount(), s.target_voxels)
 		State.FLEE:
 			face = flat_dir(s.target_pos, s.self_pos)
 			wish = face * Cfg.Enemies.THIEF_FLEE_SPEED

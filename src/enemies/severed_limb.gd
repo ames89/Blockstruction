@@ -1,32 +1,30 @@
 class_name SeveredLimb
 extends RigidBody3D
-## A limb cut from a soldier: it flies off, lies on the floor and shrinks away. It
+## A limb cut from an enemy: it flies off, lies on the floor and shrinks away. It
 ## is only seen: nobody collides with it and it gives no voxels.
 
-var _model: Node3D = null
+var _model: MultiMeshInstance3D = null
 var _size: Vector3 = Vector3.ONE
 var _age: float = 0.0
 
 
-## `place` is where the limb was, with the scale of its body.
+## Copies `source` where it is now, with the scale of its body.
 static func spawn(
-	parent: Node,
-	part: SoldierBody.Part,
-	place: Transform3D,
-	material: StandardMaterial3D,
-	away: Vector3,
-	rng: Rng
+	parent: Node, source: MultiMeshInstance3D, material: StandardMaterial3D, away: Vector3, rng: Rng
 ) -> SeveredLimb:
 	var limb: SeveredLimb = SeveredLimb.new()
+	var place: Transform3D = source.global_transform
 	var own: StandardMaterial3D = material.duplicate() as StandardMaterial3D
 	own.emission_enabled = false  # the flash of the hit stays on the body
 	limb._size = place.basis.get_scale()
-	limb._model = EnemyModel.soldier_limb(part, own)
-	limb._model.position = Vector3.ZERO
-	limb._model.scale = limb._size
+	limb._model = source.duplicate() as MultiMeshInstance3D
+	limb._model.material_override = own
+	for held: Node in limb._model.get_children():
+		(held as GeometryInstance3D).material_override = own
+	limb._model.transform = Transform3D(Basis.from_scale(limb._size), Vector3.ZERO)
 	limb.add_child(limb._model)
 	var box: BoxShape3D = BoxShape3D.new()
-	box.size = Vector3(SoldierBody.CELLS[part]) * Cfg.Enemies.CUBE_SIZE * limb._size
+	box.size = source.multimesh.custom_aabb.size * limb._size
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.shape = box
 	limb.add_child(shape)
