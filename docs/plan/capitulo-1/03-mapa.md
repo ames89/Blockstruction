@@ -140,7 +140,7 @@ Enemigos de Z1:
 | Emboscada | L3, L4, L5 salen del suelo en `(120,·,86) (123,·,90) (119,·,92)`; S4, S5 en `(126,·,88) (118,·,96)` | Se activan al entrar a la caja `x 118..126, z 84..92` (camino norte) |
 
 Armas de Z1 (ver «Armas del capítulo»): el bastón en la terminal, la pistola en
-`(104, 20, 45.5)` y la espada, que suelta SE1.
+`(104, 20.5, 45.5)` y la espada, que suelta SE1.
 
 Disparadores de Z1: E03 al entrar a `x ≥ 68`; E04 a 18 m de la terminal; E07 al
 entrar en radio 6 de `(116, 64)`; E08 al morir el último de la emboscada.
@@ -188,7 +188,7 @@ Enemigos de Z2:
 | A2 | Ave | ancla `(170, 30, 50)` |
 | A3 | Ave | ancla `(196, 30, 60)` |
 
-Armas de Z2 (ver «Armas del capítulo»): la escopeta en `(156.5, 17, 80.5)` y la
+Armas de Z2 (ver «Armas del capítulo»): la escopeta en `(156.5, 17.5, 80.5)` y la
 bazuca, que suelta TE1.
 
 Disparadores de Z2: E10 al entrar a `x ≥ 140`; E11 a 20 m de Brisa; E14 en CP4.
@@ -227,8 +227,8 @@ Arena del jefe:
 - Al entrar en `r < 15` se cierra la entrada oeste (Basalt) y empieza la pelea. La
   puerta este (RuinMetal) está cerrada desde el inicio. Al ganar se abren las dos.
   Las celdas las da `BuildCap1.arena_door(este)`.
-- La bazuca no rompe el piso: los bloques con `r ≤ 17` y `y ≤ 25` solo sueltan
-  chispa con una explosión. El golpe al suelo y el bastón siguen igual (T19).
+- La bazuca no rompe la arena: los bloques con `r ≤ 17` (piso, pilares y escalones)
+  solo sueltan chispa con una explosión. Sin pilares no se alcanza N2. El golpe al suelo y el bastón siguen igual (T19).
 
 ## Puntos de control
 
@@ -249,9 +249,9 @@ una de otra, porque sirven para defenderse. Las coloca T19.
 | Orden | Arma | Dónde | Por qué ahí |
 |---|---|---|---|
 | 1 | Bastón | Terminal del Puesto 7, `(87.5, 20, 35.5)` | Primera arma, de cerca |
-| 2 | Pistola | Caja en el camino, `(104, 20, 45.5)`, a unos 19 m de la terminal | La cuida S1, que se vence con el bastón. T1, sobre su pilar, sirve para estrenarla |
+| 2 | Pistola | Caja en el camino, `(104, 20.5, 45.5)`, a unos 19 m de la terminal | La cuida S1, que se vence con el bastón. T1, sobre su pilar, sirve para estrenarla |
 | 3 | Espada | La suelta SE1 en el claro marcado | Premio opcional por explorar |
-| 4 | Escopeta | Caja en la trinchera sur, `(156.5, 17, 80.5)`, antes del hangar | Lugar estrecho: pega fuerte de cerca |
+| 4 | Escopeta | Caja en la trinchera sur, `(156.5, 17.5, 80.5)`, antes del hangar | Lugar estrecho: pega fuerte de cerca |
 | 5 | Bazuca | La suelta TE1 en el techo de la torre alta | Pide saber planear (U2) y llega antes del jefe |
 
 La espada y la bazuca son opcionales: el Colector se puede vencer sin ellas.

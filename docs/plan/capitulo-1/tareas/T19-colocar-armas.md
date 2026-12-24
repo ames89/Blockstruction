@@ -20,10 +20,10 @@ desde el principio del bosque.
    No arma nada sola ni gasta voxels.
 3. **Élites.** Al morir sueltan el arma junto al fragmento, a 1 m uno del otro.
 4. **Guardado.** Con la bandera activa, el arma no se crea. Si el élite está en
-   `Game.dead_enemies` y falta su bandera, el arma aparece donde nace el élite (igual
-   que el fragmento en T09c).
-5. **Piso de la arena.** Una explosión no daña los bloques con `r ≤ 17` y `y ≤ 25`
-   desde el centro de la arena; solo sueltan chispa. `explosion_rules.gd` recibe la
+   `Game.dead_enemies` y falta su bandera, el arma aparece donde nace el élite, a 1 m
+   del fragmento (T09c) para que no se solapen.
+5. **Arena.** Una explosión no daña los bloques con `r ≤ 17` desde el centro de la
+   arena (piso, pilares y escalones); solo sueltan chispa. `explosion_rules.gd` recibe la
    zona protegida como dato: la regla es pura y no conoce el nivel.
 
 ## Criterios de aceptación
@@ -35,8 +35,8 @@ desde el principio del bosque.
       F2. Las dos cosas se pueden recoger.
 - [ ] Integración: matar a SE1, guardar sin recoger la espada y cargar: la espada
       está en el nivel. Recogida, no vuelve a salir.
-- [ ] Integración: un cohete en el disco y otro en el anillo de la arena no rompen
-      ningún bloque del piso; fuera de la arena, el mismo cohete sí rompe Sand.
+- [ ] Integración: un cohete en el disco, otro en el anillo y otro en un pilar de la
+      arena no rompen ningún bloque; fuera de la arena, el mismo cohete sí rompe Sand.
 - [ ] Integración: de CP1 a la pistola se llega con el bastón y los voxels del Puesto
       7, sin consola.
 

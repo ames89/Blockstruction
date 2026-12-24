@@ -386,7 +386,7 @@ Reglas comunes:
 - Un proyectil se destruye al tocar un bloque, un enemigo o su fin de vida. Un
   disparo del jugador destruye las balas de Torreta que cruza.
 - Las armas de fuego no minan bloques, salvo la bazuca (`BAZOOKA_BLOCK_HITS`).
-- La bazuca no daña el piso de la arena del jefe (ver `03-mapa.md`, T19).
+- La bazuca no daña el piso ni los pilares de la arena del jefe (ver `03-mapa.md`, T19).
 
 ## ATTACK — ataques sin arma
 
