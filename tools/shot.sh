@@ -13,6 +13,7 @@ shift 2
 cd "$(dirname "$0")/.."
 source tools/godot_path.sh
 godot="$(godot_path)"
+import_if_needed "$godot"
 
 rm -f "$out"
 set -- "$godot" --path . --rendering-driver opengl3 --audio-driver Dummy \

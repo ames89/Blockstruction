@@ -91,6 +91,8 @@ pip install "gdtoolkit==4.*"
 
 Antes de la primera prueba en una copia nueva del repo, importa el proyecto una
 vez: `tools/test.sh` lo hace solo.
+`tools/play.sh` y `tools/shot.sh` también lo hacen, solo si algo cambió desde la
+última vez (por ejemplo, tras un `git pull`).
 
 ## Comandos (existen desde T00)
 
