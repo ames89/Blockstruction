@@ -394,7 +394,9 @@ func _fire(player: PlayerBody) -> void:
 	var bullet: TurretBullet = TurretBullet.new()
 	bullet.damage = _damage()
 	bullet.velocity = (
-		(player.global_position - muzzle).normalized() * Cfg.Enemies.TURRET_BULLET_SPEED
+		(player.global_position - muzzle).normalized()
+		* Cfg.Enemies.TURRET_BULLET_SPEED
+		* turret.limb_scale
 	)
 	get_parent().add_child(bullet)
 	bullet.global_position = muzzle

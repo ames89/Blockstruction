@@ -368,3 +368,10 @@ Formato:
 - Consejo para el siguiente:
   - T13: la espada corta sola si llama `take_hit(daño, "sword", posición_del_jugador)`.
   - Para otro enemigo: una clase pura como `SoldierBody` y `_parts.limbs` en el modelo.
+
+## T21 — Los demás enemigos pierden partes (2026-12-24)
+- Qué no decía el plan: el Ladrón, el Ave y el Saltarín tienen 2 de vida, así que con el
+  bastón pierden una sola parte antes de morir.
+- Consejo para el siguiente: un enemigo nuevo que pierda partes usa `LimbedEnemy`: agrega
+  sus lugares en `LimbSet`, llena `_parts.limbs` en `EnemyModel` y lee `limb_scale` en su
+  cerebro.

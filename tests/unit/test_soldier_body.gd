@@ -52,7 +52,7 @@ func test_only_hand_weapons_cut() -> void:
 func test_the_brain_walks_at_the_scaled_speed() -> void:
 	var brain: SoldierBrain = SoldierBrain.new()
 	brain.set_patrol(Vector3.ZERO, Vector3(6, 0, 0))
-	brain.speed_scale = 0.5
+	brain.limb_scale = 0.5
 	var sense: EnemyBrain.Sense = EnemyBrain.Sense.new()
 	sense.target_alive = false
 	brain.step(0.016, sense)

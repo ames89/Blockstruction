@@ -75,7 +75,7 @@ func _think(delta: float, s: Sense) -> void:
 				diving = false
 				_start_hover()
 			else:
-				wish = to_target.normalized() * Cfg.Enemies.BIRD_DIVE_SPEED
+				wish = to_target.normalized() * Cfg.Enemies.BIRD_DIVE_SPEED * limb_scale
 				face = flat_dir(s.self_pos, dive_target)
 		State.HOVER:
 			_timer -= delta
@@ -115,7 +115,7 @@ func _fly_circle(s: Sense) -> void:
 		+ Vector3.UP * Cfg.Enemies.BIRD_CIRCLE_HEIGHT
 	)
 	var pull: Vector3 = (circle_point - s.self_pos) * Cfg.Enemies.BIRD_CIRCLE_PULL
-	wish = (tangent * Cfg.Enemies.BIRD_PATROL_SPEED + pull).limit_length(
-		Cfg.Enemies.BIRD_PATROL_SPEED
+	wish = (tangent * Cfg.Enemies.BIRD_PATROL_SPEED * limb_scale + pull).limit_length(
+		Cfg.Enemies.BIRD_PATROL_SPEED * limb_scale
 	)
 	face = flat(wish).normalized() if flat(wish).length_squared() > 0.000001 else Vector3.ZERO

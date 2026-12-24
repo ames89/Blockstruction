@@ -556,6 +556,11 @@ class Enemies:
 	const LIMB_SPIN: float = 8.0  ## rad/s, at most on each axis
 	const LIMB_LIFETIME: float = 4.0  ## s a cut limb is seen
 	const LIMB_SHRINK_TIME: float = 0.5  ## s it takes to shrink away at the end
+	## Added in T21: how well the others work without any limb. With some left, in between.
+	const THIEF_NO_HANDS_SCALE: float = 0.2  ## of what it steals: 5, 3 with one hand, 1
+	const TURRET_NO_BARREL_SCALE: float = 0.4  ## of the bullet speed; the barrel has 3 cubes
+	const BIRD_NO_WINGS_SCALE: float = 0.3  ## of its speed; 0.65 with one wing
+	const HOPPER_NO_LEGS_SCALE: float = 0.2  ## of its leap; 0.6 with one leg
 
 
 class Boss:

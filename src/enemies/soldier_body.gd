@@ -1,47 +1,27 @@
 class_name SoldierBody
-extends RefCounted
-## Which limbs a soldier still has and what losing them costs (pure).
+extends LimbSet
+## The limbs of a soldier and what losing them costs (pure).
 
 enum Part { LEFT_LEG, RIGHT_LEG, WEAPON_ARM, FREE_ARM }
 
-const LEGS: Array[Part] = [Part.LEFT_LEG, Part.RIGHT_LEG]
+const LEGS: Array[int] = [Part.LEFT_LEG, Part.RIGHT_LEG]
 ## Size in cubes and center in meters, from the center of the whole body.
-const CELLS: Dictionary[Part, Vector3i] = {
+const CELLS: Dictionary[int, Vector3i] = {
 	Part.LEFT_LEG: Vector3i(1, 2, 1),
 	Part.RIGHT_LEG: Vector3i(1, 2, 1),
 	Part.WEAPON_ARM: Vector3i(1, 3, 1),
 	Part.FREE_ARM: Vector3i(1, 3, 1),
 }
-const CENTERS: Dictionary[Part, Vector3] = {
+const CENTERS: Dictionary[int, Vector3] = {
 	Part.LEFT_LEG: Vector3(-1.0, -3.0, 0.0) * Cfg.Enemies.CUBE_SIZE,
 	Part.RIGHT_LEG: Vector3(1.0, -3.0, 0.0) * Cfg.Enemies.CUBE_SIZE,
 	Part.WEAPON_ARM: Vector3(2.0, 0.5, 0.0) * Cfg.Enemies.CUBE_SIZE,
 	Part.FREE_ARM: Vector3(-2.0, 0.5, 0.0) * Cfg.Enemies.CUBE_SIZE,
 }
 
-var _lost: Array[Part] = []
 
-
-func has(part: Part) -> bool:
-	return not _lost.has(part)
-
-
-## Cuts the `count` limbs closest to `from` (same space as CENTERS), closest first.
-func cut(from: Vector3, count: int) -> Array[Part]:
-	var gone: Array[Part] = []
-	for _i: int in count:
-		var closest: int = -1
-		var best: float = INF
-		for part: Part in CENTERS:
-			var distance: float = CENTERS[part].distance_to(from)
-			if has(part) and distance < best:
-				best = distance
-				closest = part
-		if closest < 0:
-			break
-		_lost.append(closest as Part)
-		gone.append(closest as Part)
-	return gone
+func _init() -> void:
+	super(CENTERS)
 
 
 func legs() -> int:

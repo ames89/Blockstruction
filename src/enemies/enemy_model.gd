@@ -17,7 +17,7 @@ class Parts:
 	var barrel: Node3D = null  ## turret: turns with the aim
 	var wing_left: Node3D = null  ## bird
 	var wing_right: Node3D = null  ## bird
-	var limbs: Dictionary[SoldierBody.Part, Node3D] = {}  ## soldier: what can be cut
+	var limbs: Dictionary[int, MultiMeshInstance3D] = {}  ## what can be cut, by its number
 
 
 static func build(type: int, elite: bool, material: Material) -> Parts:
@@ -52,6 +52,7 @@ static func cube_block(cells: Vector3i, center: Vector3, material: Material) -> 
 	multi.mesh = box
 	multi.instance_count = cells.x * cells.y * cells.z
 	var half: Vector3 = Vector3(cells) * size * 0.5
+	multi.custom_aabb = AABB(-half, half * 2.0)  # also the size of a cut limb
 	var index: int = 0
 	for x: int in cells.x:
 		for y: int in cells.y:
@@ -69,15 +70,17 @@ static func cube_block(cells: Vector3i, center: Vector3, material: Material) -> 
 static func _soldier(parts: Parts, material: Material) -> void:
 	parts.root.add_child(cube_block(Vector3i(3, 4, 2), Vector3(0, 0, 0), material))
 	parts.root.add_child(cube_block(Vector3i(2, 2, 2), Vector3(0, 0.75, 0), material))
-	for part: SoldierBody.Part in SoldierBody.CENTERS:
+	for part: int in SoldierBody.CENTERS:
 		parts.limbs[part] = soldier_limb(part, material)
 		parts.root.add_child(parts.limbs[part])
 
 
 ## One limb, in its place on the body. The weapon arm holds the staff: 4 cubes
 ## pointing up.
-static func soldier_limb(part: SoldierBody.Part, material: Material) -> Node3D:
-	var limb: Node3D = cube_block(SoldierBody.CELLS[part], SoldierBody.CENTERS[part], material)
+static func soldier_limb(part: int, material: Material) -> MultiMeshInstance3D:
+	var limb: MultiMeshInstance3D = cube_block(
+		SoldierBody.CELLS[part], SoldierBody.CENTERS[part], material
+	)
 	if part == SoldierBody.Part.WEAPON_ARM:
 		var staff_at: Vector3 = Vector3(0.6, 0.5, -0.3) - SoldierBody.CENTERS[part]
 		limb.add_child(cube_block(Vector3i(1, 4, 1), staff_at, material))
@@ -85,21 +88,22 @@ static func soldier_limb(part: SoldierBody.Part, material: Material) -> Node3D:
 
 
 static func _thief(parts: Parts, material: Material) -> void:
-	var c: float = Cfg.Enemies.CUBE_SIZE
 	parts.root.add_child(cube_block(Vector3i(4, 3, 4), Vector3.ZERO, material))
 	# Long hands reaching forward.
-	parts.root.add_child(cube_block(Vector3i(1, 1, 4), Vector3(-c * 2.5, 0, -c * 3.5), material))
-	parts.root.add_child(cube_block(Vector3i(1, 1, 4), Vector3(c * 2.5, 0, -c * 3.5), material))
+	for part: int in LimbSet.HANDS:
+		parts.limbs[part] = cube_block(Vector3i(1, 1, 4), LimbSet.HANDS[part], material)
+		parts.root.add_child(parts.limbs[part])
 
 
 static func _turret(parts: Parts, material: Material) -> void:
-	var c: float = Cfg.Enemies.CUBE_SIZE
 	parts.root.add_child(cube_block(Vector3i(3, 1, 3), Vector3(0, -0.375, 0), material))
 	parts.root.add_child(cube_block(Vector3i(1, 2, 1), Vector3(0, 0.0, 0), material))
 	parts.barrel = Node3D.new()
 	parts.barrel.name = "Barrel"
 	parts.barrel.position = Vector3(0, 0.4, 0)
-	parts.barrel.add_child(cube_block(Vector3i(1, 1, 3), Vector3(0, 0, -c * 1.5), material))
+	for part: int in LimbSet.BARREL:
+		parts.limbs[part] = cube_block(Vector3i.ONE, LimbSet.BARREL[part], material)
+		parts.barrel.add_child(parts.limbs[part])
 	parts.root.add_child(parts.barrel)
 
 
@@ -109,23 +113,25 @@ static func _bird(parts: Parts, material: Material) -> void:
 	parts.wing_left = Node3D.new()
 	parts.wing_left.name = "WingLeft"
 	parts.wing_left.position = Vector3(-c, 0.0, 0.0)
-	parts.wing_left.add_child(cube_block(Vector3i(4, 1, 1), Vector3(-c * 2.0, 0, 0), material))
+	parts.limbs[0] = cube_block(Vector3i(4, 1, 1), Vector3(-c * 2.0, 0, 0), material)
+	parts.wing_left.add_child(parts.limbs[0])
 	parts.root.add_child(parts.wing_left)
 	parts.wing_right = Node3D.new()
 	parts.wing_right.name = "WingRight"
 	parts.wing_right.position = Vector3(c, 0.0, 0.0)
-	parts.wing_right.add_child(cube_block(Vector3i(4, 1, 1), Vector3(c * 2.0, 0, 0), material))
+	parts.limbs[1] = cube_block(Vector3i(4, 1, 1), Vector3(c * 2.0, 0, 0), material)
+	parts.wing_right.add_child(parts.limbs[1])
 	parts.root.add_child(parts.wing_right)
 
 
 static func _hopper(parts: Parts, material: Material) -> void:
 	var c: float = Cfg.Enemies.CUBE_SIZE
 	parts.root.add_child(cube_block(Vector3i(4, 2, 3), Vector3(0, c * 0.5, 0), material))
+	for part: int in LimbSet.TOAD_LEGS:
+		parts.limbs[part] = cube_block(Vector3i(1, 2, 2), LimbSet.TOAD_LEGS[part], material)
+		parts.root.add_child(parts.limbs[part])
 	for side: float in [-1.0, 1.0]:
-		# Folded back leg, front foot and bulging eye.
-		parts.root.add_child(
-			cube_block(Vector3i(1, 2, 2), Vector3(side * c * 2.5, -c * 0.5, c), material)
-		)
+		# Front foot and bulging eye.
 		parts.root.add_child(
 			cube_block(Vector3i(1, 1, 1), Vector3(side * c * 1.5, -c, -c), material)
 		)

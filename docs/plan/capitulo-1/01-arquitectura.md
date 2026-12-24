@@ -99,7 +99,8 @@ src/
     soldier.tscn  thief.tscn  turret.tscn  bird.tscn  hopper.tscn  worm.tscn
     worm_enemy.gd               # el gusano: cabeza + voxels que la siguen (T16)
     worm_rules.gd  worm_trail.gd  # cortes y rastro (puras, T16)
-    soldier_enemy.gd  soldier_body.gd  severed_limb.gd  # extremidades que se cortan (T20); body es pura
+    limbed_enemy.gd  limb_set.gd  severed_limb.gd  # partes que se cortan (T20, T21); limb_set es pura
+    soldier_enemy.gd  soldier_body.gd  # lo propio del Soldado; body es pura
   boss/collector.tscn
   gameplay/
     noise.gd  checkpoints.gd  triggers.gd  updrafts.gd  kill_volume.gd  map_fog.gd

@@ -57,7 +57,7 @@ func test_the_staff_cuts_legs_from_the_floor() -> void:
 	assert_eq(_limbs(arena).size(), 1)
 	soldier.take_hit(1, "staff", floor_at)
 	assert_eq(soldier.body.legs(), 0)
-	assert_eq((soldier.brain as SoldierBrain).speed_scale, Cfg.Enemies.SOLDIER_CRAWL_SCALE)
+	assert_eq(soldier.brain.limb_scale, Cfg.Enemies.SOLDIER_CRAWL_SCALE)
 	assert_eq(soldier.hp, 1, "limbs do not change its health")
 	await wait_until(func() -> bool: return Engine.time_scale > 0.0, 2.0)
 	await wait_seconds(0.5)
@@ -91,6 +91,38 @@ func test_a_respawn_gives_the_limbs_back() -> void:
 	assert_eq(soldier.body.legs(), 0, "one limb for each point of damage")
 	soldier.reset_to_spawn()
 	assert_eq(soldier.body.legs(), 2)
-	assert_eq((soldier.brain as SoldierBrain).speed_scale, 1.0)
+	assert_eq(soldier.brain.limb_scale, 1.0)
 	for limb: Node3D in soldier._parts.limbs.values():
 		assert_true(limb.visible)
+
+
+func test_the_other_enemies_lose_limbs_and_get_them_back() -> void:
+	var arena: Node3D = await _arena()
+	for kind: String in ["thief", "turret", "bird", "hopper"]:
+		var made: Variant = arena.call("spawn", kind, Vector2(24.5, 32.5))
+		var enemy: LimbedEnemy = made
+		enemy.set_physics_process(false)
+		if enemy.brain is ThiefBrain:
+			enemy.brain.state = ThiefBrain.State.CHASE  # buried it cannot be hit
+		var before: int = _limbs(arena).size()
+		assert_true(enemy.take_hit(1, "staff", enemy.global_position + Vector3(1, 0, 1)), kind)
+		assert_eq(_limbs(arena).size(), before + 1, kind)
+		assert_lt(enemy.brain.limb_scale, 1.0, kind)
+		var hidden: Callable = func(limb: Node3D) -> bool: return not limb.visible
+		assert_eq(enemy._parts.limbs.values().filter(hidden).size(), 1, kind)
+		enemy.reset_to_spawn()
+		assert_eq(enemy.brain.limb_scale, 1.0, kind)
+		assert_eq(enemy._parts.limbs.values().filter(hidden).size(), 0, kind)
+
+
+func test_a_turret_without_its_tip_shoots_slower() -> void:
+	var arena: Node3D = await _arena()
+	var made: Variant = arena.call("spawn", "turret", Vector2(24.5, 32.5))
+	var turret: LimbedEnemy = made
+	turret.take_hit(1, "staff", turret.global_position + Vector3.BACK)
+	turret._fire(arena.get_node("Player") as PlayerBody)
+	var bullets: Array[Node] = arena.get_children().filter(
+		func(node: Node) -> bool: return node is TurretBullet
+	)
+	var speed: float = (bullets[0] as TurretBullet).velocity.length()
+	assert_almost_eq(speed, Cfg.Enemies.TURRET_BULLET_SPEED * 0.8, 0.01)

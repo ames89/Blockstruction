@@ -24,13 +24,14 @@ func _init() -> void:
 	state = State.REST
 
 
-static func jump_speed() -> float:
-	return sqrt(2.0 * Cfg.Player.GRAVITY * Cfg.Enemies.HOPPER_LEAP_HEIGHT)
+## `reach` is the fraction of its whole leap.
+static func jump_speed(reach: float = 1.0) -> float:
+	return sqrt(2.0 * Cfg.Player.GRAVITY * Cfg.Enemies.HOPPER_LEAP_HEIGHT * reach)
 
 
 ## Seconds a leap takes to come back to the same height.
-static func flight_time() -> float:
-	return 2.0 * jump_speed() / Cfg.Player.GRAVITY
+static func flight_time(reach: float = 1.0) -> float:
+	return 2.0 * jump_speed(reach) / Cfg.Player.GRAVITY
 
 
 func is_idle() -> bool:
@@ -114,11 +115,12 @@ func _goal() -> Vector3:
 
 
 func _leap(s: Sense, goal: Vector3) -> void:
-	var distance: float = minf(flat_distance(s.self_pos, goal), Cfg.Enemies.HOPPER_LEAP_RANGE)
+	var longest: float = Cfg.Enemies.HOPPER_LEAP_RANGE * limb_scale
+	var distance: float = minf(flat_distance(s.self_pos, goal), longest)
 	face = flat_dir(s.self_pos, goal)
-	_air_wish = face * distance / flight_time()
+	_air_wish = face * distance / flight_time(limb_scale)
 	wish = _air_wish
-	jump = jump_speed()
+	jump = jump_speed(limb_scale)
 	state = State.AIR
 	telegraph = false
 	_air_time = 0.0

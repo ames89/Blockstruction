@@ -25,6 +25,7 @@ var wish: Vector3 = Vector3.ZERO  ## desired velocity, m/s
 var face: Vector3 = Vector3.ZERO  ## flat direction to turn toward; zero keeps the facing
 var telegraph: bool = false  ## about to attack: the body glows
 var jump: float = 0.0  ## one step: speed up of a leap that starts now, m/s
+var limb_scale: float = 1.0  ## 1 whole; less when it lost limbs, and it works worse
 var stun_left: float = 0.0
 
 

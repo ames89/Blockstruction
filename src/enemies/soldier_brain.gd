@@ -9,7 +9,6 @@ var patrol_b: Vector3 = Vector3.ZERO
 var strike_facing: Vector3 = Vector3.FORWARD  ## locked when the strike starts
 var striking: bool = false  ## true while the strike can hurt
 var strike_started: bool = false  ## one step: a strike began
-var speed_scale: float = 1.0  ## less when it lost legs
 
 var _to_b: bool = true
 var _alert_point: Vector3 = Vector3.ZERO
@@ -121,13 +120,13 @@ func _patrol(s: Sense) -> void:
 		_to_b = not _to_b
 		return
 	face = flat_dir(s.self_pos, goal)
-	wish = face * Cfg.Enemies.SOLDIER_PATROL_SPEED * speed_scale
+	wish = face * Cfg.Enemies.SOLDIER_PATROL_SPEED * limb_scale
 
 
 func _go_to_alert_point(delta: float, s: Sense) -> void:
 	if flat_distance(s.self_pos, _alert_point) > Cfg.Enemies.ALERT_ARRIVE:
 		face = flat_dir(s.self_pos, _alert_point)
-		wish = face * Cfg.Enemies.SOLDIER_CHASE_SPEED * speed_scale
+		wish = face * Cfg.Enemies.SOLDIER_CHASE_SPEED * limb_scale
 		return
 	_lost_time += delta
 	if _lost_time >= Cfg.Enemies.SOLDIER_LOSE_SIGHT_TIME:
@@ -151,4 +150,4 @@ func _chase(delta: float, s: Sense, in_range: bool, dist: float) -> void:
 		return
 	if flat_distance(s.self_pos, _last_seen) > Cfg.Enemies.PATROL_ARRIVE:
 		face = flat_dir(s.self_pos, _last_seen)
-		wish = face * Cfg.Enemies.SOLDIER_CHASE_SPEED * speed_scale
+		wish = face * Cfg.Enemies.SOLDIER_CHASE_SPEED * limb_scale
