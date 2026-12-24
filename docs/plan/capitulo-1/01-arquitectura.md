@@ -324,11 +324,12 @@ Por defecto: baja en móvil, alta en PC. Se cambia en ajustes.
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`): en cada PR y push a `main`, baja
-Godot 4.8 headless, importa el proyecto (`--headless --import`), corre
-`tools/check.sh` y `tools/test.sh`. Si pasan, exporta la versión web con
-`tools/export_web.sh`; en `main`, además, la publica en GitHub Pages. También se
-puede lanzar a mano (Actions → CI → Run workflow). Las exportaciones a Windows,
+GitHub Actions (`.github/workflows/ci.yml`): en cada PR, baja Godot 4.8
+headless, importa el proyecto (`--headless --import`), corre `tools/check.sh` y
+`tools/test.sh`. Si pasan, exporta la versión web con `tools/export_web.sh`. En
+cada push a `main` no repite las pruebas, porque el PR ya las pasó: solo exporta la
+web y la publica en GitHub Pages. También se puede lanzar a mano (Actions → CI →
+Run workflow), y ahí corre todo. Las exportaciones a Windows,
 Linux y Android llegan en T11.
 
 Si un PR solo toca `docs/` o archivos `.md`, `check` y `web` se saltan y GitHub los
