@@ -328,3 +328,6 @@ Godot 4.8 headless, importa el proyecto (`--headless --import`), corre
 `tools/export_web.sh`; en `main`, además, la publica en GitHub Pages. También se
 puede lanzar a mano (Actions → CI → Run workflow). Las exportaciones a Windows,
 Linux y Android llegan en T11.
+
+Si un PR solo toca `docs/` o archivos `.md`, `check` y `web` se saltan y GitHub los
+cuenta como aprobados. Con un solo archivo de otro tipo, corre todo.
