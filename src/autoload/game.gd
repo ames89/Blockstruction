@@ -6,6 +6,8 @@ var bag: VoxelBag = VoxelBag.new()
 var staff_bag: VoxelBag = VoxelBag.new()
 var noise: GameNoise = GameNoise.new()
 var bag_snapshot: Dictionary = {}
+## Map pickups already taken when the bag snapshot was made.
+var pickups_snapshot: Array[String] = []
 var flags: Dictionary = {}
 var huella: int = 0
 var time: float = 0.0
@@ -31,12 +33,12 @@ func reset() -> void:
 	staff_bag.reset()
 	noise.value = 0.0
 	noise.last_position = Vector3.ZERO
-	take_bag_snapshot()
 	flags.clear()
 	huella = 0
 	time = 0.0
 	current_cp = ""
 	collected_pickups.clear()
+	take_bag_snapshot()
 	dead_enemies.clear()
 	changed_blocks.clear()
 	revealed_cells.clear()
@@ -44,6 +46,7 @@ func reset() -> void:
 
 func take_bag_snapshot() -> void:
 	bag_snapshot = carried_snapshot()
+	pickups_snapshot = collected_pickups.duplicate()
 
 
 ## The bag plus what the staff holds, as a bag snapshot.
@@ -70,13 +73,15 @@ func restore_bag_for_respawn(min_voxels: int) -> void:
 
 
 ## What a death does to the bag: a fall costs FALL_PENALTY, a hit goes back to
-## the snapshot. Any other reason (manual respawn) leaves it alone.
+## the snapshot, and so do the map pickups taken since then. Any other reason
+## (manual respawn) leaves it alone.
 func apply_death(reason: String, min_voxels: int) -> void:
 	match reason:
 		"fall":
 			bag.remove(Cfg.Player.FALL_PENALTY)
 		"hit":
 			restore_bag_for_respawn(min_voxels)
+			collected_pickups = pickups_snapshot.duplicate()
 
 
 ## Jumps the run to a checkpoint (`--cp` and the console): what would be unlocked
@@ -135,6 +140,7 @@ func apply_save_data(data: SaveData) -> void:
 	bag.restore(bag_snapshot)
 	flags = data.flags.duplicate(true)
 	collected_pickups = data.collected_pickups.duplicate()
+	pickups_snapshot = collected_pickups.duplicate()
 	dead_enemies = data.dead_enemies.duplicate()
 	changed_blocks = data.changed_blocks.duplicate(true)
 	revealed_cells = data.revealed_cells.duplicate(true)

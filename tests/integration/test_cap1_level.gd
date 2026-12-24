@@ -169,6 +169,54 @@ func test_a_manual_respawn_does_not_heal_enemies() -> void:
 	assert_eq(soldier.hp, Cfg.Enemies.SOLDIER_HP - 1)
 
 
+func test_dying_by_a_hit_returns_the_pickups_since_the_checkpoint() -> void:
+	var level: Cap1Level = _level()
+	var player: PlayerBody = _player(level)
+	var pickups: PickupSystem = level.get_node("PickupSystem") as PickupSystem
+	_freeze(level)
+	await _tp(_pos_of("v_z0_1"))
+	await _tp(_ground_of("CP1"))
+	var kept: Array[String] = Game.collected_pickups.duplicate()
+	var bag: int = Game.bag.total()
+	var left: int = pickups.count()
+	assert_gt(kept.size(), 0)
+	for _round: int in 2:
+		await _tp(_pos_of("v_c3_1"))
+		assert_true(Game.is_pickup_collected("v_c3_1"))
+		assert_lt(pickups.count(), left)
+		Game.bag.reset()
+		player.hurt(1, Vector3.ZERO)
+		await wait_physics_frames(SETTLE)
+		assert_eq(Game.collected_pickups, kept)
+		assert_eq(pickups.count(), left)
+		assert_eq(Game.bag.total(), maxi(bag, 10), "CP1 gives at least 10")
+
+
+func test_falling_keeps_the_pickups_collected() -> void:
+	var level: Cap1Level = _level()
+	_freeze(level)
+	await _tp(_ground_of("CP1"))
+	await _tp(_pos_of("v_c3_1"))
+	var taken: Array[String] = Game.collected_pickups.duplicate()
+	assert_has(taken, "v_c3_1")
+	_player(level).fall()
+	await wait_physics_frames(SETTLE)
+	assert_eq(Game.collected_pickups, taken)
+
+
+func test_the_cp_command_goes_there() -> void:
+	var level: Cap1Level = _level()
+	await wait_physics_frames(SETTLE)
+	assert_eq(Debug.run_command("cp CP3"), "En CP3")
+	await wait_physics_frames(SETTLE)
+	assert_eq(Game.current_cp, "CP3")
+	assert_true(Game.has_flag("staff_unlocked"))
+	assert_true(Game.has_flag("map_unlocked"))
+	assert_true(Game.has_flag("glider_unlocked"))
+	assert_gte(Game.bag.total(), 12)
+	assert_lt(_player(level).global_position.distance_to(_pos_of("CP3")), 2.0)
+
+
 func test_the_ambush_wakes_and_ends() -> void:
 	var level: Cap1Level = _level()
 	_freeze(level)

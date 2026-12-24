@@ -317,9 +317,11 @@ Formato:
     una lambda.
   - `unlock glider` y `flag` de la consola no emiten `story`: A1 aparece al volver a
     cargar el nivel o con `--cp=CP3`, no al instante.
-- Sin resolver (decidir antes de T12): al morir por un golpe la bolsa vuelve a la
-  foto del punto de control, pero los voxels del mapa recogidos después siguen
-  marcados como recogidos y no vuelven a salir.
+  - Al morir por un golpe la bolsa vuelve a la foto del punto de control, y los voxels
+    del mapa recogidos después también vuelven a su lugar (decisión del usuario).
+    `Game.take_bag_snapshot()` guarda las dos cosas: la bolsa y lo recogido.
+  - Con la consola abierta, `InputRouter.read()` da una entrada vacía. Antes, escribir
+    una "r" reaparecía al jugador.
 - Consejo para el siguiente:
   - T09b: `flag`/`unlock` aparte, el evento `story("glider_unlocked")` es el que
     despierta a A1. `ambush_done` puede salir diferido al cargar.

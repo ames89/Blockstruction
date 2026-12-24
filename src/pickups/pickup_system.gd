@@ -9,6 +9,7 @@ var grid: VoxelGrid = null
 var target: Node3D = null
 var _rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
 var _pickups: Array[Pickup] = []
+var _taken: Array[Pickup] = []  ## map pickups collected since the level loaded
 var _meshes: Array[MultiMeshInstance3D] = []
 
 
@@ -16,6 +17,7 @@ class Pickup:
 	var id: String = ""
 	var kind: int = Types.VoxelKind.GENERIC
 	var pos: Vector3 = Vector3.ZERO
+	var home: Vector3 = Vector3.ZERO  ## where it was spawned
 	var vel: Vector3 = Vector3.ZERO
 	var lifetime: float = -1.0  ## -1 = permanent map pickup
 	var pickup_delay: float = 0.0  ## seconds before magnet/collection starts
@@ -25,6 +27,7 @@ class Pickup:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	EventBus.respawned.connect(_on_respawned)
 	_build_meshes()
 
 
@@ -52,6 +55,7 @@ func spawn(
 	pickup.id = id
 	pickup.kind = kind
 	pickup.pos = pos
+	pickup.home = pos
 	pickup.vel = vel
 	pickup.lifetime = lifetime
 	pickup.pickup_delay = pickup_delay
@@ -112,6 +116,7 @@ func step(delta: float, player_pos: Vector3) -> int:
 			if Game.bag.add(pickup.kind, 1) > 0:
 				if not pickup.id.is_empty():
 					Game.mark_pickup_collected(pickup.id)
+					_taken.append(pickup)
 				EventBus.picked_up.emit(pickup.kind)
 				_pickups.remove_at(i)
 				collected += 1
@@ -136,7 +141,18 @@ func count() -> int:
 
 func clear() -> void:
 	_pickups.clear()
+	_taken.clear()
 	_update_meshes()
+
+
+## Dying by a hit gives back the map pickups taken since the checkpoint: Game no
+## longer has them as collected, so they return to their place.
+func _on_respawned(_cp: String) -> void:
+	for i: int in range(_taken.size() - 1, -1, -1):
+		var pickup: Pickup = _taken[i]
+		if not Game.is_pickup_collected(pickup.id):
+			_taken.remove_at(i)
+			spawn(pickup.kind, pickup.home, Vector3.ZERO, pickup.lifetime, pickup.id)
 
 
 ## Flies straight at the player. Sideways speed is dropped: keeping it makes the

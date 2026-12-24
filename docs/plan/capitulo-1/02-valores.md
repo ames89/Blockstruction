@@ -521,6 +521,10 @@ Guarda cada vez que el jugador entra al radio. Reaparecer ahí no cuenta como
 entrar. Al pausar se guarda la bolsa actual, no la foto, para que coincida con
 los pickups ya recogidos.
 
+Al morir por un golpe, los voxels del mapa recogidos desde la última foto vuelven a
+su lugar, igual que la bolsa vuelve a la foto (T09a). Al caer no: ahí la bolsa se
+conserva.
+
 ## HUD (agregado en T04)
 
 | Constante | Valor |

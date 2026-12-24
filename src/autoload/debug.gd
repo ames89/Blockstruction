@@ -77,6 +77,11 @@ func set_arg(arg_name: String, value: String = FLAG_ON) -> void:
 		_args[arg_name] = value
 
 
+## While it is open the keys are for typing: the game must not read them.
+func is_console_open() -> bool:
+	return _console.visible
+
+
 ## Whether `--scene` is about to replace the scene that just started.
 func is_redirecting() -> bool:
 	return _redirecting
