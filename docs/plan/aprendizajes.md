@@ -304,3 +304,24 @@ Formato:
   incluido. Lo que se gane para siempre necesita `Game.take_bag_snapshot()` y guardar.
 - Consejo para el siguiente: no corras `tools/test.sh` a la vez que otra cosa pesada;
   la prueba de 20 enemigos mide tiempo y puede fallar (T09a la hace más estable).
+
+## T09a — Nivel jugable (2026-12-23)
+- Qué me costó: `Performance.TIME_PHYSICS_PROCESS` no es el tiempo del último paso,
+  sino el peor de más o menos el último segundo. La mediana de 60 muestras salía de
+  dos valores y un tirón de la máquina la hacía fallar (13 y 31 ms frente a ~4 ms).
+  Las dos pruebas de rendimiento muestrean ahora 300 pasos.
+- Qué no decía el plan:
+  - Un enemigo muerto en la partida guardada corría un paso de física sin cerebro y
+    daba error. Ahora queda `dead` antes de liberarse.
+  - `watch_signals` repetido no reinicia el conteo; para contar por vuelta, conecta
+    una lambda.
+  - `unlock glider` y `flag` de la consola no emiten `story`: A1 aparece al volver a
+    cargar el nivel o con `--cp=CP3`, no al instante.
+- Sin resolver (decidir antes de T12): al morir por un golpe la bolsa vuelve a la
+  foto del punto de control, pero los voxels del mapa recogidos después siguen
+  marcados como recogidos y no vuelven a salir.
+- Consejo para el siguiente:
+  - T09b: `flag`/`unlock` aparte, el evento `story("glider_unlocked")` es el que
+    despierta a A1. `ambush_done` puede salir diferido al cargar.
+  - T09b/T09c/T10: `Cap1Level._add_entity` ignora `terminal`, `beacon`, `brisa`,
+    `chapa`, `overlook` y `boss_arena`; agrega ahí cada una.

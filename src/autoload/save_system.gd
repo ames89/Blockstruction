@@ -1,6 +1,6 @@
 extends Node
 ## Saves and loads the run in user://save_v1.json, at checkpoints and on pause.
-## With --nosave it never touches the file.
+## With --nosave or --cp it never touches the file.
 
 const SAVE_PATH: String = "user://save_v1.json"
 
@@ -17,8 +17,12 @@ func save_on_pause() -> bool:
 	return not Game.current_cp.is_empty() and save_game(true)
 
 
+func is_disabled() -> bool:
+	return Debug.has_arg("nosave") or Debug.has_arg("cp")
+
+
 func save_game(live_bag: bool = false) -> bool:
-	if Debug.has_arg("nosave"):
+	if is_disabled():
 		return false
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -29,7 +33,7 @@ func save_game(live_bag: bool = false) -> bool:
 
 
 func load_game() -> SaveData:
-	if Debug.has_arg("nosave") or not FileAccess.file_exists(path):
+	if is_disabled() or not FileAccess.file_exists(path):
 		return null
 	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -44,7 +48,7 @@ func load_game() -> SaveData:
 
 
 func has_save() -> bool:
-	return not Debug.has_arg("nosave") and FileAccess.file_exists(path)
+	return not is_disabled() and FileAccess.file_exists(path)
 
 
 func delete_save() -> void:

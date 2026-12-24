@@ -26,7 +26,7 @@ pip install "gdtoolkit==4.*"
 tools/check.sh                               # formato + lint + pruebas unitarias
 tools/test.sh                                # unitarias + integración
 tools/test.sh unit                           # solo una parte
-tools/shot.sh res://src/main.tscn tests/shots/main.png   # captura
+tools/shot.sh res://levels/cap1/cap1.tscn tests/shots/cap1.png   # captura
 tools/play.sh -- --fps --quality=low         # jugar con argumentos
 tools/export_web.sh                          # versión web en export/web/
 ```

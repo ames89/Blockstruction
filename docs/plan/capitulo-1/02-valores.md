@@ -512,6 +512,7 @@ recogerse emite `story("fragment:F1")` (o el `fragment_id` del nodo).
 |---|---|
 | `RADIUS` | 2.5 m (columna de luz) |
 | `minVoxels` | por punto, en `03-mapa.md` |
+| `STAFF_FROM` / `MAP_FROM` / `GLIDER_FROM` | 2 / 2 / 3: número de punto desde el que `--cp` y `cp` dan el desbloqueo (T09a) |
 | `SPAWN_LIFT` | 0.5 m de aire bajo la esfera al reaparecer (T04) |
 | `PILLAR_HEIGHT` / `PILLAR_RADIUS` | 6 m / 0.45 m (T04) |
 | `IDLE_COLOR` / `ACTIVE_COLOR` | celeste con alfa 0.25 / dorado con alfa 0.4 (T04) |

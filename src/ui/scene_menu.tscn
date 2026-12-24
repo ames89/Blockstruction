@@ -24,7 +24,7 @@ anchor_bottom = 1.0
 
 [node name="Rows" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Center/Rows"]
 layout_mode = 2
@@ -36,8 +36,14 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="Center/Rows"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Versión en desarrollo. Elige una escena:"
+text = "Versión en desarrollo. Juega el capítulo o elige una escena de prueba:"
 horizontal_alignment = 1
+
+[node name="Level1" type="Button" parent="Center/Rows"]
+custom_minimum_size = Vector2(560, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Capítulo 1"
 
 [node name="Arena" type="Button" parent="Center/Rows"]
 custom_minimum_size = Vector2(560, 68)

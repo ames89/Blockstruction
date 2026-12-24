@@ -1,8 +1,9 @@
 extends Control
-## First screen of the web build: picks a test scene. Temporary, until the title
-## screen (T11) opens the real level (T09).
+## First screen of the web build: opens chapter 1 or a test scene. Temporary, until
+## the title screen (T11).
 
 const SCENES: Dictionary[String, String] = {
+	"Level1": "res://levels/cap1/cap1.tscn",
 	"Arena": "res://tests/scenes/arena.tscn",
 	"Movement": "res://tests/scenes/movement.tscn",
 	"Glide": "res://tests/scenes/glide.tscn",
@@ -17,7 +18,7 @@ func _ready() -> void:
 	for button_name: String in SCENES:
 		var button: Button = _rows.get_node(button_name) as Button
 		button.pressed.connect(_open.bind(SCENES[button_name]))
-	(_rows.get_node("Arena") as Button).grab_focus()
+	(_rows.get_node("Level1") as Button).grab_focus()
 	if TouchControls.wanted():
 		_loading.text = "Para volver a este menú, recarga la página."
 

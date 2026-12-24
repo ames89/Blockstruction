@@ -74,7 +74,8 @@ func _physics_process(delta: float) -> void:
 	_gather_contacts()
 	_air_time = 0.0 if _contacts.on_floor else _air_time + delta
 	_hit_enemies()
-	_check_fall()
+	if global_position.y < Cfg.Player.KILL_Y:
+		fall()
 
 
 ## Back to a standing start at a point, without keeping any speed.
@@ -498,8 +499,9 @@ func _advance_step_up(delta: float) -> void:
 	_contacts.on_ceiling = false
 
 
-func _check_fall() -> void:
-	if global_position.y >= Cfg.Player.KILL_Y or motor.state == PlayerMotor.State.DEAD:
+## Dies by falling: out of the world or inside a kill volume. Once per death.
+func fall() -> void:
+	if motor.state == PlayerMotor.State.DEAD:
 		return
 	var was_gliding: bool = motor.state == PlayerMotor.State.GLIDE
 	motor.kill()

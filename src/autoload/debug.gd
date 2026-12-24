@@ -2,13 +2,18 @@ extends Node
 ## Command line arguments, FPS label and debug console (F1).
 
 const FLAG_ON: String = "true"
-const HELP_TEXT: String = "Comandos: fps, help, unlock staff|glider, voxels N [cristal]"
+const HELP_TEXT: String = (
+	"Comandos: fps, help, unlock staff|glider, voxels N [cristal], "
+	+ "tp x y z, cp CPn, kill all, flag nombre true|false"
+)
+const TEST_SCENE_PATH: String = "res://tests/scenes/%s.tscn"
 
 var _args: Dictionary[String, String] = {}
 var _fps_label: Label = Label.new()
 var _console: PanelContainer = PanelContainer.new()
 var _console_output: Label = Label.new()
 var _console_input: LineEdit = LineEdit.new()
+var _redirecting: bool = false
 
 
 func _init() -> void:
@@ -19,6 +24,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_overlay()
 	_fps_label.visible = has_arg("fps") or OS.is_debug_build()
+	_open_requested_scene()
 
 
 func _process(_delta: float) -> void:
@@ -71,6 +77,11 @@ func set_arg(arg_name: String, value: String = FLAG_ON) -> void:
 		_args[arg_name] = value
 
 
+## Whether `--scene` is about to replace the scene that just started.
+func is_redirecting() -> bool:
+	return _redirecting
+
+
 ## Runs a console command and returns the text to show.
 func run_command(text: String) -> String:
 	var words: PackedStringArray = text.strip_edges().split(" ", false)
@@ -86,6 +97,20 @@ func run_command(text: String) -> String:
 			return _unlock(words)
 		"voxels":
 			return _give_voxels(words)
+	return _run_level_command(words)
+
+
+## The commands that act on the level and its flags (T09a).
+func _run_level_command(words: PackedStringArray) -> String:
+	match words[0]:
+		"tp":
+			return _teleport(words)
+		"cp":
+			return _go_to_checkpoint(words)
+		"kill":
+			return _kill(words)
+		"flag":
+			return _set_flag(words)
 	return "Comando desconocido: %s. %s" % [words[0], HELP_TEXT]
 
 
@@ -103,6 +128,82 @@ func _give_voxels(words: PackedStringArray) -> String:
 	if words.size() > 2 and words[2].is_valid_int():
 		Game.bag.add(Types.VoxelKind.CRYSTAL, words[2].to_int())
 	return "Bolsa: %d" % Game.bag.total()
+
+
+func _teleport(words: PackedStringArray) -> String:
+	var usage: String = "Uso: tp x y z"
+	if words.size() != 4:
+		return usage
+	for i: int in range(1, 4):
+		if not words[i].is_valid_float():
+			return usage
+	var at: Vector3 = Vector3(words[1].to_float(), words[2].to_float(), words[3].to_float())
+	return "En %s" % at if _move_player(at) else "No hay jugador en esta escena"
+
+
+func _go_to_checkpoint(words: PackedStringArray) -> String:
+	if words.size() != 2:
+		return "Uso: cp CPn"
+	for node: Node in get_tree().get_nodes_in_group(CheckpointNode.GROUP):
+		var checkpoint: CheckpointNode = node as CheckpointNode
+		if checkpoint == null or checkpoint.id != words[1]:
+			continue
+		if not _move_player(checkpoint.spawn_position()):
+			return "No hay jugador en esta escena"
+		Game.start_at_checkpoint(checkpoint.id, checkpoint.min_voxels)
+		checkpoint.activate()
+		# So being already inside does not count as a second visit.
+		EventBus.respawned.emit(checkpoint.id)
+		return "En %s" % checkpoint.id
+	return "No existe el punto de control %s" % words[1]
+
+
+func _move_player(at: Vector3) -> bool:
+	var player: PlayerBody = get_tree().get_first_node_in_group(PlayerBody.GROUP) as PlayerBody
+	if player == null:
+		return false
+	player.respawn_at(at)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null and camera.get_parent() is OrbitCamera:
+		(camera.get_parent() as OrbitCamera).snap()
+	return true
+
+
+func _kill(words: PackedStringArray) -> String:
+	if words.size() != 2 or words[1] != "all":
+		return "Uso: kill all"
+	var killed: int = 0
+	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy != null and not enemy.dead:
+			enemy.kill()
+			killed += 1
+	return "Enemigos eliminados: %d" % killed
+
+
+func _set_flag(words: PackedStringArray) -> String:
+	if words.size() != 3 or not words[2] in ["true", "false"]:
+		return "Uso: flag nombre true|false"
+	Game.set_flag(words[1], words[2] == "true")
+	return "%s = %s" % [words[1], words[2]]
+
+
+## `--scene=name` jumps to a test scene, whatever the start scene is.
+func _open_requested_scene() -> void:
+	var scene_name: String = get_arg("scene")
+	if scene_name.is_empty():
+		return
+	var path: String = TEST_SCENE_PATH % scene_name
+	if not ResourceLoader.exists(path):
+		push_warning("No existe la escena %s" % path)
+		return
+	_redirecting = true
+	_change_scene.call_deferred(path)
+
+
+func _change_scene(path: String) -> void:
+	_redirecting = false
+	get_tree().change_scene_to_file(path)
 
 
 func _build_overlay() -> void:

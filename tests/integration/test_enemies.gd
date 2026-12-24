@@ -329,11 +329,15 @@ func test_twenty_enemies_keep_the_physics_step_light() -> void:
 	await wait_physics_frames(60)
 	var enemies: Array[Node] = get_tree().get_nodes_in_group(EnemyBase.GROUP)
 	assert_eq(enemies.size(), 20)
-	var total: float = 0.0
-	for _i: int in 60:
+	# The median, so one slow frame of a busy machine does not fail the test.
+	var steps: Array[float] = []
+	# The monitor keeps the worst step of about the last second, so it takes several
+	# seconds of samples for the median to skip a hiccup of the machine.
+	for _i: int in 300:
 		await wait_physics_frames(1)
-		total += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
-	var average_ms: float = total / 60.0 * 1000.0
-	gut.p("20 enemies: physics step %.2f ms (frame budget 16.6)" % average_ms)
-	assert_lt(average_ms, 12.0)
+		steps.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
+	steps.sort()
+	var median_ms: float = steps[steps.size() / 2] * 1000.0
+	gut.p("20 enemies: median physics step %.2f ms (frame budget 16.6)" % median_ms)
+	assert_lt(median_ms, 12.0)
 	assert_not_null(arena)

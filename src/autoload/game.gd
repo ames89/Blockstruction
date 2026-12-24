@@ -79,6 +79,22 @@ func apply_death(reason: String, min_voxels: int) -> void:
 			restore_bag_for_respawn(min_voxels)
 
 
+## Jumps the run to a checkpoint (`--cp` and the console): what would be unlocked
+## by then, and at least its minimum of voxels.
+func start_at_checkpoint(id: String, min_voxels: int) -> void:
+	var number: int = id.trim_prefix("CP").to_int()
+	current_cp = id
+	if number >= Cfg.Checkpoint.STAFF_FROM:
+		set_flag("staff_unlocked")
+	if number >= Cfg.Checkpoint.MAP_FROM:
+		set_flag("map_unlocked")
+	if number >= Cfg.Checkpoint.GLIDER_FROM:
+		set_flag("glider_unlocked")
+	if bag.total() < min_voxels:
+		bag.add(Types.VoxelKind.GENERIC, min_voxels - bag.total())
+	take_bag_snapshot()
+
+
 func set_flag(flag_name: String, value: Variant = true) -> void:
 	flags[flag_name] = value
 
