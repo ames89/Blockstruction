@@ -19,9 +19,9 @@ pelear con voxels como vida y munición?**
 | Voxels | Genéricos y de cristal. Contador = vida. Golpe = sueltas voxels que puedes recuperar. Capacidad 99 |
 | Terreno | Mundo de bloques por trozos (chunks). Bloques blandos, duros, cristal, frágiles, indestructibles. Se rompen con golpe al suelo y bastón |
 | Ruido | Minar hace ruido y atrae enemigos |
-| Formas | Esfera, planeador (con corrientes de aire y tamaños), bastón (arma) |
-| Rueda rápida | Elegir esfera o bastón |
-| Combate | Bastón, dash, pisotón, golpe al suelo. Botín efímero de 3 s. Rematar con bastón da más |
+| Formas | Esfera, planeador (con corrientes de aire y tamaños), y armas: bastón, pistola, espada, escopeta y bazuca |
+| Rueda rápida | Elegir esfera o un arma desbloqueada |
+| Combate | Armas, dash, pisotón, golpe al suelo. Botín efímero de 3 s. Rematar con bastón o espada da más |
 | Enemigos | Soldado, Ladrón, Torreta, Ave, Saltarín, Gusano, y versiones élite de Soldado y Torreta |
 | Jefe | El Colector, al final del capítulo |
 | Historia | Eco por radio (subtítulos), Brisa (usar o guardar sus partes), Relicario, 2 fragmentos con el símbolo del Consejo, 4 chapas secretas, contador oculto de huella |
@@ -67,11 +67,12 @@ Eso ya no aplica: **manda este plan**.
 | [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
 | [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
+| [T19](tareas/T19-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
 | [T16](tareas/T16-saltarin-gusano.md) | Saltarín y gusano divisible | T07, T09a |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
 
 Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
-con T05 a T10. T13 va después de T07 y antes de T12.
+con T05 a T10. T13 va después de T07 y T19 después de T13; las dos antes de T12.
 [T14](tareas/T14-correcciones-mapa.md) corrige el mapa: va después de T08 y
 conviene antes de T09 y T10.
 

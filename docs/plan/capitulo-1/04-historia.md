@@ -72,6 +72,18 @@ el jugador hace la acción. Cada una sale una vez. Hay versión de PC y táctil.
 | H12 | En CP4 si tienes menos de 25 voxels | Junta 25 voxels para un planeador grande. | Igual |
 | H13 | Al acercarte a la baliza | F para activar la baliza (10 voxels). | USAR para activar (10 voxels). |
 
+## Armas encontradas
+
+Al recoger un arma aparece 2 s su nombre, como en las chapas, y luego su pista. Eco
+no dice nada. La pista del bastón es H07.
+
+| Id | Nombre | PC | Táctil |
+|---|---|---|---|
+| H14 | Pistola | Clic para disparar. Cada disparo gasta 1 voxel. | GOLPE para disparar. Cada disparo gasta 1 voxel. |
+| H15 | Espada | Pega más fuerte que el bastón. Cada 3 golpes gastan 1 voxel. | Igual |
+| H16 | Escopeta | Dispara de cerca. Cada disparo gasta 3 voxels. | Igual |
+| H17 | Bazuca | Aléjate de la explosión. Cada cohete gasta 5 voxels. | Igual |
+
 ## La terminal del Puesto 7
 
 Al usarla se abre una pantalla verde de terminal, letra por letra:
@@ -179,7 +191,8 @@ Continuar vuelve al título. El guardado marca `chapter1_done = true`.
 
 ## Banderas de historia (`Game.flags`)
 
-`map_unlocked`, `staff_unlocked`, `glider_unlocked`, `brisa_met`,
+`map_unlocked`, `staff_unlocked`, `pistol_unlocked`, `sword_unlocked`,
+`shotgun_unlocked`, `bazooka_unlocked`, `glider_unlocked`, `brisa_met`,
 `brisa_glide_seen`, `brisa_choice` (`"use"`, `"keep"` o `""`), `ambush_done`,
 `beacon_b1`, `boss_defeated`, `chapter1_done`, `radio_played: Array[String]`,
 `hints_shown: Array[String]`, `fragments: Array[String]`, `chapas: Array[String]`.
