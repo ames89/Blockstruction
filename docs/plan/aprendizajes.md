@@ -354,3 +354,11 @@ Formato:
 - Consejo para el siguiente:
   - T13: la espada solo tiene que llamar `_weapon_impact()` tras un `take_hit` que pegó.
   - T11: `EventBus.weapon_hit(at, killed)` sirve para el sonido del impacto.
+
+## T20 — Soldado destructible (2026-12-24)
+- Qué no decía el plan:
+  - El Soldado no tenía brazos: se agregaron. El bastón va en el brazo derecho.
+  - Sin piernas solo baja el modelo; la cápsula de colisión no cambia.
+- Consejo para el siguiente:
+  - T13: la espada corta sola si llama `take_hit(daño, "sword", posición_del_jugador)`.
+  - Para otro enemigo: una clase pura como `SoldierBody` y `_parts.limbs` en el modelo.

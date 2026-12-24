@@ -25,6 +25,11 @@ static func damage_of(source: String) -> int:
 	return 0
 
 
+## Whether an attack cuts limbs: only weapons held in hand.
+static func cuts(source: String) -> bool:
+	return source == "staff" or source == "sword"
+
+
 ## Real seconds the game freezes when a weapon lands.
 static func weapon_pause(killed: bool) -> float:
 	return Cfg.Attack.FINISHER_HITSTOP if killed else Cfg.Attack.WEAPON_HITSTOP
