@@ -9,14 +9,11 @@ Cuatro armas nuevas que, como el bastón, se arman con voxels y se gastan. Las
 cuerpo a cuerpo pagan más botín; las de fuego te dejan pelear de lejos, pero
 cada disparo cuesta voxels. Nada de esto cambia cómo juega el bastón.
 
-## Decisión pendiente (pregúntala antes de empezar)
+## Dónde se consiguen
 
-El resumen dejaba estas armas para el capítulo 2, y el nivel (`03-mapa.md`) no
-tiene dónde conseguirlas. Esta tarea **no coloca** las armas en el mapa: se
-desbloquean con la consola (`unlock sword|pistol|shotgun|bazooka`) y en la arena.
-Pide a Angel que diga dónde se obtienen (un cofre, un enemigo élite, el taller
-del capítulo 2) y escríbelo en `03-mapa.md` y en `04-historia.md`; eso sería una
-tarea aparte.
+Ya está decidido: ver «Armas del capítulo» en `03-mapa.md`. Esta tarea **no coloca**
+las armas en el mapa; eso es [T19](T19-colocar-armas.md). Aquí se desbloquean con la
+consola (`unlock sword|pistol|shotgun|bazooka`) y en la arena.
 
 ## Pasos
 
@@ -123,7 +120,7 @@ tarea aparte.
 
 ## Fuera de alcance
 
-Dónde se consiguen las armas en el nivel (ver «Decisión pendiente»), el taller,
+Colocar las armas en el nivel (T19), el taller,
 mejoras de armas, munición de otros tipos que no sea voxel, apuntar con mira de
 cerca, recarga animada, sonidos finales (T11 conecta `attacked`, `exploded` y
 `weapon_changed`), y el jefe (T10).
