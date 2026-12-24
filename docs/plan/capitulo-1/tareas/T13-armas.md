@@ -12,7 +12,7 @@ cada disparo cuesta voxels. Nada de esto cambia cómo juega el bastón.
 ## Dónde se consiguen
 
 Ya está decidido: ver «Armas del capítulo» en `03-mapa.md`. Esta tarea **no coloca**
-las armas en el mapa; eso es [T18](T18-colocar-armas.md). Aquí se desbloquean con la
+las armas en el mapa; eso es [T19](T19-colocar-armas.md). Aquí se desbloquean con la
 consola (`unlock sword|pistol|shotgun|bazooka`) y en la arena.
 
 ## Pasos
@@ -120,7 +120,7 @@ consola (`unlock sword|pistol|shotgun|bazooka`) y en la arena.
 
 ## Fuera de alcance
 
-Colocar las armas en el nivel (T18), el taller,
+Colocar las armas en el nivel (T19), el taller,
 mejoras de armas, munición de otros tipos que no sea voxel, apuntar con mira de
 cerca, recarga animada, sonidos finales (T11 conecta `attacked`, `exploded` y
 `weapon_changed`), y el jefe (T10).

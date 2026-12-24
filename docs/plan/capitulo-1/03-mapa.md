@@ -228,7 +228,7 @@ Arena del jefe:
   puerta este (RuinMetal) está cerrada desde el inicio. Al ganar se abren las dos.
   Las celdas las da `BuildCap1.arena_door(este)`.
 - La bazuca no rompe el piso: los bloques con `r ≤ 17` y `y ≤ 25` solo sueltan
-  chispa con una explosión. El golpe al suelo y el bastón siguen igual (T18).
+  chispa con una explosión. El golpe al suelo y el bastón siguen igual (T19).
 
 ## Puntos de control
 
@@ -244,7 +244,7 @@ Arena del jefe:
 ## Armas del capítulo
 
 Decidido con Angel (2026-12-24): primero el bastón y poco después la pistola, cerca
-una de otra, porque sirven para defenderse. Las coloca T18.
+una de otra, porque sirven para defenderse. Las coloca T19.
 
 | Orden | Arma | Dónde | Por qué ahí |
 |---|---|---|---|

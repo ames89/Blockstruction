@@ -23,7 +23,7 @@ Cambia solo la fila de tu tarea.
 | T10 Jefe y final | pendiente | T09c | |
 | T11 Menús, sonido y exportar | pendiente | T04 | |
 | T13 Armas (espada, pistola, escopeta, bazuca) | pendiente | T07 | Antes de T12 |
-| T18 Colocar las armas en el nivel | pendiente | T09c, T13 | Lugares decididos con Angel. Antes de T12 |
+| T19 Colocar las armas en el nivel | pendiente | T09c, T13 | Lugares decididos con Angel. Antes de T12 |
 | T16 Saltarín y gusano | hecha (claude/project-thread-hvjhoz) | T07, T09a | Pedido de Angel: enemigos que no se deslizan. |
 | T14 Correcciones de fondo del mapa | hecha (cap1/T14-correcciones-mapa) | T08 | Medidas finales en `03-mapa.md`. |
 | T12 Revisión | pendiente | todas | |

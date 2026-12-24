@@ -67,12 +67,12 @@ Eso ya no aplica: **manda este plan**.
 | [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
 | [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
-| [T18](tareas/T18-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
+| [T19](tareas/T19-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
 | [T16](tareas/T16-saltarin-gusano.md) | Saltarín y gusano divisible | T07, T09a |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
 
 Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
-con T05 a T10. T13 va después de T07 y T18 después de T13; las dos antes de T12.
+con T05 a T10. T13 va después de T07 y T19 después de T13; las dos antes de T12.
 [T14](tareas/T14-correcciones-mapa.md) corrige el mapa: va después de T08 y
 conviene antes de T09 y T10.
 

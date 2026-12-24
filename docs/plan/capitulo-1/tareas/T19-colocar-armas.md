@@ -1,4 +1,4 @@
-# T18 — Colocar las armas en el nivel
+# T19 — Colocar las armas en el nivel
 
 **Depende de:** T09c, T13. **Lee:** `03-mapa.md` («Armas del capítulo» y la arena del
 jefe); `04-historia.md` («Armas encontradas»); `02-valores.md` (WEAPONS).
