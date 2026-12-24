@@ -15,6 +15,7 @@ var _stripe: StandardMaterial3D = null
 var _climbed: float = 0.0
 var _wave: float = 0.0
 var _rear: float = 0.0
+var _is_new_piece: bool = false  ## just cut: whoever cut it gives it its shape
 
 
 func contact_point(from: Vector3) -> Vector3:
@@ -23,6 +24,10 @@ func contact_point(from: Vector3) -> Vector3:
 
 func reset_to_spawn() -> void:
 	if dead:
+		return
+	if _is_new_piece:
+		_is_new_piece = false
+		super()
 		return
 	if family.is_empty():
 		family.append(self)
@@ -78,6 +83,7 @@ func _spawn_piece(piece_trail: WormTrail, length: int, index: int) -> void:
 	piece.id = id
 	piece.position = piece_trail.points[0]
 	piece.rotation.y = rotation.y
+	piece._is_new_piece = true
 	get_parent().add_child(piece)
 	piece.spawn_pos = spawn_pos
 	piece._start_yaw = _start_yaw
