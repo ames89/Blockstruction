@@ -18,6 +18,7 @@ var _staff_locked_time: float = 0.0
 var _air_time: float = 0.0
 var _dash_hits: Array[Node] = []  ## enemies this dash already hit
 var _mine_rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Bag.SEED_OFFSET)
+var _burst_rng: Rng = Rng.new(Cfg.World.SEED + Cfg.HitBurst.SEED_OFFSET)
 
 
 ## Seconds since the sphere left the floor.
@@ -243,7 +244,9 @@ func _attack_staff() -> void:
 		var enemies: Array[Node3D] = target["enemies"]
 		for enemy: Node3D in enemies:
 			if enemy.has_method("take_hit"):
-				enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff")
+				var spot: Vector3 = enemy.global_position
+				if enemy.call("take_hit", Cfg.Staff.DAMAGE, "staff"):
+					_weapon_impact(enemy, spot)
 	else:
 		var world: VoxelWorld = _voxel_world()
 		if world != null:
@@ -252,6 +255,17 @@ func _attack_staff() -> void:
 	if broke_weapon:
 		EventBus.weapon_broken.emit()
 		_spawn_staff_splinters()
+
+
+## Freeze and sparks when a weapon lands on `target`. `spot` is where it was hit,
+## taken before the hit: a dead or cut target may no longer be there.
+func _weapon_impact(target: Node3D, spot: Vector3) -> void:
+	var killed: bool = target is EnemyBase and (target as EnemyBase).dead
+	var away: Vector3 = (spot - global_position).normalized()
+	var at: Vector3 = spot - away * Cfg.HitBurst.SURFACE_OFFSET
+	HitStop.trigger(get_tree(), CombatRules.weapon_pause(killed))
+	WeaponBurst.spawn(get_parent(), at, away, killed, _burst_rng)
+	EventBus.weapon_hit.emit(at, killed)
 
 
 ## Where the next staff hit lands, for the crosshair. Empty while not armed.

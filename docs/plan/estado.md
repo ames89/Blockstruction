@@ -25,3 +25,4 @@ Cambia solo la fila de tu tarea.
 | T13 Armas (espada, pistola, escopeta, bazuca) | pendiente | T07 | Antes de T12 |
 | T14 Correcciones de fondo del mapa | hecha (cap1/T14-correcciones-mapa) | T08 | Medidas finales en `03-mapa.md`. |
 | T12 Revisión | pendiente | todas | |
+| T17 Pausa y chispas al golpear | hecha (claude/project-thread-utds1j) | T07 | Pedido de Angel. La espada (T13) lo reutiliza. |

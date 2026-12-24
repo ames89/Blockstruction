@@ -411,6 +411,25 @@ No usa el parpadeo de `HURT_INVULN`. Si coinciden, vale la que termine después.
 Sensación de golpe: `HITSTOP = 0.05` s (la simulación se congela), destello
 blanco del enemigo de 0.08 s.
 
+Golpe con arma en mano (T17: bastón hoy, espada desde T13). Solo contra enemigos y
+balas, no al minar:
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `WEAPON_HITSTOP` / `FINISHER_HITSTOP` | 0.09 / 0.14 | s reales de pausa; la segunda si el golpe mata. Si coinciden varias pausas, vale la más larga |
+| `Staff.SWING_HOLD_MAX` | 0.8 | fracción máxima del barrido donde se congela el bastón |
+| `HitBurst.COUNT_HIGH` / `COUNT_LOW` | 16 / 10 | chispas por golpe, calidad alta y baja |
+| `HitBurst.FINISHER_MULT` | 1.75 | más chispas y destello más grande si mata |
+| `HitBurst.LIFETIME` | 0.35 | s reales: las chispas vuelan durante la pausa |
+| `HitBurst.MAX_STEP` | 0.034 | s que avanza como máximo un cuadro, para que un tirón no se coma las chispas |
+| `HitBurst.SPEED_MIN` / `SPEED_MAX` / `DRAG` / `GRAVITY` | 7 / 15 / 7 / 9 | m/s, m/s, 1/s, m/s² |
+| `HitBurst.BACK_BIAS` / `UP_BIAS` | 0.4 / 0.35 | cuánto salen hacia el jugador y hacia arriba, para que el enemigo no las tape |
+| `HitBurst.SIZE` / `STRETCH` | 0.2 m / 3 | lado de la chispa y su largo inicial, en lados |
+| `HitBurst.FLASH_SIZE` / `FLASH_TIME` | 0.5 m / 0.1 s | cubo que destella en el centro |
+| `HitBurst.SURFACE_OFFSET` | 0.4 | m desde el centro del enemigo hacia ti |
+| `HitBurst.SEED_OFFSET` | 400 | semilla = `World.SEED` + 400 |
+| `HitBurst.FLASH_COLOR` / `COLORS` | `#fffad9` / `#ffffff`, `#ffe659`, `#ff8026` | |
+
 Agregado en T07:
 
 | Constante | Valor | Nota |

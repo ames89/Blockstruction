@@ -153,6 +153,7 @@ func _build_staff() -> void:
 	_staff.visible = false
 	add_child(_staff)
 	EventBus.swung.connect(_on_swung)
+	EventBus.weapon_hit.connect(_on_weapon_hit)
 
 
 func _update_staff(delta: float) -> void:
@@ -195,6 +196,17 @@ func _on_swung() -> void:
 	_staff_sweep = Cfg.Staff.ACTIVE_TIME
 	_smear_time = Cfg.Staff.ACTIVE_TIME + Cfg.View.SMEAR_FADE_TIME
 	_smear.rotation.y = _body.cam_yaw
+
+
+## Moves the swing on to the target, so the freeze shows the staff touching it.
+## With several targets it stops at the last one it crosses.
+func _on_weapon_hit(at: Vector3, _killed: bool) -> void:
+	var offset: Vector3 = (at - _body.global_position).rotated(Vector3.UP, -_body.cam_yaw)
+	var progress: float = PlayerStaff.swing_progress(offset)
+	var left: float = Cfg.Staff.ACTIVE_TIME * (1.0 - progress)
+	if left < _staff_sweep:
+		_staff_sweep = left
+		_smear_time = left + Cfg.View.SMEAR_FADE_TIME
 
 
 func _build_smear() -> void:

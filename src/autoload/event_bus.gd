@@ -19,6 +19,7 @@ signal glide_started
 signal glide_ended(reason: String)
 signal attacked
 signal swung  ## every staff swing, hit or miss
+signal weapon_hit(at: Vector3, killed: bool)  ## a weapon landed on a target, not on a block
 signal weapon_broken
 signal enemy_hit(id: String)
 signal enemy_died(id: String, at: Vector3)
