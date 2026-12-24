@@ -63,6 +63,8 @@ func clear_override() -> void:
 ## The input of this physics step. Call once per step.
 func read() -> Types.InputState:
 	var state: Types.InputState = _read_devices()
+	if Debug.is_console_open():
+		return Types.InputState.new()
 	if _override == null:
 		return state
 	return _consume_override()

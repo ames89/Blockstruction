@@ -482,6 +482,10 @@ class Boss:
 ## minVoxels is per checkpoint and lives with the level data (03-mapa.md).
 class Checkpoint:
 	const RADIUS: float = 2.5
+	## First checkpoint number from which `--cp` grants each unlock.
+	const STAFF_FROM: int = 2
+	const MAP_FROM: int = 2
+	const GLIDER_FROM: int = 3
 	const SPAWN_LIFT: float = 0.5
 	const PILLAR_HEIGHT: float = 6.0
 	const PILLAR_RADIUS: float = 0.45

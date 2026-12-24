@@ -76,6 +76,37 @@ func test_the_jump_action_jumps_once() -> void:
 	assert_signal_emit_count(EventBus, "jumped", 1)
 
 
+func _press_f1() -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = KEY_F1
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await wait_physics_frames(2)
+
+
+func test_the_open_console_keeps_the_keys_from_the_game() -> void:
+	await _load_level()
+	watch_signals(EventBus)
+	await _press_f1()
+	assert_true(Debug.is_console_open())
+	for action: StringName in [&"jump", &"respawn", &"move_right"]:
+		Input.action_press(action)
+	for _i: int in 5:
+		await wait_physics_frames(1)
+		assert_false(player.last_input.respawn_pressed)
+		assert_eq(player.last_input.move, Vector2.ZERO)
+	for action: StringName in [&"jump", &"respawn", &"move_right"]:
+		Input.action_release(action)
+	assert_signal_not_emitted(EventBus, "jumped")
+	await _press_f1()
+	assert_false(Debug.is_console_open())
+	Input.action_press(&"jump")
+	await wait_physics_frames(5)
+	Input.action_release(&"jump")
+	assert_signal_emit_count(EventBus, "jumped", 1)
+
+
 func test_camera_stays_inside_the_shaft() -> void:
 	var input: Types.InputState = Types.InputState.new()
 	InputRouter.override(input)

@@ -34,22 +34,20 @@ var _strike_landed: bool = false
 var _wing_phase: float = 0.0
 var _sink: float = 0.0
 var _world: VoxelWorld = null
+var _start_yaw: float = 0.0
 
 
 func _ready() -> void:
 	if not id.is_empty() and Game.dead_enemies.has(id):
+		dead = true  # it may still get a physics step before it is freed
 		queue_free()
 		return
 	add_to_group(GROUP)
 	add_to_group(HITTABLE)
 	spawn_pos = global_position
-	brain = _make_brain()
-	if type == Kind.BIRD:
-		global_position += Vector3.UP * Cfg.Enemies.BIRD_CIRCLE_HEIGHT
-		global_position += Vector3.RIGHT * Cfg.Enemies.BIRD_CIRCLE_RADIUS
-	brain.elite = elite
-	hp = _max_hp()
+	_start_yaw = rotation.y
 	_build_visuals()
+	reset_to_spawn()
 	if type == Kind.BIRD:
 		collision_layer = 0
 		collision_mask = 0
@@ -73,6 +71,33 @@ func _physics_process(delta: float) -> void:
 	if player != null:
 		_attack(player)
 	_update_visuals(delta)
+
+
+## Back to how it started: place, health and a new brain (a thief loses what it
+## stole). The dead stay dead.
+func reset_to_spawn() -> void:
+	if dead:
+		return
+	global_position = _start_position()
+	rotation.y = _start_yaw
+	velocity = Vector3.ZERO
+	brain = _make_brain()
+	brain.elite = elite
+	hp = _max_hp()
+	alert_target = Vector3.ZERO
+	last_source = ""
+	_flash = 0.0
+	_strike_landed = false
+	_wing_phase = 0.0
+	_sink = 0.0
+	_parts.root.position.y = 0.0
+	_material.emission_energy_multiplier = 0.0
+
+
+## Dies no matter what, even a buried thief (console).
+func kill() -> void:
+	if not dead:
+		_die()
 
 
 ## Damage from the player or the staff. Returns whether it landed.
@@ -127,11 +152,22 @@ func _make_brain() -> EnemyBrain:
 		Kind.BIRD:
 			# The node is placed at the anchor; the bird starts on its circle above.
 			var bird: BirdBrain = BirdBrain.new()
-			bird.anchor = global_position
+			bird.anchor = spawn_pos
 			return bird
 	var soldier: SoldierBrain = SoldierBrain.new()
 	soldier.set_patrol(spawn_pos, spawn_pos + patrol_offset)
 	return soldier
+
+
+## A bird spawns at its anchor and starts on its circle above it.
+func _start_position() -> Vector3:
+	if type != Kind.BIRD:
+		return spawn_pos
+	return (
+		spawn_pos
+		+ Vector3.UP * Cfg.Enemies.BIRD_CIRCLE_HEIGHT
+		+ Vector3.RIGHT * Cfg.Enemies.BIRD_CIRCLE_RADIUS
+	)
 
 
 func _max_hp() -> int:

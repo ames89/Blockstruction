@@ -1,0 +1,228 @@
+class_name Cap1Level
+extends Node3D
+## Chapter 1: loads the run and the baked terrain, places the entities and applies
+## the death and ambush rules. Texts, terminal, collectibles and boss come later.
+
+const AMBUSH_GROUP: String = "ambush"
+const AMBUSH_DONE: String = "ambush_done"
+const ENEMY_SCENES: Dictionary[String, PackedScene] = {
+	"soldier": preload("res://src/enemies/soldier.tscn"),
+	"thief": preload("res://src/enemies/thief.tscn"),
+	"turret": preload("res://src/enemies/turret.tscn"),
+	"bird": preload("res://src/enemies/bird.tscn"),
+}
+
+var _spawn: Vector3 = Vector3.ZERO
+var _dormant: Array[Dictionary] = []  ## enemies that have not woken up
+var _ambush_ids: Array[String] = []
+
+@onready var _world_environment: WorldEnvironment = $WorldEnvironment
+@onready var _sun: DirectionalLight3D = $Sun
+@onready var _world: VoxelWorld = $VoxelWorld
+@onready var _player: PlayerBody = $Player
+@onready var _camera: OrbitCamera = $OrbitCamera
+@onready var _pickups: PickupSystem = $PickupSystem
+
+
+func _ready() -> void:
+	if Debug.is_redirecting():
+		set_physics_process(false)
+		return
+	var low: bool = Debug.get_arg("quality", Platform.default_quality()) == "low"
+	Graphics.apply(_world_environment.environment, _sun, get_viewport(), low)
+	(_camera.get_node("Camera3D") as Camera3D).far = Cfg.Aguja.CAMERA_FAR
+
+	var saved: SaveData = SaveSystem.load_game()
+	if saved != null:
+		Game.apply_save_data(saved)
+	else:
+		Game.reset()
+	_load_terrain()
+	_pickups.grid = _world.grid
+	_pickups.target = _player
+
+	EventBus.story.connect(_on_story)
+	EventBus.died.connect(_on_died)
+	EventBus.enemy_died.connect(_on_enemy_died)
+	# From the baked level, not from the grid with the blocks broken in play.
+	var entities: Array[Dictionary] = Cap1Entities.all()
+	_start_from_argument(entities)
+	for entity: Dictionary in entities:
+		_add_entity(entity)
+
+	CheckpointNode.respawn_player(_player, _spawn)
+	_camera.snap()
+	_check_ambush.call_deferred()
+
+
+func _physics_process(_delta: float) -> void:
+	if _player.last_input.respawn_pressed:
+		_respawn("")
+
+
+## The living enemy with that id, or null.
+func find_enemy(id: String) -> EnemyBase:
+	for child: Node in get_children():
+		var enemy: EnemyBase = child as EnemyBase
+		if enemy != null and enemy.id == id and not enemy.dead:
+			return enemy
+	return null
+
+
+func _load_terrain() -> void:
+	_world.grid.load_from(BuildCap1.VOXELS_PATH)
+	for row: Variant in Game.changed_blocks:
+		if row is Array:
+			var values: Array = row
+			var x: int = values[0]
+			var y: int = values[1]
+			var z: int = values[2]
+			var id: int = values[3]
+			_world.grid.set_block(Vector3i(x, y, z), id)
+	_world.build_all()
+
+
+## `--cp=CPn` starts at that checkpoint; SaveSystem is off while it is set.
+func _start_from_argument(entities: Array[Dictionary]) -> void:
+	var wanted: String = Debug.get_arg("cp")
+	if wanted.is_empty():
+		return
+	for entity: Dictionary in entities:
+		if entity["kind"] == "checkpoint" and entity["id"] == wanted:
+			var min_voxels: int = entity["min_voxels"]
+			Game.start_at_checkpoint(wanted, min_voxels)
+			return
+	push_warning("No existe el punto de control %s" % wanted)
+
+
+## Terminal, beacon, Brisa, chapas, overlook and boss arena are for later tasks.
+func _add_entity(entity: Dictionary) -> void:
+	match entity["kind"]:
+		"spawn":
+			_spawn = entity["pos"]
+		"voxel":
+			_add_voxel(entity)
+		"enemy":
+			_add_or_hold_enemy(entity)
+		"updraft":
+			_add_updraft(entity)
+		"checkpoint":
+			_add_checkpoint(entity)
+		"barrier":
+			var barrier: BarrierBody = BarrierBody.new()
+			barrier.box = entity["box"]
+			add_child(barrier)
+		"trigger":
+			_add_trigger(entity)
+		"kill_volume":
+			var volume: KillVolume = KillVolume.new()
+			volume.box = entity["box"]
+			add_child(volume)
+
+
+func _add_voxel(entity: Dictionary) -> void:
+	var kind: int = (
+		Types.VoxelKind.CRYSTAL if entity["voxel"] == "crystal" else Types.VoxelKind.GENERIC
+	)
+	var at: Vector3 = entity["pos"]
+	var id: String = entity["id"]
+	_pickups.spawn(kind, at, Vector3.ZERO, -1.0, id)
+
+
+func _add_or_hold_enemy(entity: Dictionary) -> void:
+	var group: String = entity["group"]
+	if group == AMBUSH_GROUP:
+		var id: String = entity["id"]
+		_ambush_ids.append(id)
+	var asleep: bool = entity["dormant"]
+	if asleep and not Game.has_flag(group):
+		_dormant.append(entity)
+	else:
+		_add_enemy(entity)
+
+
+## Everything is set before add_child: the enemy takes its start from there.
+func _add_enemy(entity: Dictionary) -> void:
+	var type: String = entity["type"]
+	var enemy: EnemyBase = ENEMY_SCENES[type].instantiate() as EnemyBase
+	enemy.elite = entity["elite"]
+	enemy.id = entity["id"]
+	var drops: String = entity["drops"]
+	if not drops.is_empty():
+		enemy.fragment_id = drops
+	var patrol: Array[Vector3] = entity["patrol"]
+	if patrol.size() == 2:
+		enemy.patrol_offset = patrol[1] - patrol[0]
+	var at: Vector3 = entity["pos"]
+	if enemy.type != EnemyBase.Kind.BIRD:
+		at += Vector3.UP * enemy.half_height()
+	enemy.position = at
+	add_child(enemy)
+
+
+func _add_updraft(entity: Dictionary) -> void:
+	var updraft: UpdraftArea = UpdraftArea.new()
+	var height: float = entity["height"]
+	var base: Vector3 = entity["base"]
+	updraft.radius = entity["radius"]
+	updraft.height = height
+	updraft.position = base + Vector3.UP * height * 0.5
+	add_child(updraft)
+
+
+func _add_checkpoint(entity: Dictionary) -> void:
+	var checkpoint: CheckpointNode = CheckpointNode.new()
+	checkpoint.id = entity["id"]
+	checkpoint.min_voxels = entity["min_voxels"]
+	checkpoint.area = entity["area"]
+	checkpoint.position = entity["pos"]
+	add_child(checkpoint)
+
+
+func _add_trigger(entity: Dictionary) -> void:
+	var trigger: TriggerArea = TriggerArea.new()
+	trigger.event = entity["event"]
+	if entity.has("box"):
+		trigger.box = entity["box"]
+	else:
+		trigger.center = entity["center"]
+		trigger.radius = entity["r"]
+	add_child(trigger)
+
+
+## Wakes the enemies waiting for that story event.
+func _on_story(flag: String) -> void:
+	for i: int in range(_dormant.size() - 1, -1, -1):
+		if _dormant[i]["group"] == flag:
+			# Deferred: the event may come from inside a physics callback.
+			_add_enemy.call_deferred(_dormant[i])
+			_dormant.remove_at(i)
+
+
+func _on_enemy_died(_id: String, _at: Vector3) -> void:
+	_check_ambush()
+
+
+func _check_ambush() -> void:
+	if Game.has_flag(AMBUSH_DONE) or _ambush_ids.is_empty():
+		return
+	for id: String in _ambush_ids:
+		if not Game.dead_enemies.has(id):
+			return
+	Game.set_flag(AMBUSH_DONE)
+	EventBus.story.emit(AMBUSH_DONE)
+
+
+## Deferred: dying happens in the middle of a physics step.
+func _on_died(reason: String) -> void:
+	_respawn.call_deferred(reason)
+
+
+func _respawn(reason: String) -> void:
+	CheckpointNode.respawn_player(_player, _spawn, reason)
+	_camera.snap()
+	if reason != "hit" and reason != "fall":
+		return
+	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
+		if node is EnemyBase:
+			(node as EnemyBase).reset_to_spawn()
