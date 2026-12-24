@@ -233,7 +233,7 @@ class Updraft:
 	const PARTICLE_SPEED_MIN: float = 3.0
 	const PARTICLE_SPEED_MAX: float = 5.0
 	const PARTICLE_SIZE: float = 0.12
-	const PARTICLE_STRETCH: float = 3.0
+	const PARTICLE_STRETCH: float = 2.5
 	const PARTICLE_COLOR: Color = Color(0.85, 0.95, 1.0, 0.75)
 
 
@@ -379,7 +379,7 @@ class HitBurst:
 	const BACK_BIAS: float = 0.4  ## toward the player, so the target does not hide them
 	const UP_BIAS: float = 0.35
 	const SIZE: float = 0.2  ## m, side of a spark
-	const STRETCH: float = 2.5  ## length of a spark when it starts, in sides
+	const STRETCH: float = 3.0  ## length of a spark when it starts, in sides
 	const FLASH_SIZE: float = 0.5  ## m, side of the cube that flashes at the center
 	const FLASH_TIME: float = 0.1  ## s
 	const SURFACE_OFFSET: float = 0.4  ## m from the target's center toward the player
