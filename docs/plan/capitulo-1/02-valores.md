@@ -324,6 +324,10 @@ oreja con 3 barras (ruido > 0, > 3.5, > 7).
 | `BLOCK_RAY` | 2.3 × `LENGTH_SCALE` = 2.53 | m (antes 2.2); rayo desde el centro hacia donde mira la cámara (inclinación limitada a ±45°) |
 | `AIM_HEIGHT` / `AIM_LIFT` | 0.35 m / 0.25 rad | el rayo sale un poco arriba del centro y sube respecto a la cámara, para que la esfera no tape el golpe (T06) |
 | `ACTIVE_TIME` | 0.12 | s |
+| `COMBO_SWINGS` / `COMBO_RESET` | 3 / 0.7 s | golpes de la cadena y pausa sin golpear que la reinicia (T18) |
+| `COMBO_TILT` | 45° | el segundo golpe se inclina a un lado al azar y el tercero al otro: se cruzan a 90° |
+| `COMBO_LOW_ANGLE` / `COMBO_LIFT` | 35° / 0.45 m | hasta dónde baja un golpe inclinado y cuánto sube su eje, para no hundirse en el suelo |
+| `COMBO_SEED_OFFSET` | 500 | semilla del lado = `World.SEED` + 500 |
 | `COOLDOWN` | 0.32 | s entre golpes |
 | `FINISHER_LOOT_MULT` | 1.5 | si el golpe que mata es del bastón, botín × 1.5 redondeado arriba |
 

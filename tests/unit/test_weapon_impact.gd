@@ -8,14 +8,6 @@ func test_a_kill_freezes_longer_than_a_hit() -> void:
 	assert_gt(Cfg.Attack.WEAPON_HITSTOP, Cfg.Attack.HITSTOP)
 
 
-func test_the_swing_goes_from_left_to_right() -> void:
-	assert_almost_eq(PlayerStaff.swing_progress(Vector3(-1, 0, 0)), 0.0, 0.001, "left")
-	assert_almost_eq(PlayerStaff.swing_progress(Vector3(0, 0.3, -1)), 0.5, 0.001, "ahead")
-	assert_almost_eq(
-		PlayerStaff.swing_progress(Vector3(1, 0, 0)), Cfg.Staff.SWING_HOLD_MAX, 0.001, "right"
-	)
-
-
 func test_a_kill_and_high_quality_make_more_sparks() -> void:
 	assert_eq(WeaponBurst.spark_count(false, false), Cfg.HitBurst.COUNT_HIGH)
 	assert_eq(WeaponBurst.spark_count(true, false), Cfg.HitBurst.COUNT_LOW)

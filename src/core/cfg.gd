@@ -342,6 +342,13 @@ class Staff:
 	const AIM_LIFT: float = 0.25
 	const BLOCK_RAY_PITCH_MAX: float = deg_to_rad(45.0)
 	const ACTIVE_TIME: float = 0.12
+	## Added in T18: how each swing of the chain looks. The reach never changes.
+	const COMBO_SWINGS: int = 3
+	const COMBO_RESET: float = 0.7  ## s without swinging to start over
+	const COMBO_TILT: float = deg_to_rad(45.0)  ## so the second and the third cross at 90°
+	const COMBO_LOW_ANGLE: float = deg_to_rad(35.0)  ## how far past the aim a tilted swing ends
+	const COMBO_LIFT: float = 0.45  ## m the pivot of a tilted swing rises
+	const COMBO_SEED_OFFSET: int = 500
 	const SWING_HOLD_MAX: float = 0.8  ## furthest point of the swing where a hit freezes it (T17)
 	const COOLDOWN: float = 0.25
 	const FINISHER_LOOT_MULT: float = 1.5

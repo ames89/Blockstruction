@@ -354,3 +354,9 @@ Formato:
 - Consejo para el siguiente:
   - T13: la espada solo tiene que llamar `_weapon_impact()` tras un `take_hit` que pegó.
   - T11: `EventBus.weapon_hit(at, killed)` sirve para el sonido del impacto.
+
+## T18 — Combo de tres golpes (2026-12-24)
+- Qué no decía el plan: un barrido de 180° inclinado 45° se mete en el suelo. Los
+  golpes inclinados bajan solo hasta 35° pasada la mira y giran 0.45 m más arriba.
+- Consejo para el siguiente: `StaffCombo` es solo visual; `PlayerStaff.in_sweep` sigue
+  decidiendo a quién pega. T13 puede reutilizarlo con la espada.
