@@ -13,6 +13,7 @@ var _fingers: Dictionary[int, StringName] = {}  ## finger -> pressed action
 var _stick_finger: int = -1
 var _stick_center: Vector2 = Vector2.ZERO
 var _look_finger: int = -1
+var _look_position: Vector2 = Vector2.ZERO  ## last place of the camera finger
 var _wheel_origin: Vector2 = Vector2.ZERO
 var _scale: float = 1.0  ## canvas units per Cfg.Touch unit
 var _usable: bool = false
@@ -126,7 +127,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var drag: InputEventScreenDrag = event as InputEventScreenDrag
 	if drag != null:
-		_finger_move(drag.index, drag.position, drag.relative)
+		_finger_move(drag.index, drag.position)
 
 
 ## Shows USAR while something usable is near.
@@ -228,9 +229,10 @@ func _finger_down(finger: int, at: Vector2) -> void:
 		_stick.queue_redraw()
 	elif _look_finger < 0 and at.x >= width * Cfg.Touch.LOOK_ZONE:
 		_look_finger = finger
+		_look_position = at
 
 
-func _finger_move(finger: int, at: Vector2, relative: Vector2) -> void:
+func _finger_move(finger: int, at: Vector2) -> void:
 	if _fingers.get(finger, &"") == &"wheel":
 		var reach: float = Cfg.Touch.STICK_RADIUS * _scale
 		InputRouter.touch_wheel_aim = ((at - _wheel_origin) / reach).limit_length(1.0)
@@ -240,8 +242,11 @@ func _finger_move(finger: int, at: Vector2, relative: Vector2) -> void:
 		_stick.knob = offset
 		_stick.queue_redraw()
 	elif finger == _look_finger:
+		# Not drag.relative: on web it is measured from another finger when two are
+		# down, and the camera jumps.
 		# Sensitivity is per Cfg.Touch unit, so it feels the same on any density.
-		InputRouter.add_look(relative / _scale, Cfg.Camera.TOUCH_SENS)
+		InputRouter.add_look((at - _look_position) / _scale, Cfg.Camera.TOUCH_SENS)
+		_look_position = at
 
 
 func _finger_up(finger: int) -> void:
