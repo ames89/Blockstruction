@@ -252,6 +252,31 @@ func test_touch_stick_moves() -> void:
 	assert_eq(InputRouter.touch_move, Vector2.ZERO)
 
 
+## On web, relative can be measured from the other finger: only positions count.
+func test_the_camera_ignores_the_relative_of_a_drag() -> void:
+	Debug.set_arg("touch")
+	await _load_level()
+	_touch(Vector2(200.0, 500.0), true)
+	var press: InputEventScreenTouch = InputEventScreenTouch.new()
+	press.index = 1
+	press.position = Vector2(900.0, 300.0)
+	press.pressed = true
+	get_viewport().push_input(press, true)
+	var yaw: float = camera.yaw
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = press.position + Vector2(10.0, 0.0)
+	drag.relative = Vector2(700.0, -200.0)
+	get_viewport().push_input(drag, true)
+	await wait_physics_frames(2)
+	var unit: float = Platform.unit_scale(get_viewport())
+	var turned: float = angle_difference(yaw, camera.yaw)
+	assert_almost_eq(turned, -10.0 / unit * Cfg.Camera.TOUCH_SENS, 0.001)
+	press.pressed = false
+	get_viewport().push_input(press, true)
+	_touch(Vector2(200.0, 500.0), false)
+
+
 func _touch(at: Vector2, pressed: bool) -> void:
 	var event: InputEventScreenTouch = InputEventScreenTouch.new()
 	event.position = at

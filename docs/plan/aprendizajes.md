@@ -408,6 +408,10 @@ Formato:
   - T09b, T09c y T11: `ModalScreen` ya existe. `PauseMenu` va después del jugador en la escena.
   - T09c y T09b: al hacer que MAPA y USAR funcionen, agrégalos a `HelpTexts`.
 
+## Táctil: la cámara saltaba con dos dedos (2026-12-25)
+- En web (Godot 4.8), `InputEventScreenDrag.relative` puede medirse contra otro dedo.
+  La cámara calcula el arrastre con `position`. No uses `relative` en controles táctiles.
+
 ## Cámara con paredes transparentes
 
 - La cámara ya no se acerca al chocar. Los bloques entre ella y el personaje se
