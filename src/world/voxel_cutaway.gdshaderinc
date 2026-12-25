@@ -16,7 +16,7 @@ void vertex() {
 }
 
 float bayer2(vec2 p) {
-	p = floor(p);
+	p = mod(floor(p), 2.0); // small numbers: phones may lack precision
 	return fract(p.x * 0.5 + p.y * p.y * 0.75);
 }
 
@@ -27,6 +27,9 @@ bool is_cut(vec3 camera, vec2 pixel) {
 	}
 	vec3 axis = cut_target - camera;
 	float axis_length = length(axis);
+	if (axis_length < 0.01) {
+		return false;
+	}
 	vec3 direction = axis / axis_length;
 	float along = dot(world_pos - camera, direction);
 	if (along <= 0.0 || along >= axis_length - cut_margin) {
