@@ -407,3 +407,12 @@ Formato:
 - Consejo para el siguiente:
   - T09b, T09c y T11: `ModalScreen` ya existe. `PauseMenu` va después del jugador en la escena.
   - T09c y T09b: al hacer que MAPA y USAR funcionen, agrégalos a `HelpTexts`.
+
+## Cámara con paredes transparentes
+
+- La cámara ya no se acerca al chocar. Los bloques entre ella y el personaje se
+  descartan con un patrón de puntos (`src/world/voxel_cutaway.gdshaderinc`).
+  Solo afecta a la malla de voxels y nada por debajo de los pies.
+- El mallado guarda la cara superior bajo las paredes (`_is_wall_base`); sin
+  ella se veía un agujero en el piso.
+- En el pase de sombras no se descarta (`IN_SHADOW_PASS`): la cámara es el sol.

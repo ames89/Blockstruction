@@ -107,7 +107,7 @@ func test_the_open_console_keeps_the_keys_from_the_game() -> void:
 	assert_signal_emit_count(EventBus, "jumped", 1)
 
 
-func test_camera_stays_inside_the_shaft() -> void:
+func test_camera_keeps_its_distance_and_only_comes_closer_in_small_rooms() -> void:
 	var input: Types.InputState = Types.InputState.new()
 	InputRouter.override(input)
 	await _load_level()
@@ -115,17 +115,19 @@ func test_camera_stays_inside_the_shaft() -> void:
 	player.respawn_at(shaft)
 	camera.snap()
 	await wait_physics_frames(30)
-	var view: Camera3D = camera.get_node("Camera3D")
+	# The shaft is open to the south: walls around must not pull the camera in.
 	for quarter: int in 4:
 		input.cam_delta = Vector2(PI * 0.5, 0.0)
 		await wait_physics_frames(1)
 		input.cam_delta = Vector2.ZERO
 		await wait_physics_frames(30)
-		assert_lt(camera.distance(), Cfg.Camera.DISTANCE, "side %d" % quarter)
-		var world: VoxelWorld = level.get_node("VoxelWorld")
-		var cell: Vector3i = Vector3i(view.global_position.floor())
-		# Outside the grid counts as solid, so only look below its top.
-		assert_false(world.grid.is_solid(cell), "inside a block on side %d" % quarter)
+		assert_almost_eq(camera.distance(), Cfg.Camera.DISTANCE, 0.01, "side %d" % quarter)
+	# Closed on all sides it is a small room.
+	var world: VoxelWorld = level.get_node("VoxelWorld")
+	var at: Vector3i = Vector3i(shaft.floor())
+	world.grid.fill_box(at + Vector3i(-1, 0, 2), at + Vector3i(1, 4, 2), Types.BlockId.STONE)
+	await wait_physics_frames(90)
+	assert_almost_eq(camera.distance(), Cfg.Camera.ROOM_DISTANCE, 0.1)
 
 
 func test_no_touch_controls_without_a_touch_screen() -> void:

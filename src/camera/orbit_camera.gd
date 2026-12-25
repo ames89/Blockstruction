@@ -1,6 +1,6 @@
 class_name OrbitCamera
 extends Node3D
-## Orbits the player, comes closer when blocks are in the way and shakes.
+## Orbits the player at a steady distance, cuts away the blocks in the way and shakes.
 
 var yaw: float = 0.0
 var pitch: float = Cfg.Camera.PITCH_START
@@ -52,7 +52,6 @@ func snap() -> void:
 	if _player == null:
 		return
 	_focus = _target()
-	_distance = _base_distance()
 	_place(0.0)
 
 
@@ -98,19 +97,25 @@ func _place(delta: float) -> void:
 		var span: float = Cfg.Camera.PITCH_ORBIT_MIN - Cfg.Camera.PITCH_MIN
 		var lowest: float = _player.global_position.y + Cfg.Camera.LOOK_UP_FOCUS_MIN
 		from.y = maxf(from.y - Cfg.Camera.LOOK_UP_DROP * tilt / span, lowest)
-	var free: float = _free_distance(from, _direction(used_pitch), wanted)
-	# In a narrow place, even the minimum distance is inside a wall: look from
-	# higher up instead of going through it.
-	while free < Cfg.Camera.MIN_DISTANCE and used_pitch < Cfg.Camera.PITCH_MAX:
-		used_pitch = minf(used_pitch + Cfg.Camera.COLLISION_PITCH_STEP, Cfg.Camera.PITCH_MAX)
-		free = _free_distance(from, _direction(used_pitch), wanted)
-	if free < _distance:
-		_distance = free
-	else:
-		_distance = lerpf(_distance, free, minf(1.0, Cfg.Camera.DISTANCE_RECOVER_LERP * delta))
+	if _is_small_room(from):
+		wanted = minf(wanted, Cfg.Camera.ROOM_DISTANCE)
+	# delta 0 is a snap (respawn): no easing.
+	var weight: float = minf(1.0, Cfg.Camera.DISTANCE_LERP * delta) if delta > 0.0 else 1.0
+	_distance = lerpf(_distance, wanted, weight)
 	var direction: Vector3 = _direction(used_pitch)
 	_camera.global_position = from + direction * _distance + _shake_offset(delta)
 	_camera.global_basis = Basis.looking_at(-_direction(used_pitch - tilt))
+	var center: Vector3 = _player.global_position
+	get_tree().call_group(VoxelWorld.GROUP, &"set_cutaway", center, center.y - Cfg.Player.RADIUS)
+
+
+func _is_small_room(from: Vector3) -> bool:
+	var limit: float = Cfg.Camera.ROOM_SMALL_WIDTH
+	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		var width: float = _free_distance(from, axis, limit) + _free_distance(from, -axis, limit)
+		if width >= limit:
+			return false
+	return true
 
 
 ## From the focus point towards the camera.
