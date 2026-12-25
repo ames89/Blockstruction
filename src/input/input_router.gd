@@ -2,6 +2,8 @@ extends Node
 ## Builds one InputState per physics step from keyboard, mouse, gamepad and touch.
 ## Touch buttons press the same InputMap actions, so they need no extra path here.
 
+enum Device { UNKNOWN, KEYBOARD, GAMEPAD, TOUCH }
+
 const ATTACK: StringName = &"attack"
 const PAUSE: StringName = &"pause"
 
@@ -13,6 +15,7 @@ var touch_wheel_aim: Vector2 = Vector2.ZERO  ## drag from where FORMA was presse
 var _override: Types.InputState = null
 var _look: Vector2 = Vector2.ZERO  ## radians piled up from mouse and touch
 var _attack_queued: bool = false
+var _last_device: Device = Device.UNKNOWN
 
 
 func _ready() -> void:
@@ -20,6 +23,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	_note_device(event)
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null:
@@ -43,6 +47,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		and not Input.is_action_pressed(&"wheel")
 	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## What the player used last, to show its controls. Before any input, a touch screen
+## counts as touch.
+func current_device() -> Device:
+	if _last_device != Device.UNKNOWN:
+		return _last_device
+	return Device.TOUCH if TouchControls.wanted() else Device.KEYBOARD
+
+
+## Mouse events emulated from touches do not count.
+func _note_device(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_last_device = Device.TOUCH
+	elif event is InputEventJoypadButton:
+		_last_device = Device.GAMEPAD
+	elif event is InputEventKey:
+		_last_device = Device.KEYBOARD
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_last_device = Device.KEYBOARD
 
 
 ## An attack for the next read(). For touch: Input.action_press() sends no event,

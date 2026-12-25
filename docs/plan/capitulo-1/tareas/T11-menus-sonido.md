@@ -17,7 +17,8 @@ para PC y Android.
    `run/main_scene.web` de `project.godot`. En web tampoco hay **Salir**.
 2. `src/ui/pause_menu.tscn` (Esc / P / Start / botón): **Seguir**,
    **Inventario** (de T09c), **Mapa**, **Ajustes**, **Volver al punto de
-   control**, **Salir al título**. Pausa con `get_tree().paused`.
+   control**, **Salir al título**. Pausa con `get_tree().paused`. Ya existe con
+   **Seguir** y **Cómo jugar** (T24): agrega lo que falta.
 3. `src/ui/settings.tscn` (se guarda en `user://settings.cfg` con `ConfigFile`):
    calidad (baja / alta, ver `01-arquitectura.md`), sensibilidad de cámara (0.5×
    a 2×), invertir eje Y, volumen de efectos (0 a 100), tamaño de botones

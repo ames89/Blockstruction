@@ -12,6 +12,7 @@ const SCENES: Dictionary[String, String] = {
 
 @onready var _rows: VBoxContainer = $Center/Rows
 @onready var _loading: Label = $Center/Rows/Loading
+@onready var _help: HelpScreen = $HelpScreen
 
 
 func _ready() -> void:
@@ -19,8 +20,7 @@ func _ready() -> void:
 		var button: Button = _rows.get_node(button_name) as Button
 		button.pressed.connect(_open.bind(SCENES[button_name]))
 	(_rows.get_node("Level1") as Button).grab_focus()
-	if TouchControls.wanted():
-		_loading.text = "Para volver a este menú, recarga la página."
+	(_rows.get_node("Help") as Button).pressed.connect(_help.open)
 
 
 func _open(path: String) -> void:

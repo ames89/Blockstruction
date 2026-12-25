@@ -94,8 +94,17 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_release_all()
+	if _buttons.is_empty():
+		return
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_release_all()
+		NOTIFICATION_PAUSED:
+			# Paused nodes get no input: a finger lifted now would stay pressed.
+			_release_all()
+			_pad.visible = false
+		NOTIFICATION_UNPAUSED:
+			_pad.visible = true
 
 
 func _physics_process(_delta: float) -> void:
@@ -150,20 +159,8 @@ func _show_button(action: StringName, shown: bool) -> void:
 			_finger_up(finger)
 
 
-## Canvas units per Cfg.Touch unit: dp on phones, pixels on a landscape PC.
-func _unit_scale() -> float:
-	var size: Vector2 = get_viewport().get_visible_rect().size
-	var stretch: float = get_viewport().get_final_transform().get_scale().x
-	var pixels: float = 1.0
-	if Platform.is_mobile():
-		pixels = Platform.pixels_per_dp()
-	elif size.y > size.x:
-		pixels = minf(size.x, size.y) * stretch / Cfg.Touch.PORTRAIT_REFERENCE
-	return pixels / stretch
-
-
 func _layout() -> void:
-	_scale = _unit_scale()
+	_scale = Platform.unit_scale(get_viewport())
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var margin: float = Cfg.Touch.MARGIN * _scale
 	var gap: float = Cfg.Touch.GAP * _scale

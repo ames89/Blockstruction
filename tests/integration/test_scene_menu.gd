@@ -18,3 +18,13 @@ func test_every_button_opens_an_existing_scene() -> void:
 func test_the_web_build_starts_in_the_menu() -> void:
 	var start: String = ProjectSettings.get_setting("application/run/main_scene.web")
 	assert_eq(start, MENU.resource_path)
+
+
+func test_the_help_opens_from_the_menu() -> void:
+	var menu: Node = MENU.instantiate()
+	add_child_autofree(menu)
+	(menu.get_node("Center/Rows/Help") as Button).pressed.emit()
+	var help: HelpScreen = menu.get_node("HelpScreen") as HelpScreen
+	assert_true(help.visible)
+	help.close()
+	assert_false(get_tree().paused)

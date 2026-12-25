@@ -44,7 +44,7 @@ la decisión de Brisa.
 5. `src/ui/hints.tscn`: versión táctil si `InputRouter.touch_active`, si no la de
    PC. Las mostradas se guardan en `flags.hints_shown`. H08 va antes que H07 (R14):
    sin armar el bastón, el clic no hace nada.
-6. **Pantallas (R11).** `src/ui/modal_screen.gd`, base de terminal, elección, mapa
+6. **Pantallas (R11).** `src/ui/modal_screen.gd` (ya existe, T24), base de terminal, elección, mapa
    y pausa. Al abrir: pausa el árbol, muestra el ratón, bloquea los clics hacia el
    juego y pone el foco en el primer botón. Al cerrar: quita la pausa, vuelve a
    capturar el ratón (si no es táctil) y descarta la entrada acumulada con un

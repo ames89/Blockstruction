@@ -130,6 +130,22 @@ Medidas en dp en el teléfono (píxeles en un PC horizontal con `--touch`).
 | `PORTRAIT_REFERENCE` | 400 | en vertical sin teléfono, el lado corto vale esto |
 | `ANDROID_BASE_DPI` | 160 | dp de Android |
 
+## MENU — pausa e instrucciones
+
+Mismas unidades que TOUCH, pero nunca más pequeñas que las del lienzo de 1280×720.
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `LAYER` | 20 | encima del HUD y de los controles táctiles |
+| `FONT_SIZE` / `TITLE_SIZE` | 15 / 24 | |
+| `BUTTON_HEIGHT` / `BUTTON_WIDTH` / `CLOSE_WIDTH` | 48 / 240 / 110 | «Cerrar» es más angosto |
+| `PANEL_WIDTH` | 820 | ancho máximo de las instrucciones |
+| `KEY_WIDTH` | 104 | columna con el nombre del botón o la tecla |
+| `TWO_COLUMNS_WIDTH` | 600 | desde este ancho, las instrucciones van en dos columnas |
+| `MARGIN` / `PADDING` / `GAP` / `COLUMN_GAP` / `BORDER` | 10 / 14 / 10 / 24 / 2 | |
+| `BACKDROP_COLOR` / `PANEL_COLOR` | negro alfa 0.55 / `(0.12, 0.14, 0.2)` | |
+| `ACCENT_COLOR` | `#f2a93b` | títulos, bordes y nombres de botones |
+
 ## GAMEPAD y VIEW
 
 | Constante | Valor | Nota |

@@ -395,3 +395,15 @@ Formato:
   ataque se lee por evento y el botón táctil nunca llegaba. Ahora el botón llama a
   `InputRouter.queue_attack()`.
 - Prueba los botones táctiles con un toque simulado, no solo con `InputRouter.override()`.
+
+## T24 — Pausa e instrucciones (2026-12-25)
+- Qué me costó: un nodo en pausa no recibe entrada, así que un dedo levantado durante la
+  pausa quedaba apretado. `TouchControls` suelta todo con `NOTIFICATION_PAUSED`.
+- Qué no decía el plan:
+  - El botón táctil no manda eventos: la pausa se lee con `is_action_just_pressed`.
+  - Para medidas en dp usa `Platform.unit_scale(viewport)`. `InputRouter.current_device()`
+    dice qué controles mostrar.
+  - El panel de GUT tapa el centro de la pantalla: ahí un toque simulado no llega a un botón.
+- Consejo para el siguiente:
+  - T09b, T09c y T11: `ModalScreen` ya existe. `PauseMenu` va después del jugador en la escena.
+  - T09c y T09b: al hacer que MAPA y USAR funcionen, agrégalos a `HelpTexts`.
