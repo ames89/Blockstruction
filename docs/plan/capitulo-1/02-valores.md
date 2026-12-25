@@ -102,15 +102,18 @@ números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
 | `TOUCH_SENS` | 0.008 | rad/px (prototipo 1) |
 | `KEY_ROTATE_SPEED` | 2 | rad/s con Q / E (prototipo 1) |
 | `GAMEPAD_ROTATE_SPEED` | 3 | rad/s |
-| `MIN_DISTANCE` | 2 | al chocar con bloques se acerca hasta aquí |
 | `FOLLOW_LERP` | 12 | por segundo |
 | `SHAKE_POUND` | 0.15 s, 0.25 m | |
 | `SHAKE_HURT` | 0.2 s, 0.2 m | |
 | `SHAKE_STAFF` | 0.08 s, 0.08 m (T06) | sacudida breve al golpear con bastón |
 | `SHAKE_BOSS_SLAM` | 0.4 s, 0.5 m | |
-| `COLLISION_RADIUS` | 0.3 | m, esfera que impide que la cámara entre en bloques |
-| `COLLISION_PITCH_STEP` | 0.1 | rad; si a `MIN_DISTANCE` aún choca, la cámara sube en pasos así |
-| `DISTANCE_RECOVER_LERP` | 6 | por segundo, al alejarse de nuevo |
+| `COLLISION_RADIUS` | 0.3 | m, esfera que mide el cuarto y sujeta el punto de mira |
+| `ROOM_SMALL_WIDTH` | 8 m | un cuarto es pequeño si es más angosto que esto en los dos ejes |
+| `ROOM_DISTANCE` | 7 m | distancia en cuartos pequeños |
+| `DISTANCE_LERP` | 3 | por segundo, al acercarse o alejarse |
+| `CUTAWAY_RADIUS` | 2 m | hueco en lo que tapa al personaje (medido a su altura; fijo en pantalla) |
+| `CUTAWAY_SOFT_EDGE` | 0.4 | fracción del radio que se desvanece |
+| `CUTAWAY_MIN_ALPHA` | 0.15 | lo que queda visible de un bloque en el centro del hueco |
 
 ## TOUCH — controles táctiles
 

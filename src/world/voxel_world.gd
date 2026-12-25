@@ -6,13 +6,15 @@ signal chunk_rebuilt(chunk: Vector3i)
 
 const ATLAS_PATH: String = Cfg.Atlas.PATH
 const GROUP: StringName = &"voxel_world"
+const OPAQUE_SHADER_PATH: String = "res://src/world/voxel.gdshader"
+const EMISSIVE_SHADER_PATH: String = "res://src/world/voxel_emissive.gdshader"
 
 var grid: VoxelGrid = VoxelGrid.new()
 var _block_damage: BlockDamage
 var _crack_nodes: Dictionary[Vector3i, MeshInstance3D] = {}
 
-var _opaque_material: StandardMaterial3D
-var _emissive_material: StandardMaterial3D
+var _opaque_material: ShaderMaterial
+var _emissive_material: ShaderMaterial
 var _chunk_nodes: Dictionary[Vector3i, ChunkNodes] = {}
 
 
@@ -222,11 +224,19 @@ func _chunk_center(chunk: Vector3i) -> Vector3:
 	return Vector3(chunk * Cfg.World.CHUNK) + Vector3(half, half, half)
 
 
-func _make_material(emissive: bool) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = load(ATLAS_PATH)
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.vertex_color_use_as_albedo = true
-	if emissive:
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+func _make_material(emissive: bool) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = load(EMISSIVE_SHADER_PATH if emissive else OPAQUE_SHADER_PATH)
+	material.set_shader_parameter(&"atlas", load(ATLAS_PATH))
+	material.set_shader_parameter(&"soft_edge", Cfg.Camera.CUTAWAY_SOFT_EDGE)
+	material.set_shader_parameter(&"min_alpha", Cfg.Camera.CUTAWAY_MIN_ALPHA)
 	return material
+
+
+## Dithers away the blocks between the camera and `target`, above `floor_y`.
+func set_cutaway(target: Vector3, floor_y: float) -> void:
+	for material: ShaderMaterial in [_opaque_material, _emissive_material]:
+		material.set_shader_parameter(&"cut_target", target)
+		material.set_shader_parameter(&"cut_floor", floor_y)
+		material.set_shader_parameter(&"cut_radius", Cfg.Camera.CUTAWAY_RADIUS)
+		material.set_shader_parameter(&"cut_margin", Cfg.Player.RADIUS)
