@@ -80,7 +80,6 @@ class Camera:
 	const TOUCH_SENS: float = 0.008
 	const KEY_ROTATE_SPEED: float = 2.0
 	const GAMEPAD_ROTATE_SPEED: float = 3.0
-	const MIN_DISTANCE: float = 2.0
 	const FOLLOW_LERP: float = 12.0
 	const SHAKE_POUND_TIME: float = 0.15
 	const SHAKE_POUND_AMOUNT: float = 0.25
@@ -90,10 +89,16 @@ class Camera:
 	const SHAKE_STAFF_AMOUNT: float = 0.08
 	const SHAKE_BOSS_SLAM_TIME: float = 0.4
 	const SHAKE_BOSS_SLAM_AMOUNT: float = 0.5
-	## Radius of the sphere cast that keeps the camera out of blocks.
+	## Radius of the sphere cast that measures rooms and holds the look point.
 	const COLLISION_RADIUS: float = 0.3
-	const COLLISION_PITCH_STEP: float = 0.1
-	const DISTANCE_RECOVER_LERP: float = 6.0
+	## A room is small when it is narrower than this along both world axes.
+	const ROOM_SMALL_WIDTH: float = 8.0
+	const ROOM_DISTANCE: float = 7.0
+	const DISTANCE_LERP: float = 3.0
+	## Cutaway: blocks between the camera and the player are dithered away.
+	const CUTAWAY_RADIUS: float = 2.0  ## m at the player; a fixed size on screen
+	const CUTAWAY_SOFT_EDGE: float = 0.4  ## fraction of the radius that fades
+	const CUTAWAY_MIN_ALPHA: float = 0.15  ## what is left of a block in the middle
 
 
 ## Sizes in screen units (dp on phones, pixels on a landscape PC).

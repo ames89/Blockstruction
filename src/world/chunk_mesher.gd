@@ -1,6 +1,6 @@
 class_name ChunkMesher
 extends RefCounted
-## Builds the mesh arrays of one chunk (pure). Only faces next to air are made.
+## Builds the mesh arrays of one chunk (pure). Only faces next to air, plus floors under walls.
 ## Chunk-local coordinates: the MeshInstance3D sits at chunk * CHUNK.
 
 const SURFACE_OPAQUE: int = 0
@@ -144,6 +144,8 @@ static func _mesh_pass(padded: PackedByteArray, air_rows: PackedByteArray, emiss
 					+ air_rows[air_at + 1]
 					+ air_rows[air_at - span]
 					+ air_rows[air_at + span]
+					+ air_rows[air_at + span - 1]
+					+ air_rows[air_at + span + 1]
 				)
 				== 0
 			):
@@ -161,11 +163,15 @@ static func _mesh_pass(padded: PackedByteArray, air_rows: PackedByteArray, emiss
 					and padded[index - plane] != 0
 					and padded[index + span] != 0
 					and padded[index - span] != 0
+					and not _is_wall_base(padded, index, plane, span)
 				):
 					continue
 				var local: Vector3 = Vector3(x, y, z)
 				for face: int in 6:
-					if padded[index + front[face]] != 0:
+					if (
+						padded[index + front[face]] != 0
+						and not (face == FACE_TOP and _is_wall_base(padded, index, plane, span))
+					):
 						continue
 					if faces == capacity:
 						capacity = maxi(START_FACES, capacity * 2)
@@ -244,6 +250,21 @@ static func _mesh_pass(padded: PackedByteArray, air_rows: PackedByteArray, emiss
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	return arrays
+
+
+## True if the block above is a wall: solid, with air beside it. The top face
+## under it is kept, or the camera cutaway would look into a hole in the floor.
+static func _is_wall_base(padded: PackedByteArray, index: int, plane: int, span: int) -> bool:
+	var above: int = index + plane
+	return (
+		padded[above] != 0
+		and (
+			padded[above + 1] == 0
+			or padded[above - 1] == 0
+			or padded[above + span] == 0
+			or padded[above - span] == 0
+		)
+	)
 
 
 ## Number of quads in a mesh-arrays Array made by build().

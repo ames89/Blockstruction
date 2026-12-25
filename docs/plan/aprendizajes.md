@@ -411,3 +411,12 @@ Formato:
 ## Táctil: la cámara saltaba con dos dedos (2026-12-25)
 - En web (Godot 4.8), `InputEventScreenDrag.relative` puede medirse contra otro dedo.
   La cámara calcula el arrastre con `position`. No uses `relative` en controles táctiles.
+
+## Cámara con paredes transparentes
+
+- La cámara ya no se acerca al chocar. Los bloques entre ella y el personaje se
+  descartan con un patrón de puntos (`src/world/voxel_cutaway.gdshaderinc`).
+  Solo afecta a la malla de voxels y nada por debajo de los pies.
+- El mallado guarda la cara superior bajo las paredes (`_is_wall_base`); sin
+  ella se veía un agujero en el piso.
+- En el pase de sombras no se descarta (`IN_SHADOW_PASS`): la cámara es el sol.
