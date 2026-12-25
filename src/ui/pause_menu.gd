@@ -31,7 +31,7 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed(InputRouter.PAUSE):
 		if visible:
 			close()
-		else:
+		elif not get_tree().paused:  # not over another screen
 			open()
 
 

@@ -63,6 +63,9 @@ func _note_device(event: InputEvent) -> void:
 		_last_device = Device.TOUCH
 	elif event is InputEventJoypadButton:
 		_last_device = Device.GAMEPAD
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) > Cfg.Gamepad.STICK_DEADZONE:
+			_last_device = Device.GAMEPAD
 	elif event is InputEventKey:
 		_last_device = Device.KEYBOARD
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:

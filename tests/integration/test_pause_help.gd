@@ -167,3 +167,29 @@ func test_every_scene_with_touch_controls_can_pause() -> void:
 		for i: int in state.get_node_count():
 			names.append(state.get_node_name(i))
 		assert_has(names, &"PauseMenu", path)
+
+
+func test_moving_a_stick_shows_the_gamepad_controls() -> void:
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_RIGHT_X
+	await _press_key(KEY_Z)
+	event.axis_value = Cfg.Gamepad.STICK_DEADZONE * 0.5
+	Input.parse_input_event(event)
+	await wait_physics_frames(2)
+	assert_eq(InputRouter.current_device(), InputRouter.Device.KEYBOARD, "drift is ignored")
+	event = event.duplicate() as InputEventJoypadMotion
+	event.axis_value = 1.0
+	Input.parse_input_event(event)
+	await wait_physics_frames(2)
+	help.open()
+	assert_string_contains(_help_text(), "Stick izquierdo")
+	help.close()
+	event = event.duplicate() as InputEventJoypadMotion
+	event.axis_value = 0.0
+	Input.parse_input_event(event)
+
+
+func test_the_pause_does_not_open_over_another_screen() -> void:
+	get_tree().paused = true
+	await _press_key(KEY_P)
+	assert_false(pause.visible)
