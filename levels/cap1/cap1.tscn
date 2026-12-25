@@ -18,6 +18,8 @@
 
 [ext_resource type="PackedScene" path="res://levels/cap1/aguja.tscn" id="9"]
 
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="pause"]
+
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.623529, 0.768627, 0.909804, 1)
 sky_horizon_color = Color(0.909804, 0.85098, 0.752941, 1)
@@ -68,3 +70,5 @@ script = ExtResource("6")
 [node name="Wheel" parent="." instance=ExtResource("8")]
 
 [node name="Aguja" parent="." instance=ExtResource("9")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]

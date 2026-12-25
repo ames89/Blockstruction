@@ -118,6 +118,29 @@ class Touch:
 	const ANDROID_BASE_DPI: float = 160.0
 
 
+## Pause and help screens (ModalScreen). Sizes in the same units as Touch, but never
+## smaller than the canvas ones.
+class Menu:
+	const LAYER: int = 20  ## above the HUD and the touch controls
+	const FONT_SIZE: float = 15.0
+	const TITLE_SIZE: float = 24.0
+	const BUTTON_HEIGHT: float = 48.0
+	const BUTTON_WIDTH: float = 240.0
+	const CLOSE_WIDTH: float = 110.0
+	const PANEL_WIDTH: float = 820.0
+	const KEY_WIDTH: float = 104.0
+	## From this panel width the help uses two columns.
+	const TWO_COLUMNS_WIDTH: float = 600.0
+	const MARGIN: float = 10.0
+	const PADDING: float = 14.0
+	const GAP: float = 10.0
+	const COLUMN_GAP: float = 24.0
+	const BORDER: float = 2.0
+	const BACKDROP_COLOR: Color = Color(0.0, 0.0, 0.0, 0.55)
+	const PANEL_COLOR: Color = Color(0.12, 0.14, 0.2, 1.0)
+	const ACCENT_COLOR: Color = Color(0.94902, 0.662745, 0.231373, 1.0)
+
+
 class Gamepad:
 	const STICK_DEADZONE: float = 0.2
 

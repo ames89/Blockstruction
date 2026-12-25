@@ -108,7 +108,8 @@ src/
   story/brisa.tscn  chapas.gd     # Eco: ui/radio.tscn + levels/cap1/story_script.gd
   ui/                           # Control + Theme
     hud.tscn  wheel.tscn  radio.tscn  hints.tscn  map_screen.tscn  choice.tscn
-    modal_screen.gd  toast.tscn
+    modal_screen.gd  toast.tscn  help_screen.tscn
+    help_texts.gd               # textos de «Cómo jugar» (pura, T24)
     terminal.tscn  pause_menu.tscn  title.tscn  settings.tscn  end_screen.tscn
     theme.tres
   audio/sfx.gd                  # autoload: sonidos generados por código

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/ui/scene_menu.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://src/ui/help_screen.tscn" id="2"]
+
 [node name="SceneMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -45,6 +47,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Capítulo 1"
 
+[node name="Help" type="Button" parent="Center/Rows"]
+custom_minimum_size = Vector2(560, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Cómo jugar"
+
 [node name="Arena" type="Button" parent="Center/Rows"]
 custom_minimum_size = Vector2(560, 68)
 layout_mode = 2
@@ -72,6 +80,7 @@ text = "Mapa del capítulo 1 (cámara libre)"
 [node name="Loading" type="Label" parent="Center/Rows"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "WASD mover · Espacio saltar · Shift dash · clic atacar · Tab formas · Esc suelta el ratón
-Para volver a este menú, recarga la página."
+text = "Para volver a este menú, recarga la página."
 horizontal_alignment = 1
+
+[node name="HelpScreen" parent="." instance=ExtResource("2")]

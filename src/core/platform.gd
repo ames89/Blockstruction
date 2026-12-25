@@ -19,3 +19,15 @@ static func pixels_per_dp() -> float:
 	if OS.has_feature("web"):
 		return DisplayServer.screen_get_scale()
 	return DisplayServer.screen_get_dpi() / Cfg.Touch.ANDROID_BASE_DPI
+
+
+## Canvas units per Cfg.Touch unit: dp on phones, pixels on a landscape PC.
+static func unit_scale(viewport: Viewport) -> float:
+	var size: Vector2 = viewport.get_visible_rect().size
+	var stretch: float = viewport.get_final_transform().get_scale().x
+	var pixels: float = 1.0
+	if is_mobile():
+		pixels = pixels_per_dp()
+	elif size.y > size.x:
+		pixels = minf(size.x, size.y) * stretch / Cfg.Touch.PORTRAIT_REFERENCE
+	return pixels / stretch

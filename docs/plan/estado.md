@@ -33,3 +33,4 @@ Cambia solo la fila de tu tarea.
 | T12 Revisión | pendiente | todas | |
 | T17 Pausa y chispas al golpear | hecha (claude/project-thread-utds1j) | T07 | Pedido de Angel. La espada (T13) lo reutiliza. |
 | T18 Combo de tres golpes | hecha (claude/project-thread-utds1j) | T17 | Pedido de Angel. Incluye bastón el doble de resistente. |
+| T24 Pausa e instrucciones | hecha (claude/project-thread-l1i9mt) | T03 | Pedido de Angel. Adelanta parte de T11. |
