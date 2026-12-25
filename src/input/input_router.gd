@@ -45,6 +45,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## An attack for the next read(). For touch: Input.action_press() sends no event,
+## so _input() never sees it.
+func queue_attack() -> void:
+	_attack_queued = true
+
+
 ## Turns the camera by a drag in pixels.
 func add_look(pixels: Vector2, sensitivity: float) -> void:
 	_look += Vector2(-pixels.x, pixels.y) * sensitivity

@@ -50,8 +50,11 @@ func _physics_process(delta: float) -> void:
 		_arm_staff()
 	elif last_input.quick_form == 1 and staff.armed:
 		_disarm_staff()
-	if staff.armed and last_input.attack_pressed:
-		_attack_staff()
+	if last_input.attack_pressed:
+		if staff.armed:
+			_attack_staff()
+		elif Game.has_flag("staff_unlocked"):
+			_arm_staff()
 	motor.set_glider_unlocked(Game.has_flag("glider_unlocked"))
 	motor.set_glider_inventory(Game.bag.generic, Game.bag.crystal, Game.bag.brisa)
 	_contacts.floor_soon = _is_floor_soon()

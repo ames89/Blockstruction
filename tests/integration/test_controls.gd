@@ -184,6 +184,57 @@ func test_touching_salto_jumps() -> void:
 	assert_false(Input.is_action_pressed(&"jump"))
 
 
+## The scene has loose voxels near the start, so they are removed first.
+func _load_touch_level_with(voxels: int) -> void:
+	Debug.set_arg("touch")
+	await _load_level()
+	var pickups: PickupSystem = level.get_node("PickupSystem") as PickupSystem
+	pickups.clear()
+	pickups.set_physics_process(false)
+	Game.bag.reset()
+	Game.bag.add(Types.VoxelKind.GENERIC, voxels)
+
+
+func _tap_golpe() -> void:
+	var golpe: Control = (level.get_node("TouchControls") as TouchControls).button(&"attack")
+	var at: Vector2 = golpe.position + golpe.size * 0.5
+	_touch(at, true)
+	await wait_physics_frames(3)
+	_touch(at, false)
+	await wait_physics_frames(3)
+
+
+func test_touching_golpe_draws_the_staff_and_then_swings() -> void:
+	await _load_touch_level_with(10)
+	Game.set_flag("staff_unlocked")
+	watch_signals(EventBus)
+	await _tap_golpe()
+	assert_true(player.staff.armed)
+	assert_eq(Game.bag.total(), 10 - Cfg.Staff.ARM_COST)
+	assert_signal_not_emitted(EventBus, "swung")
+	await _tap_golpe()
+	assert_signal_emit_count(EventBus, "swung", 1)
+
+
+func test_touching_golpe_without_voxels_says_how_many_are_missing() -> void:
+	await _load_touch_level_with(1)
+	Game.set_flag("staff_unlocked")
+	await _tap_golpe()
+	await wait_process_frames(2)
+	assert_false(player.staff.armed)
+	var label: Label = level.get_node("Hud/Container/StaffMessage") as Label
+	assert_true(label.visible)
+	assert_eq(label.text, "Faltan 3")
+
+
+func test_touching_golpe_does_nothing_while_the_staff_is_locked() -> void:
+	await _load_touch_level_with(10)
+	await _tap_golpe()
+	assert_false(player.staff.armed)
+	assert_eq(player.staff_locked_time(), 0.0)
+	assert_eq(Game.bag.total(), 10)
+
+
 func test_touch_stick_moves() -> void:
 	Debug.set_arg("touch")
 	await _load_level()
