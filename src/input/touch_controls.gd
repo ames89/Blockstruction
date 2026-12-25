@@ -218,6 +218,8 @@ func _finger_down(finger: int, at: Vector2) -> void:
 				_wheel_origin = at
 				InputRouter.touch_wheel_aim = Vector2.ZERO
 			Input.action_press(action)
+			if action == InputRouter.ATTACK:
+				InputRouter.queue_attack()
 			return
 	var width: float = get_viewport().get_visible_rect().size.x
 	if _stick_finger < 0 and at.x < width * Cfg.Touch.STICK_ZONE:

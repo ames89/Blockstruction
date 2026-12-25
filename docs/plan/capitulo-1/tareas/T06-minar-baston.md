@@ -19,6 +19,7 @@ el bastón mina y pelea, pero se gasta.
    - Golpe: `attack_pressed` con `COOLDOWN`. Primero busca enemigos en el arco y
      el alcance (por ahora, el grupo `hittable` vacío; T07 lo llena). Si no
      hay, `voxel_raycast` a `BLOCK_RAY` y daña el primer bloque rompible.
+   - Si el bastón no está armado, el primer golpe solo lo arma; el siguiente pega.
    - Desgaste según `HITS_PER_VOXEL`. Al llegar a 0: `EventBus.weapon_broken`, se
      deshace en 4 cubos que caen (decoración, no se recogen).
    - Desarmar devuelve los voxels que queden.

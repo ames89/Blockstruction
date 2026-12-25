@@ -389,3 +389,9 @@ Formato:
 ## T23 — Animar el golpe del Soldado (2026-12-24)
 - Qué no decía el plan: probar una animación solo con el élite engaña. El Soldado normal
   tiene 3 de vida y pierde como máximo 2 partes; revisa también ese caso.
+
+## Arreglo — GOLPE no hacía nada en el teléfono (2026-12-24)
+- Qué pasó: `Input.action_press()` no manda eventos, así que `_input()` no lo ve. El
+  ataque se lee por evento y el botón táctil nunca llegaba. Ahora el botón llama a
+  `InputRouter.queue_attack()`.
+- Prueba los botones táctiles con un toque simulado, no solo con `InputRouter.override()`.
