@@ -13,6 +13,7 @@ const SCENES: Dictionary[String, String] = {
 @onready var _rows: VBoxContainer = $Center/Rows
 @onready var _loading: Label = $Center/Rows/Loading
 @onready var _help: HelpScreen = $HelpScreen
+@onready var _fullscreen: Button = $Fullscreen
 
 
 func _ready() -> void:
@@ -21,6 +22,26 @@ func _ready() -> void:
 		button.pressed.connect(_open.bind(SCENES[button_name]))
 	(_rows.get_node("Level1") as Button).grab_focus()
 	(_rows.get_node("Help") as Button).pressed.connect(_help.open)
+	# Only in a browser tab: the installed app is already full screen.
+	_fullscreen.visible = OS.has_feature("web") and not _is_installed_app()
+	_fullscreen.pressed.connect(_toggle_fullscreen)
+	# The installed app keeps the old build cached until it is told to reload.
+	if OS.has_feature("web"):
+		JavaScriptBridge.pwa_update_available.connect(JavaScriptBridge.pwa_update)
+		if JavaScriptBridge.pwa_needs_update():
+			JavaScriptBridge.pwa_update()
+
+
+func _is_installed_app() -> bool:
+	var query: String = "matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches"
+	return JavaScriptBridge.eval(query) == true
+
+
+func _toggle_fullscreen() -> void:
+	var full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(
+		DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN
+	)
 
 
 func _open(path: String) -> void:
