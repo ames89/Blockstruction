@@ -21,8 +21,8 @@ se juega de principio a fin cuando está terminado.
   - [`02-valores.md`](capitulo-1/02-valores.md): todos los números del juego.
   - [`03-mapa.md`](capitulo-1/03-mapa.md): el nivel, con coordenadas.
   - [`04-historia.md`](capitulo-1/04-historia.md): textos, disparadores y decisiones.
-  - [`05-correcciones-mapa.md`](capitulo-1/05-correcciones-mapa.md): fallos del mapa y su solución de fondo (T14).
-  - `tareas/T00…T16`: una tarea por archivo, con criterios de aceptación. T09 se divide en T09a, T09b y T09c.
+  - [`05-correcciones-mapa.md`](capitulo-1/05-correcciones-mapa.md): reglas G1 a G5 del mapa.
+  - `tareas/`: un archivo por tarea sin terminar, con criterios de aceptación. Las ya hechas se borraron (quedan en git). T09 se divide en T09a, T09b y T09c.
 
 ## Cómo iteramos
 

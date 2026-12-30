@@ -51,15 +51,15 @@ Eso ya no aplica: **manda este plan**.
 
 | Tarea | Nombre | Depende de |
 |---|---|---|
-| [T00](tareas/T00-base.md) | Base del repo, bucle de juego y CI | — |
-| [T01](tareas/T01-mundo-voxel.md) | Mundo de bloques, texturas y dibujo por trozos | T00 |
-| [T02](tareas/T02-movimiento.md) | Controlador de la esfera y colisiones | T00 |
-| [T03](tareas/T03-camara-controles.md) | Cámara, controles y esfera visible | T01, T02 |
-| [T04](tareas/T04-voxels-vida.md) | Bolsa de voxels, recoger, daño, puntos de control, guardado | T03 |
-| [T05](tareas/T05-planeador.md) | Planeador y corrientes de aire | T04 |
-| [T06](tareas/T06-minar-baston.md) | Romper terreno, bastón, rueda rápida, ruido | T04 |
-| [T07](tareas/T07-enemigos.md) | Enemigos, combate y botín | T06 |
-| [T08](tareas/T08-nivel.md) | Construir el nivel del capítulo 1 | T01 |
+| T00 | Base del repo, bucle de juego y CI | — |
+| T01 | Mundo de bloques, texturas y dibujo por trozos | T00 |
+| T02 | Controlador de la esfera y colisiones | T00 |
+| T03 | Cámara, controles y esfera visible | T01, T02 |
+| T04 | Bolsa de voxels, recoger, daño, puntos de control, guardado | T03 |
+| T05 | Planeador y corrientes de aire | T04 |
+| T06 | Romper terreno, bastón, rueda rápida, ruido | T04 |
+| T07 | Enemigos, combate y botín | T06 |
+| T08 | Construir el nivel del capítulo 1 | T01 |
 | [T09a](tareas/T09a-nivel-jugable.md) | Nivel jugable: entidades, guardado, muerte y consola | T05, T07, T08 |
 | [T15](tareas/T15-bolsa-por-material.md) | Una bolsa por material: genéricos y cristal | T09a |
 | [T09b](tareas/T09b-historia.md) | Historia: Eco, pistas, terminal y Brisa | T09a, T15 |
@@ -68,12 +68,12 @@ Eso ya no aplica: **manda este plan**.
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
 | [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
 | [T19](tareas/T19-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
-| [T16](tareas/T16-saltarin-gusano.md) | Saltarín y gusano divisible | T07, T09a |
+| T16 | Saltarín y gusano divisible | T07, T09a |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
 
 Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
 con T05 a T10. T13 va después de T07 y T19 después de T13; las dos antes de T12.
-[T14](tareas/T14-correcciones-mapa.md) corrige el mapa: va después de T08 y
+T14 corrige el mapa: va después de T08 y
 conviene antes de T09 y T10.
 
 ## Decisiones tomadas en este plan (propuestas, se pueden cambiar)

@@ -1,7 +1,7 @@
 class_name Cap1Entities
 extends RefCounted
 ## Every entity of chapter 1 as data (pure). The table of kinds and fields is in
-## docs/plan/capitulo-1/tareas/T08-nivel.md; positions come from 03-mapa.md.
+## the T08 task; positions come from 03-mapa.md.
 ##
 ## Heights: `pos` of an enemy, checkpoint, terminal, beacon and overlook is the
 ## ground under it (birds: their anchor). Voxels, chapas, Brisa and the spawn give
