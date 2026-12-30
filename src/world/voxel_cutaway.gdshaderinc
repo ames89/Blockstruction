@@ -6,13 +6,16 @@ uniform vec3 cut_target;
 uniform float cut_floor;
 uniform float cut_radius = 0.0;
 uniform float cut_margin;
+uniform float cut_face_margin;
 uniform float soft_edge;
 uniform float min_alpha;
 
 varying vec3 world_pos;
+varying flat vec3 world_normal;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = mat3(MODEL_MATRIX) * NORMAL;
 }
 
 float bayer2(vec2 p) {
@@ -23,6 +26,11 @@ float bayer2(vec2 p) {
 bool is_cut(vec3 camera, vec2 pixel) {
 	// The floor stays; so does everything when there is no cutaway.
 	if (cut_radius <= 0.0 || world_pos.y <= cut_floor + 0.02) {
+		return false;
+	}
+	// A face that the player is in front of cannot hide the player: a wall
+	// beside them stays whole.
+	if (dot(cut_target - world_pos, world_normal) > cut_face_margin) {
 		return false;
 	}
 	vec3 axis = cut_target - camera;

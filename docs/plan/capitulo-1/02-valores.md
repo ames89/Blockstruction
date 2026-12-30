@@ -114,6 +114,9 @@ números de la tabla no dan esas alturas, ajusta `JUMP_HOLD_GRAVITY_SCALE`,
 | `CUTAWAY_RADIUS` | 2 m | hueco en lo que tapa al personaje (medido a su altura; fijo en pantalla) |
 | `CUTAWAY_SOFT_EDGE` | 0.4 | fracción del radio que se desvanece |
 | `CUTAWAY_MIN_ALPHA` | 0.15 | lo que queda visible de un bloque en el centro del hueco |
+| `CUTAWAY_FADE_SPEED` | 10 m/s | el hueco solo se abre si algo tapa al personaje; así de rápido abre y cierra |
+| `CUTAWAY_PROBE` | 0.8 | en radios del personaje: hasta dónde se revisa si algo lo tapa |
+| `CUTAWAY_FACE_MARGIN` | 0.2 m | una cara no se corta si el personaje está de su lado visible (pared al lado) |
 
 ## TOUCH — controles táctiles
 
