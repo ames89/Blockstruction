@@ -193,3 +193,10 @@ func test_the_pause_does_not_open_over_another_screen() -> void:
 	get_tree().paused = true
 	await _press_key(KEY_P)
 	assert_false(pause.visible)
+
+
+func test_the_pause_hides_full_screen_outside_a_browser() -> void:
+	await _tap(touch.button(&"pause"))
+	var button: Button = _button(pause, "Fullscreen")
+	assert_not_null(button)
+	assert_false(button.visible)

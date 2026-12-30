@@ -1,10 +1,11 @@
 class_name PauseMenu
 extends ModalScreen
-## Pause: keep playing or read the controls. T11 adds the rest. Place it after the
+## Pause: keep playing, read the controls or go full screen. T11 adds the rest. Place it after the
 ## player, so the press that closes it does not reach the game.
 
 var _resume: Button = Button.new()
 var _help_button: Button = Button.new()
+var _fullscreen: Button = Button.new()
 
 @onready var _help: HelpScreen = $HelpScreen
 
@@ -22,6 +23,11 @@ func _build() -> void:
 	_help_button.pressed.connect(_help.open)
 	_rows.add_child(_help_button)
 	_help.closed.connect(_help_button.grab_focus)
+	_fullscreen.name = "Fullscreen"
+	_fullscreen.text = "Pantalla completa"
+	_fullscreen.visible = FullscreenToggle.available()
+	_fullscreen.pressed.connect(FullscreenToggle.toggle)
+	_rows.add_child(_fullscreen)
 
 
 ## Polled, not read from events: the touch button presses the action without one.
@@ -43,3 +49,4 @@ func _layout() -> void:
 	super._layout()
 	_size_button(_resume, Cfg.Menu.BUTTON_WIDTH)
 	_size_button(_help_button, Cfg.Menu.BUTTON_WIDTH)
+	_size_button(_fullscreen, Cfg.Menu.BUTTON_WIDTH)
