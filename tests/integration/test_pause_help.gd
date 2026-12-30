@@ -149,6 +149,13 @@ func test_the_help_only_explains_unlocked_skills() -> void:
 	Game.set_flag("glider_unlocked")
 	help.open()
 	assert_string_contains(_help_text(), "SALTO 2 veces")
+	assert_string_contains(_help_text(), "GOLPE")
+	help.close()
+	Game.flags.erase("staff_unlocked")
+	help.open()
+	assert_string_contains(_help_text(), "SALTO 2 veces")
+	assert_string_contains(_help_text(), "FORMA")
+	assert_false(_help_text().contains("GOLPE"))
 	help.close()
 
 
