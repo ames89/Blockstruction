@@ -172,7 +172,8 @@ Mismas unidades que TOUCH, pero nunca más pequeñas que las del lienzo de 1280�
 
 | Constante | Valor | Nota |
 |---|---|---|
-| `CAPACITY` | 99 | genéricos + cristal + Relicario |
+| `CAPACITY` | 99 | genéricos + Brisa + Relicario |
+| `CRYSTAL_CAPACITY` | 100 | cristal; el Relicario no lo reduce (T15) |
 | `START_GENERIC` | 0 | |
 | `MAGNET_RADIUS` | 3.2 | (prototipo 1) |
 | `PICKUP_RADIUS` | 1.0 | (prototipo 1) |
@@ -197,7 +198,7 @@ Mismas unidades que TOUCH, pero nunca más pequeñas que las del lienzo de 1280�
 | `LOSE_ORDER` | genérico, luego cristal, luego Brisa | el Relicario nunca se pierde |
 
 Regla del Relicario: sus voxels siempre entran. Si la bolsa está llena, desplazan
-voxels en el orden de `LOSE_ORDER` hasta respetar la capacidad.
+genéricos y luego Brisa hasta respetar la capacidad. Nunca cristal.
 
 Regla de daño: al recibir un golpe de N, pierdes `min(N, voxels)` y se sueltan
 como pickups. Si tenías 0 voxels al recibir el golpe, mueres.

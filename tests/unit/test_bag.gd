@@ -3,19 +3,35 @@ extends GutTest
 
 func test_capacity_shrinks_with_relic() -> void:
 	var bag: VoxelBag = VoxelBag.new()
-	assert_eq(bag.capacity(), Cfg.Bag.CAPACITY)
+	assert_eq(bag.capacity(Types.VoxelKind.GENERIC), Cfg.Bag.CAPACITY)
 	assert_eq(bag.add(Types.VoxelKind.RELIC, 3), 3)
-	assert_eq(bag.capacity(), Cfg.Bag.CAPACITY - 3)
+	assert_eq(bag.capacity(Types.VoxelKind.GENERIC), Cfg.Bag.CAPACITY - 3)
 	assert_eq(bag.add(Types.VoxelKind.GENERIC, 200), Cfg.Bag.CAPACITY - 3)
 	assert_eq(bag.total(), Cfg.Bag.CAPACITY - 3)
 
 
-func test_add_clamps_to_capacity() -> void:
+func test_each_material_has_its_own_limit() -> void:
 	var bag: VoxelBag = VoxelBag.new()
-	assert_eq(bag.add(Types.VoxelKind.GENERIC, 95), 95)
-	assert_eq(bag.add(Types.VoxelKind.CRYSTAL, 10), 4)
-	assert_eq(bag.total(), 99)
-	assert_eq(bag.crystal, 4)
+	assert_eq(bag.add(Types.VoxelKind.GENERIC, 99), 99)
+	assert_eq(bag.add(Types.VoxelKind.CRYSTAL, 100), 100)
+	assert_eq(bag.add(Types.VoxelKind.CRYSTAL, 1), 0)
+	assert_eq(bag.total(), 199)
+
+
+func test_crystal_does_not_take_generic_room() -> void:
+	var bag: VoxelBag = VoxelBag.new()
+	bag.add(Types.VoxelKind.CRYSTAL, 100)
+	assert_eq(bag.add(Types.VoxelKind.GENERIC, 200), 99)
+
+
+func test_crystal_is_lost_after_generic() -> void:
+	var bag: VoxelBag = VoxelBag.new()
+	bag.add(Types.VoxelKind.GENERIC, 5)
+	bag.add(Types.VoxelKind.CRYSTAL, 10)
+	bag.remove(3)
+	assert_eq([bag.generic, bag.crystal], [2, 10])
+	bag.remove(4)
+	assert_eq([bag.generic, bag.crystal], [0, 8])
 
 
 func test_remove_follows_lose_order_and_keeps_relic() -> void:
@@ -63,11 +79,15 @@ func test_respawn_bag_uses_max_of_snapshot_and_min() -> void:
 	assert_eq(restored_high.total(), 17)
 
 
-func test_relic_pushes_out_voxels_when_full() -> void:
+func test_relic_pushes_out_generic_then_brisa_never_crystal() -> void:
 	var bag: VoxelBag = VoxelBag.new()
-	bag.add(Types.VoxelKind.GENERIC, 5)
-	bag.add(Types.VoxelKind.CRYSTAL, 94)
+	bag.add(Types.VoxelKind.GENERIC, 99)
+	bag.add(Types.VoxelKind.CRYSTAL, 50)
 	assert_eq(bag.add(Types.VoxelKind.RELIC, 12), 12)
-	assert_eq(bag.total(), bag.capacity())
-	assert_eq(bag.generic, 0)
-	assert_eq(bag.crystal, 87)
+	assert_eq([bag.generic, bag.crystal], [87, 50])
+
+	bag.reset()
+	bag.add(Types.VoxelKind.GENERIC, 5)
+	bag.add(Types.VoxelKind.BRISA, 94)
+	bag.add(Types.VoxelKind.RELIC, 12)
+	assert_eq([bag.generic, bag.brisa], [0, 87])

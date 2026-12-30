@@ -132,7 +132,7 @@ func _give_voxels(words: PackedStringArray) -> String:
 	Game.bag.add(Types.VoxelKind.GENERIC, words[1].to_int())
 	if words.size() > 2 and words[2].is_valid_int():
 		Game.bag.add(Types.VoxelKind.CRYSTAL, words[2].to_int())
-	return "Bolsa: %d" % Game.bag.total()
+	return "Bolsa: %d, cristal: %d" % [Game.bag.generic + Game.bag.brisa, Game.bag.crystal]
 
 
 func _teleport(words: PackedStringArray) -> String:

@@ -247,3 +247,58 @@ func test_pickup_stops_when_it_leaves_the_magnet() -> void:
 	assert_gt(pickup.vel.length(), 0.0)
 	pickups.step(1.0 / 60.0, Vector3(50.0, 0.0, 0.0))
 	assert_eq(pickup.vel, Vector3.ZERO)
+
+
+func _take_one(pickups: PickupSystem, player: PlayerBody, kind: int) -> int:
+	pickups.clear()
+	pickups.spawn(kind, player.global_position)
+	return pickups.step(0.0, player.global_position)
+
+
+func test_full_generic_still_takes_crystal() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	var pickups: PickupSystem = scene.get_node("PickupSystem") as PickupSystem
+	Game.bag.add(Types.VoxelKind.GENERIC, Cfg.Bag.CAPACITY)
+
+	assert_eq(_take_one(pickups, player, Types.VoxelKind.CRYSTAL), 1)
+	assert_eq(_take_one(pickups, player, Types.VoxelKind.GENERIC), 0)
+	assert_eq(pickups.count(), 1)
+
+
+func test_hit_takes_crystal_when_there_is_no_generic() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	Game.bag.add(Types.VoxelKind.CRYSTAL, 3)
+
+	watch_signals(EventBus)
+	assert_true(player.hurt(3, player.global_position + Vector3.RIGHT))
+	assert_eq(Game.bag.total(), 0)
+	assert_signal_not_emitted(EventBus, "died")
+
+
+func test_staff_spends_generic_first_and_gives_both_back() -> void:
+	var scene: Node3D = _spawn_scene()
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	var from_generic: int = Cfg.Staff.ARM_COST - 1
+	Game.set_flag("staff_unlocked")
+	Game.bag.add(Types.VoxelKind.GENERIC, from_generic)
+	Game.bag.add(Types.VoxelKind.CRYSTAL, 5)
+
+	player.arm_staff()
+	assert_eq([Game.bag.generic, Game.bag.crystal], [0, 4])
+	player.disarm_staff()
+	assert_eq([Game.bag.generic, Game.bag.crystal], [from_generic, 5])
+
+
+func test_save_keeps_both_materials_full() -> void:
+	_allow_save()
+	Game.bag.add(Types.VoxelKind.GENERIC, Cfg.Bag.CAPACITY)
+	Game.bag.add(Types.VoxelKind.CRYSTAL, Cfg.Bag.CRYSTAL_CAPACITY)
+	Game.current_cp = "CP1"
+	Game.take_bag_snapshot()
+	SaveSystem.save_game()
+	Game.reset()
+
+	Game.apply_save_data(SaveSystem.load_game())
+	assert_eq([Game.bag.generic, Game.bag.crystal], [Cfg.Bag.CAPACITY, Cfg.Bag.CRYSTAL_CAPACITY])

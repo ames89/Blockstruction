@@ -120,3 +120,8 @@ detalle antiguo está en el historial de git.
   Disparos y explosión usan `contact_point`.
 - T19: el nivel instancia `wheel.tscn` y `hud.tscn`.
 - T12: probar con un jugador real el pozo y las corrientes.
+
+## T15 — Una bolsa por material (2026-12-30)
+
+- `VoxelBag.capacity(kind)` y `room(kind)`. `total()` es la vida (hasta 199).
+  Genéricos, Brisa y Relicario comparten 99; el cristal tiene 100.
