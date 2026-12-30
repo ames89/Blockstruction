@@ -234,9 +234,10 @@ func _make_material(emissive: bool) -> ShaderMaterial:
 
 
 ## Dithers away the blocks between the camera and `target`, above `floor_y`.
-func set_cutaway(target: Vector3, floor_y: float) -> void:
+func set_cutaway(target: Vector3, floor_y: float, radius: float) -> void:
 	for material: ShaderMaterial in [_opaque_material, _emissive_material]:
 		material.set_shader_parameter(&"cut_target", target)
 		material.set_shader_parameter(&"cut_floor", floor_y)
-		material.set_shader_parameter(&"cut_radius", Cfg.Camera.CUTAWAY_RADIUS)
+		material.set_shader_parameter(&"cut_radius", radius)
 		material.set_shader_parameter(&"cut_margin", Cfg.Player.RADIUS)
+		material.set_shader_parameter(&"cut_face_margin", Cfg.Camera.CUTAWAY_FACE_MARGIN)

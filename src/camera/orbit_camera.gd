@@ -8,6 +8,7 @@ var pitch: float = Cfg.Camera.PITCH_START
 var _player: PlayerBody
 var _focus: Vector3 = Vector3.ZERO
 var _distance: float = Cfg.Camera.DISTANCE
+var _cut_radius: float = 0.0
 var _freeze_time: float = 0.0
 var _shake_time: float = 0.0
 var _shake_total: float = 0.0
@@ -34,6 +35,11 @@ func _physics_process(delta: float) -> void:
 	_follow(delta)
 	_place(delta)
 	_player.cam_yaw = yaw
+
+
+## Radius of the hole in the blocks; 0 while nothing covers the player.
+func cutaway_radius() -> float:
+	return _cut_radius
 
 
 ## Current distance from the point the camera looks at.
@@ -105,8 +111,33 @@ func _place(delta: float) -> void:
 	var direction: Vector3 = _direction(used_pitch)
 	_camera.global_position = from + direction * _distance + _shake_offset(delta)
 	_camera.global_basis = Basis.looking_at(-_direction(used_pitch - tilt))
+	_cut_away(delta)
+
+
+func _cut_away(delta: float) -> void:
+	var world: VoxelWorld = get_tree().get_first_node_in_group(VoxelWorld.GROUP) as VoxelWorld
+	if world == null:
+		return
+	var goal: float = Cfg.Camera.CUTAWAY_RADIUS if _is_covered(world.grid) else 0.0
+	# delta 0 is a snap (respawn): no fading.
+	var step: float = Cfg.Camera.CUTAWAY_FADE_SPEED * delta if delta > 0.0 else INF
+	_cut_radius = move_toward(_cut_radius, goal, step)
 	var center: Vector3 = _player.global_position
-	get_tree().call_group(VoxelWorld.GROUP, &"set_cutaway", center, center.y - Cfg.Player.RADIUS)
+	world.set_cutaway(center, center.y - Cfg.Player.RADIUS, _cut_radius)
+
+
+## True if a block hides the middle or one side of the player.
+func _is_covered(grid: VoxelGrid) -> bool:
+	var eye: Vector3 = _camera.global_position
+	var reach: float = Cfg.Player.RADIUS * Cfg.Camera.CUTAWAY_PROBE
+	var right: Vector3 = _camera.global_basis.x * reach
+	var up: Vector3 = _camera.global_basis.y * reach
+	for offset: Vector3 in [Vector3.ZERO, right, -right, up, -up]:
+		var ray: Vector3 = _player.global_position + offset - eye
+		var length: float = ray.length() - Cfg.Player.RADIUS
+		if not VoxelRaycast.cast(grid, eye, ray, length).is_empty():
+			return true
+	return false
 
 
 func _is_small_room(from: Vector3) -> bool:
