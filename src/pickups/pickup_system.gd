@@ -108,9 +108,7 @@ func step(delta: float, player_pos: Vector3) -> int:
 				continue
 
 		var dist: float = pickup.pos.distance_to(player_pos) if has_player else INF
-		var can_fit: bool = (
-			pickup.kind == Types.VoxelKind.RELIC or Game.bag.total() < Game.bag.capacity()
-		)
+		var can_fit: bool = Game.bag.room(pickup.kind) > 0
 		var can_grab: bool = has_player and can_fit and pickup.pickup_delay <= 0.0
 		if can_grab and dist <= Cfg.Bag.PICKUP_RADIUS:
 			if Game.bag.add(pickup.kind, 1) > 0:

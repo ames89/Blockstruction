@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Minimal HUD: voxel count (top-left), crystal/brisa if present, hurt shake/flash.
+## Minimal HUD: generic and Brisa count (top-left), crystal/Brisa if present,
+## hurt shake/flash.
 
 var _hurt_timer: float = 0.0
 var _blink_time: float = 0.0
@@ -40,10 +41,13 @@ func _process(delta: float) -> void:
 
 
 func _refresh() -> void:
-	_count_label.text = "%d / %d" % [Game.bag.total(), Game.bag.capacity()]
+	var bag: VoxelBag = Game.bag
+	_count_label.text = (
+		"%d / %d" % [bag.generic + bag.brisa, bag.capacity(Types.VoxelKind.GENERIC)]
+	)
 	var extras: PackedStringArray = PackedStringArray()
 	if Game.bag.crystal > 0:
-		extras.append("Cristal: %d" % Game.bag.crystal)
+		extras.append("Cristal: %d / %d" % [bag.crystal, bag.capacity(Types.VoxelKind.CRYSTAL)])
 	if Game.bag.brisa > 0:
 		extras.append("Brisa: %d" % Game.bag.brisa)
 	_extra_label.visible = not extras.is_empty()

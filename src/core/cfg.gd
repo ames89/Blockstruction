@@ -180,7 +180,8 @@ class View:
 
 
 class Bag:
-	const CAPACITY: int = 99
+	const CAPACITY: int = 99  ## generic, Brisa and Relicario
+	const CRYSTAL_CAPACITY: int = 100
 	const START_GENERIC: int = 0
 	const MAGNET_RADIUS: float = 3.2
 	const PICKUP_RADIUS: float = 1.0

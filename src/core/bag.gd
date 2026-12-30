@@ -1,6 +1,7 @@
 class_name VoxelBag
 extends RefCounted
-## Player voxel inventory (pure). Capacity shrinks by one per Relicario held.
+## Player voxel inventory (pure). Generic and Brisa share one limit, which shrinks
+## by one per Relicario held. Crystal has its own.
 
 var generic: int = Cfg.Bag.START_GENERIC
 var crystal: int = 0
@@ -13,9 +14,22 @@ func total() -> int:
 	return generic + crystal + brisa
 
 
-## Maximum non-relic voxels allowed after reserving space for Relicario.
-func capacity() -> int:
+## Most voxels of `kind` the bag can hold now.
+func capacity(kind: int) -> int:
+	match kind:
+		Types.VoxelKind.CRYSTAL:
+			return Cfg.Bag.CRYSTAL_CAPACITY
+		Types.VoxelKind.RELIC:
+			return Cfg.Bag.CAPACITY
 	return maxi(0, Cfg.Bag.CAPACITY - relic)
+
+
+## How many more voxels of `kind` fit.
+func room(kind: int) -> int:
+	var used: int = get_count(kind)
+	if kind == Types.VoxelKind.GENERIC or kind == Types.VoxelKind.BRISA:
+		used = generic + brisa
+	return maxi(0, capacity(kind) - used)
 
 
 func get_count(kind: int) -> int:
@@ -31,20 +45,16 @@ func get_count(kind: int) -> int:
 	return 0
 
 
-## Adds up to `n` voxels clamped to capacity; returns how many actually fit.
-## Relicario voxels always get in: they push out others, in LOSE_ORDER.
+## Adds up to `n` voxels clamped to the room for `kind`; returns how many fit.
+## Relicario voxels always get in: they push out generic, then Brisa, never crystal.
 func add(kind: int, n: int) -> int:
-	if n <= 0:
-		return 0
-	if kind == Types.VoxelKind.RELIC:
-		var relic_room: int = maxi(0, Cfg.Bag.CAPACITY - relic)
-		var relic_added: int = mini(n, relic_room)
-		relic += relic_added
-		remove(total() - capacity())
-		return relic_added
-	var room: int = maxi(0, capacity() - total())
-	var added: int = mini(n, room)
+	var added: int = clampi(n, 0, room(kind))
 	_set_count(kind, get_count(kind) + added)
+	if kind == Types.VoxelKind.RELIC:
+		var over: int = maxi(0, generic + brisa - capacity(Types.VoxelKind.GENERIC))
+		var from_generic: int = mini(over, generic)
+		generic -= from_generic
+		brisa -= over - from_generic
 	return added
 
 

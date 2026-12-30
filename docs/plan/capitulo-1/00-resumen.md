@@ -16,7 +16,7 @@ pelear con voxels como vida y munición?**
 | Sistema | Detalle |
 |---|---|
 | Movimiento | Rodar, salto (con pequeña variación), dash aéreo, salto de pared (versión ajustada), deslizar por pared, golpe al suelo |
-| Voxels | Genéricos y de cristal. Contador = vida. Golpe = sueltas voxels que puedes recuperar. Capacidad 99 |
+| Voxels | Genéricos y de cristal. Contador = vida. Golpe = sueltas voxels que puedes recuperar. 99 genéricos y 100 de cristal |
 | Terreno | Mundo de bloques por trozos (chunks). Bloques blandos, duros, cristal, frágiles, indestructibles. Se rompen con golpe al suelo y bastón |
 | Ruido | Minar hace ruido y atrae enemigos |
 | Formas | Esfera, planeador (con corrientes de aire y tamaños), y armas: bastón, pistola, espada, escopeta y bazuca |
