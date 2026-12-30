@@ -1,7 +1,19 @@
 class_name Cap1Entities
 extends RefCounted
-## Every entity of chapter 1 as data (pure). The table of kinds and fields is in
-## the T08 task; positions come from 03-mapa.md.
+## Every entity of chapter 1 as data (pure). Positions come from 03-mapa.md.
+##
+## Kinds and fields:
+## - spawn: pos
+## - checkpoint: id, pos, min_voxels, area (AABB; empty = usual radius)
+## - voxel: id, pos, voxel (generic, crystal)
+## - enemy: id, type (soldier, thief, turret, bird, hopper, worm), elite, pos,
+##   patrol ([a, b] or empty), group, dormant, drops
+## - updraft: id, base, radius, height, requires_flag
+## - terminal, beacon, brisa, overlook, chapa: id, pos
+## - trigger: id, event, box (AABB) or center + r
+## - kill_volume: box
+## - barrier: id, box (invisible wall)
+## - boss_arena: center, radius
 ##
 ## Heights: `pos` of an enemy, checkpoint, terminal, beacon and overlook is the
 ## ground under it (birds: their anchor). Voxels, chapas, Brisa and the spawn give
