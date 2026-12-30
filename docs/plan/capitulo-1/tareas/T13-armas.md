@@ -1,7 +1,7 @@
 # T13 — Espada, pistola, escopeta y bazuca
 
 **Depende de:** T07. **Lee:** `02-valores.md` (WEAPONS, STAFF, ATTACK, NOISE,
-WHEEL, ENEMIES), `T06-minar-baston.md` y `T07-enemigos.md`.
+WHEEL, ENEMIES).
 
 ## Objetivo
 
