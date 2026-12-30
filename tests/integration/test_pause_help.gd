@@ -126,12 +126,30 @@ func test_help_opens_from_the_pause_and_goes_back_to_it() -> void:
 	await _tap(touch.button(&"pause"))
 	await _tap(_button(pause, "Help"))
 	assert_true(help.visible)
-	assert_string_contains(_help_text(), "GOLPE")
+	assert_string_contains(_help_text(), "SALTO")
 	# Not a touch: here the output panel of GUT covers this button.
 	_button(help, "Close").pressed.emit()
 	assert_false(help.visible)
 	assert_true(pause.visible)
 	assert_true(get_tree().paused, "closing the help keeps the pause")
+
+
+func test_the_help_only_explains_unlocked_skills() -> void:
+	help.open()
+	var locked: String = _help_text()
+	help.close()
+	for hidden: String in ["GOLPE", "SALTO 2 veces", "FORMA"]:
+		assert_false(locked.contains(hidden), hidden)
+	Game.set_flag("staff_unlocked")
+	help.open()
+	assert_string_contains(_help_text(), "GOLPE")
+	assert_string_contains(_help_text(), "FORMA")
+	assert_false(_help_text().contains("SALTO 2 veces"))
+	help.close()
+	Game.set_flag("glider_unlocked")
+	help.open()
+	assert_string_contains(_help_text(), "SALTO 2 veces")
+	help.close()
 
 
 func test_the_pause_key_goes_back_one_screen_at_a_time() -> void:

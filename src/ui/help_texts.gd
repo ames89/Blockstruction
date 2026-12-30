@@ -9,55 +9,64 @@ const INTRO: String = (
 )
 
 
-## Rows of [control, what it does] for a device.
-static func rows(device: InputRouter.Device) -> Array[PackedStringArray]:
+## Rows of [control, what it does] for a device. A skill's rows only show once
+## it is unlocked.
+static func rows(device: InputRouter.Device, staff: bool, glider: bool) -> Array[PackedStringArray]:
+	var all: Array[PackedStringArray] = []
 	match device:
 		InputRouter.Device.TOUCH:
-			return _touch()
+			all = _touch(staff, glider)
 		InputRouter.Device.GAMEPAD:
-			return _gamepad()
-	return _keyboard()
+			all = _gamepad(staff, glider)
+		_:
+			all = _keyboard(staff, glider)
+	return all.filter(func(row: PackedStringArray) -> bool: return not row[1].is_empty())
 
 
-static func _touch() -> Array[PackedStringArray]:
+static func _touch(staff: bool, glider: bool) -> Array[PackedStringArray]:
 	return [
 		["Izquierda", "Arrastra para rodar."],
 		["Derecha", "Arrastra para mirar."],
 		["SALTO", _jump()],
-		["SALTO 2 veces", _wings()],
+		["SALTO 2 veces", _wings(glider)],
 		["DASH", _dash()],
 		["ABAJO", "Sale cuando estás en el aire. " + _pound()],
-		["GOLPE", _attack()],
-		["FORMA", "Mantén, arrastra hacia una forma y suelta."],
+		["GOLPE", _attack(staff)],
+		["FORMA", _forms(staff or glider, "Mantén, arrastra hacia una forma y suelta.")],
 		["II", "Pausa."],
 	]
 
 
-static func _keyboard() -> Array[PackedStringArray]:
+static func _keyboard(staff: bool, glider: bool) -> Array[PackedStringArray]:
 	return [
 		["WASD o flechas", "Rodar."],
 		["Ratón", "Mirar. Haz clic en el juego para empezar. Q y E también giran."],
 		["Espacio", _jump()],
-		["Espacio 2 veces", _wings()],
+		["Espacio 2 veces", _wings(glider)],
 		["Shift", _dash()],
 		["C o Ctrl", "En el aire. " + _pound()],
-		["Clic o L", _attack()],
-		["Tab", "Mantén, apunta a una forma y suelta. 1 y 2 también sirven."],
+		["Clic o L", _attack(staff)],
+		["Tab", _forms(staff or glider, _wheel_keys(staff))],
 		["R", "Volver al punto de control."],
 		["P o Esc", "Pausa."],
 	]
 
 
-static func _gamepad() -> Array[PackedStringArray]:
+static func _gamepad(staff: bool, glider: bool) -> Array[PackedStringArray]:
 	return [
 		["Stick izquierdo", "Rodar."],
 		["Stick derecho", "Mirar."],
 		["A", _jump()],
-		["A 2 veces", _wings()],
+		["A 2 veces", _wings(glider)],
 		["B", _dash()],
 		["RT", "En el aire. " + _pound()],
-		["X", _attack()],
-		["LB", "Mantén, apunta con el stick derecho y suelta para elegir forma."],
+		["X", _attack(staff)],
+		[
+			"LB",
+			_forms(
+				staff or glider, "Mantén, apunta con el stick derecho y suelta para elegir forma."
+			)
+		],
 		["Start", "Pausa."],
 	]
 
@@ -66,10 +75,10 @@ static func _jump() -> String:
 	return "Saltar. Mantén para subir más. Contra una pared, salta otra vez."
 
 
-static func _wings() -> String:
-	return (
-		"Abre las alas en el aire, si ya tienes el planeador y %d voxels." % Cfg.Glider.MIN_VOXELS
-	)
+static func _wings(glider: bool) -> String:
+	if not glider:
+		return ""
+	return "Abre las alas en el aire, con al menos %d voxels." % Cfg.Glider.MIN_VOXELS
 
 
 static func _dash() -> String:
@@ -80,8 +89,16 @@ static func _pound() -> String:
 	return "Caes en picada y rompes el suelo."
 
 
-static func _attack() -> String:
-	return (
-		"Si ya tienes el bastón, el primero lo saca (%d voxels) y los demás pegan."
-		% Cfg.Staff.ARM_COST
-	)
+static func _attack(staff: bool) -> String:
+	if not staff:
+		return ""
+	return "El primero saca el bastón (%d voxels) y los demás pegan." % Cfg.Staff.ARM_COST
+
+
+static func _forms(unlocked: bool, text: String) -> String:
+	return text if unlocked else ""
+
+
+static func _wheel_keys(staff: bool) -> String:
+	var text: String = "Mantén, apunta a una forma y suelta."
+	return text + " 1 y 2 también sirven." if staff else text
