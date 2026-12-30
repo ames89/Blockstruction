@@ -197,4 +197,6 @@ func test_the_pause_does_not_open_over_another_screen() -> void:
 
 func test_the_pause_hides_full_screen_outside_a_browser() -> void:
 	await _tap(touch.button(&"pause"))
-	assert_false(_button(pause, "Fullscreen").visible)
+	var button: Button = _button(pause, "Fullscreen")
+	assert_not_null(button)
+	assert_false(button.visible)

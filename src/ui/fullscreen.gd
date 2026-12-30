@@ -13,7 +13,11 @@ static func available() -> bool:
 
 ## Browsers only allow it from a button press.
 static func toggle() -> void:
-	var full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	var full: bool = (
+		mode == DisplayServer.WINDOW_MODE_FULLSCREEN
+		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	)
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN
 	)
