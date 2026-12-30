@@ -99,6 +99,10 @@ class Camera:
 	const CUTAWAY_RADIUS: float = 2.0  ## m at the player; a fixed size on screen
 	const CUTAWAY_SOFT_EDGE: float = 0.4  ## fraction of the radius that fades
 	const CUTAWAY_MIN_ALPHA: float = 0.15  ## what is left of a block in the middle
+	const CUTAWAY_FADE_SPEED: float = 10.0  ## m of radius per second, opening or closing
+	const CUTAWAY_PROBE: float = 0.8  ## how far out, in player radii, cover is checked
+	## A face stays if the player is at least this far on its visible side.
+	const CUTAWAY_FACE_MARGIN: float = 0.2
 
 
 ## Sizes in screen units (dp on phones, pixels on a landscape PC).

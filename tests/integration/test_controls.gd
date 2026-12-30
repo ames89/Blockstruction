@@ -130,6 +130,27 @@ func test_camera_keeps_its_distance_and_only_comes_closer_in_small_rooms() -> vo
 	assert_almost_eq(camera.distance(), Cfg.Camera.ROOM_DISTANCE, 0.1)
 
 
+func test_the_hole_opens_only_when_a_block_covers_the_player() -> void:
+	InputRouter.override(Types.InputState.new())
+	await _load_level()
+	var world: VoxelWorld = level.get_node("VoxelWorld")
+	var at: Vector3i = Vector3i(player.global_position.floor())
+	await wait_physics_frames(30)
+	assert_eq(camera.cutaway_radius(), 0.0, "open ground")
+	# The camera looks north (-Z): a wall along the view, touching the player.
+	var side: int = at.x + 1
+	world.grid.fill_box(
+		Vector3i(side, at.y, at.z - 8), Vector3i(side, at.y + 4, at.z + 12), Types.BlockId.STONE
+	)
+	await wait_physics_frames(30)
+	assert_eq(camera.cutaway_radius(), 0.0, "wall beside")
+	world.grid.fill_box(
+		Vector3i(at.x - 3, at.y, at.z + 2), Vector3i(at.x, at.y + 6, at.z + 2), Types.BlockId.STONE
+	)
+	await wait_physics_frames(30)
+	assert_eq(camera.cutaway_radius(), Cfg.Camera.CUTAWAY_RADIUS, "wall in front")
+
+
 func test_no_touch_controls_without_a_touch_screen() -> void:
 	await _load_level()
 	assert_null(level.get_node_or_null("TouchControls"))
