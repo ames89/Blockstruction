@@ -738,3 +738,20 @@ Los números de la tabla "Calidad gráfica" de `01-arquitectura.md`.
 | `SCALE_3D` | 0.75 | 1.0 |
 | `FOG_DISTANCE` | 60 m | 110 m |
 | `MAX_PARTICLES` | 150 | 600 |
+
+## STORY — historia (T09b)
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `TYPE_SPEED` | 40 | caracteres por segundo (radio y terminal) |
+| `RADIO_HOLD` | 2.5 | s que queda una línea ya escrita |
+| `HINT_TIME` / `HINT_MIN_TIME` | 6 / 1.5 | s; hacer la acción no quita la pista antes del mínimo |
+| `INTRO_DELAY` | 2 | s antes de E01 |
+| `USE_RADIUS` | 2 | m para usar la terminal |
+| `BRISA_RADIUS` / `BRISA_RETURN_RADIUS` | 3 / 6 | m |
+| `BRISA_PARTS` | 12 | voxels que deja (y huella si se usan) |
+| `BUBBLE_TIME` / `CUT_LINE_TIME` / `BREAK_TIME` | 3 / 2 / 2 | s; burbuja, B04 cortada, separación |
+| `FOCUS_TIME` / `FOCUS_DISTANCE` | 1 / 5 | cámara en la escena de Brisa |
+
+Las medidas y colores de la radio, las pistas, la terminal y Brisa son propios y
+están en `Cfg.Story`.

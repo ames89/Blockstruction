@@ -7,6 +7,7 @@ const GROUP: StringName = &"player"
 var motor: PlayerMotor = PlayerMotor.new()
 var staff: PlayerStaff = PlayerStaff.new()
 var cam_yaw: float = 0.0  ## set by the camera
+var control_locked: bool = false  ## story scenes: no input, no harm
 var last_input: Types.InputState = Types.InputState.new()  ## read by the camera
 
 var _contacts: PlayerMotor.Contacts = PlayerMotor.Contacts.new()
@@ -44,6 +45,8 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_hurt_invuln = maxf(_hurt_invuln - delta, 0.0)
 	last_input = InputRouter.read()
+	if control_locked:
+		last_input = Types.InputState.new()
 	staff.step(delta)
 	_staff_locked_time = maxf(_staff_locked_time - delta, 0.0)
 	if Game.has_flag("staff_unlocked") and last_input.quick_form == 2 and not staff.armed:
@@ -88,6 +91,7 @@ func respawn_at(at: Vector3) -> void:
 	if staff.armed:
 		disarm_staff()
 	motor.reset()
+	control_locked = false
 	if was_gliding:
 		_emit_glide_ended(PlayerGlider.EndReason.RESPAWN)
 	velocity = Vector3.ZERO
@@ -105,7 +109,7 @@ func is_hurt_invulnerable() -> bool:
 
 ## Applies damage following BAG rules. Returns false if ignored (invulnerable or dead).
 func hurt(amount: int, from: Vector3) -> bool:
-	if motor.state == PlayerMotor.State.DEAD:
+	if motor.state == PlayerMotor.State.DEAD or control_locked:
 		return false
 	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
 		return false
@@ -139,7 +143,7 @@ func hurt(amount: int, from: Vector3) -> bool:
 ## A thief takes up to `amount` voxels. Returns how many it took, or -1 if the
 ## player cannot be robbed now (invulnerable or dead).
 func steal(amount: int) -> int:
-	if motor.state == PlayerMotor.State.DEAD:
+	if motor.state == PlayerMotor.State.DEAD or control_locked:
 		return -1
 	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
 		return -1

@@ -647,6 +647,50 @@ class Checkpoint:
 	const ACTIVE_COLOR: Color = Color(1.0, 0.85, 0.35, 0.4)
 
 
+class Story:
+	const LAYER: int = 5  ## above the HUD, below the screens
+	const TYPE_SPEED: float = 40.0  ## characters per second
+	const RADIO_HOLD: float = 2.5
+	const HINT_TIME: float = 6.0
+	const HINT_MIN_TIME: float = 1.5  ## doing the action cannot hide it before this
+	const INTRO_DELAY: float = 2.0  ## E01
+	const USE_RADIUS: float = 2.0
+	const FONT_SIZE: float = 14.0
+	const PADDING: float = 8.0
+	const RADIO_WIDTH: float = 340.0
+	const HINT_WIDTH: float = 420.0
+	const TERMINAL_WIDTH: float = 460.0
+	const MAX_WIDTH: float = 0.7  ## of the screen
+	const RADIO_BOTTOM: float = 0.12  ## of the screen height
+	const HINT_TOP: float = 0.16
+	const ICON_SIZE: float = 20.0
+	const BACK_COLOR: Color = Color(0.08, 0.1, 0.16, 0.7)
+	const RADIO_COLOR: Color = Color(0.5, 0.85, 1.0)
+	const TERMINAL_COLOR: Color = Color(0.4, 1.0, 0.5)
+	const TERMINAL_BACK: Color = Color(0.02, 0.07, 0.03, 1.0)
+	const BRISA_RADIUS: float = 3.0
+	const BRISA_RETURN_RADIUS: float = 6.0
+	const BRISA_PARTS: int = 12
+	const BUBBLE_TIME: float = 3.0
+	const CUT_LINE_TIME: float = 2.0  ## B04 is cut off
+	const BREAK_TIME: float = 2.0
+	const FOCUS_TIME: float = 1.0
+	const FOCUS_DISTANCE: float = 5.0
+	const BRISA_BODY_COLOR: Color = Color("#a8e4ff")
+	const BRISA_CUBE_COLOR: Color = Color("#9b6dff")
+	const CUBE_SIZE: float = 0.18
+	const BODY_CUBES: int = 8
+	const CUBE_SPREAD: float = 1.25  ## of the sphere radius
+	const CIRCLE_RADIUS: float = 1.1
+	const BOB: float = 0.12  ## m/s
+	const BOB_SPEED: float = 2.0
+	const BUBBLE_HEIGHT: float = 0.8
+	const BUBBLE_WIDTH: float = 420.0  ## px of the label before pixel_size
+	const BUBBLE_FONT_SIZE: int = 32
+	const BUBBLE_PIXEL_SIZE: float = 0.005
+	const BUBBLE_OUTLINE: int = 10
+
+
 class Hud:
 	const NOISE_BAR_SIZE: float = 12.0
 	const NOISE_BAR_GAP: float = 4.0

@@ -1,7 +1,7 @@
 class_name Cap1Level
 extends Node3D
 ## Chapter 1: loads the run and the baked terrain, places the entities and applies
-## the death and ambush rules. Texts, terminal, collectibles and boss come later.
+## the death and ambush rules, and tells the story. Collectibles and boss come later.
 
 const AMBUSH_GROUP: String = "ambush"
 const AMBUSH_DONE: String = "ambush_done"
@@ -24,6 +24,10 @@ var _ambush_ids: Array[String] = []
 @onready var _player: PlayerBody = $Player
 @onready var _camera: OrbitCamera = $OrbitCamera
 @onready var _pickups: PickupSystem = $PickupSystem
+@onready var _story: Cap1Story = $Story
+@onready var _radio: RadioPanel = $Radio
+@onready var _hints: HintPanel = $Hints
+@onready var _terminal: TerminalScreen = $Terminal
 
 
 func _ready() -> void:
@@ -42,6 +46,13 @@ func _ready() -> void:
 	_load_terrain()
 	_pickups.grid = _world.grid
 	_pickups.target = _player
+	_radio.lines = Cap1Texts.RADIO
+	_hints.lines_pc = Cap1Texts.HINTS_PC
+	_hints.lines_touch = Cap1Texts.HINTS_TOUCH
+	_story.player = _player
+	_terminal.text = Cap1Texts.TERMINAL
+	_terminal.close_text = Cap1Texts.CLOSE
+	_terminal.closed.connect(_on_terminal_closed)
 
 	EventBus.story.connect(_on_story)
 	EventBus.died.connect(_on_died)
@@ -97,7 +108,7 @@ func _start_from_argument(entities: Array[Dictionary]) -> void:
 	push_warning("No existe el punto de control %s" % wanted)
 
 
-## Terminal, beacon, Brisa, chapas, overlook and boss arena are for later tasks.
+## Beacon, chapas, overlook and boss arena are for later tasks.
 func _add_entity(entity: Dictionary) -> void:
 	match entity["kind"]:
 		"spawn":
@@ -116,6 +127,10 @@ func _add_entity(entity: Dictionary) -> void:
 			add_child(barrier)
 		"trigger":
 			_add_trigger(entity)
+		"terminal":
+			_add_terminal(entity)
+		"brisa":
+			_add_brisa(entity)
 		"kill_volume":
 			var volume: KillVolume = KillVolume.new()
 			volume.box = entity["box"]
@@ -190,6 +205,36 @@ func _add_trigger(entity: Dictionary) -> void:
 		trigger.center = entity["center"]
 		trigger.radius = entity["r"]
 	add_child(trigger)
+
+
+func _add_terminal(entity: Dictionary) -> void:
+	var usable: Usable = Usable.new()
+	usable.name = "TerminalSpot"
+	var at: Vector3 = entity["pos"]
+	usable.position = at + Vector3.UP * Cfg.Player.RADIUS
+	usable.used.connect(_terminal.open)
+	add_child(usable)
+
+
+## Only the first closing changes anything.
+func _on_terminal_closed() -> void:
+	if not Game.has_flag("map_unlocked"):
+		EventBus.story.emit("terminal_closed")
+
+
+func _add_brisa(entity: Dictionary) -> void:
+	var choice: Variant = Game.flags.get("brisa_choice", "")
+	if choice is String and choice != "":
+		return
+	var brisa: Brisa = preload("res://src/story/brisa.tscn").instantiate() as Brisa
+	brisa.position = entity["pos"]
+	brisa.intro = Cap1Texts.BRISA_INTRO
+	brisa.farewell = Cap1Texts.BRISA_RETURN
+	brisa.choice_title = Cap1Texts.CHOICE_TITLE
+	brisa.choice_options = [Cap1Texts.CHOICE_USE, Cap1Texts.CHOICE_KEEP]
+	brisa.setup(_player, _camera)
+	brisa.decided.connect(_story.decide)
+	add_child(brisa)
 
 
 ## Wakes the enemies waiting for that story event.

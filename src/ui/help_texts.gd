@@ -29,6 +29,7 @@ static func _touch() -> Array[PackedStringArray]:
 		["ABAJO", "Sale cuando estás en el aire. " + _pound()],
 		["GOLPE", _attack()],
 		["FORMA", "Mantén, arrastra hacia una forma y suelta."],
+		["USAR", "Sale cerca de algo que se puede usar."],
 		["II", "Pausa."],
 	]
 
@@ -43,6 +44,7 @@ static func _keyboard() -> Array[PackedStringArray]:
 		["C o Ctrl", "En el aire. " + _pound()],
 		["Clic o L", _attack()],
 		["Tab", "Mantén, apunta a una forma y suelta. 1 y 2 también sirven."],
+		["F", "Usar."],
 		["R", "Volver al punto de control."],
 		["P o Esc", "Pausa."],
 	]
@@ -57,6 +59,7 @@ static func _gamepad() -> Array[PackedStringArray]:
 		["B", _dash()],
 		["RT", "En el aire. " + _pound()],
 		["X", _attack()],
+		["Y", "Usar."],
 		["LB", "Mantén, apunta con el stick derecho y suelta para elegir forma."],
 		["Start", "Pausa."],
 	]
