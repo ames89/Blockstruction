@@ -74,8 +74,8 @@ func _process(delta: float) -> void:
 		_start(next)
 	_time += delta
 	_place()
-	var done: bool = _time >= Cfg.Story.HINT_MIN_TIME and _did_it()
-	if done or _time >= Cfg.Story.HINT_TIME:
+	var done: bool = _time >= Reading.read_time(_label.text, Cfg.Story.HINT_MIN_TIME) and _did_it()
+	if done or _time >= Reading.read_time(_label.text, Cfg.Story.HINT_TIME):
 		_current = ""
 		_box.visible = false
 

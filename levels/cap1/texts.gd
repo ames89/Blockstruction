@@ -64,6 +64,10 @@ const TERMINAL: String = (
 )
 const CLOSE: String = "Cerrar"
 
+const NEXT_PC: String = "Siguiente » (Enter)"
+const NEXT_GAMEPAD: String = "Siguiente » (RB)"
+const NEXT_TOUCH: String = "Siguiente » (toca)"
+
 const BRISA_INTRO: Array[String] = [
 	"¿Eres tú? Pensé que no quedaba nadie del escuadrón.",
 	"No me queda mucho. Escucha: salta, salta otra vez en el aire y abre las alas. Así volaba yo.",

@@ -1,17 +1,20 @@
 class_name RadioPanel
 extends CanvasLayer
 ## Eco's subtitles: queued, typed letter by letter, each line once per run.
+## Long lines come in pages; "next" skips ahead.
 
 const PLAYED: String = "radio_played"
 
 var lines: Dictionary[String, String] = {}  ## id -> text, set by the level
 
 var _queue: Array[String] = []
-var _time: float = 0.0  ## since the current line started
+var _time: float = 0.0  ## since the current page started
+var _pages: Array[String] = []  ## of the current line, not shown yet
 var _current: String = ""
 var _box: PanelContainer = PanelContainer.new()
 var _label: Label = Label.new()
 var _icon: WaveIcon = WaveIcon.new()
+var _next: Label = Label.new()
 
 
 class WaveIcon:
@@ -37,7 +40,12 @@ func _ready() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(_icon)
 	row.add_child(_label)
-	_box.add_child(row)
+	var column: VBoxContainer = VBoxContainer.new()
+	_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_next.add_theme_color_override("font_color", Cfg.Story.RADIO_COLOR)
+	column.add_child(row)
+	column.add_child(_next)
+	_box.add_child(column)
 	_box.visible = false
 	add_child(_box)
 	EventBus.radio.connect(say)
@@ -68,19 +76,55 @@ func _process(delta: float) -> void:
 		var next: String = _queue.pop_front()
 		_start(next)
 	_time += delta
-	var length: int = lines[_current].length()
-	_label.visible_characters = mini(length, int(_time * Cfg.Story.TYPE_SPEED))
+	_label.visible_characters = mini(_label.text.length(), int(_time * Cfg.Story.TYPE_SPEED))
+	_next.visible = not _pages.is_empty() or not _queue.is_empty()
+	_next.text = NextPrompt.text()
 	_place()
-	if _time >= length / Cfg.Story.TYPE_SPEED + Cfg.Story.RADIO_HOLD:
+	if _time >= _typing_time() + Reading.read_time(_label.text, Cfg.Story.RADIO_HOLD):
+		_turn_page()
+
+
+func _input(event: InputEvent) -> void:
+	if _current.is_empty() or not NextPrompt.pressed(event, _box.get_global_rect()):
+		return
+	get_viewport().set_input_as_handled()
+	advance()
+
+
+## Writes the whole page, or goes to the next one if it is already written.
+func advance() -> void:
+	if _current.is_empty():
+		return
+	if _time < _typing_time():
+		_time = _typing_time()
+		_label.visible_characters = _label.text.length()
+	else:
+		_turn_page()
+
+
+func _typing_time() -> float:
+	return _label.text.length() / Cfg.Story.TYPE_SPEED
+
+
+func _turn_page() -> void:
+	if _pages.is_empty():
 		_current = ""
 		_box.visible = false
+	else:
+		_show_page()
+
+
+func _show_page() -> void:
+	var page: String = _pages.pop_front()
+	_time = 0.0
+	_label.text = page
+	_label.visible_characters = 0
 
 
 func _start(id: String) -> void:
 	_current = id
-	_time = 0.0
-	_label.text = lines[id]
-	_label.visible_characters = 0
+	_pages = Reading.pages(lines[id])
+	_show_page()
 	var played: Array = _played()
 	played.append(id)
 	Game.set_flag(PLAYED, played)
@@ -100,6 +144,7 @@ func _place() -> void:
 	var ui: float = maxf(1.0, Platform.unit_scale(get_viewport()))
 	_label.add_theme_font_size_override("font_size", roundi(Cfg.Story.FONT_SIZE * ui))
 	_label.custom_minimum_size.x = minf(Cfg.Story.RADIO_WIDTH * ui, view.x * Cfg.Story.MAX_WIDTH)
+	_next.add_theme_font_size_override("font_size", roundi(Cfg.Story.FONT_SIZE * ui))
 	_icon.custom_minimum_size = Vector2.ONE * Cfg.Story.ICON_SIZE * ui
 	_box.reset_size()
 	var margin: float = Cfg.Story.PADDING * ui

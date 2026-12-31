@@ -4,6 +4,7 @@ extends Node3D
 ## it up: brisa_met, then brisa_glide_seen, then brisa_choice.
 
 signal decided(choice: String)
+signal page_done
 
 enum Step { WAITING, TALKING, DONE }
 
@@ -21,6 +22,7 @@ var _bubble: Label3D = Label3D.new()
 var _body: Node3D = Node3D.new()
 var _cubes: Array[MeshInstance3D] = []
 var _age: float = 0.0
+var _left: float = 0.0  ## of the bubble page on screen
 
 
 func setup(player: PlayerBody, camera: OrbitCamera) -> void:
@@ -41,7 +43,11 @@ func _process(delta: float) -> void:
 		_cubes[i].position.y += sin(_age * Cfg.Story.BOB_SPEED + i) * Cfg.Story.BOB * delta
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _left > 0.0:
+		_left -= delta
+		if _left <= 0.0:
+			page_done.emit()
 	if step != Step.WAITING or _player == null:
 		return
 	var distance: float = _player.global_position.distance_to(global_position)
@@ -61,8 +67,8 @@ func _on_glide_started() -> void:
 func _talk_intro() -> void:
 	step = Step.TALKING
 	_hold_player()
-	for line: String in intro:
-		await _say(line, Cfg.Story.BUBBLE_TIME)
+	for i: int in intro.size():
+		await _say(intro[i], i < intro.size() - 1)
 	Game.set_flag("brisa_met")
 	Game.set_flag("glider_unlocked")
 	EventBus.story.emit("glider_unlocked")
@@ -73,8 +79,8 @@ func _talk_intro() -> void:
 func _talk_farewell() -> void:
 	step = Step.TALKING
 	_hold_player()
-	await _say(farewell[0], Cfg.Story.BUBBLE_TIME)
-	await _say(farewell[1], Cfg.Story.CUT_LINE_TIME)
+	await _say(farewell[0], true)
+	await _say(farewell[1], false)
 	await _break_apart()
 	_choice.open()
 	var index: int = await _choice.chosen
@@ -89,10 +95,26 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
 
 
-func _say(line: String, seconds: float) -> void:
-	_bubble.text = line
-	await _wait(seconds)
+## Shows the line page by page. `more` marks that another line follows.
+func _say(line: String, more: bool) -> void:
+	var pages: Array[String] = Reading.pages(line)
+	for i: int in pages.size():
+		_bubble.text = pages[i]
+		if more or i < pages.size() - 1:
+			_bubble.text += "\n" + NextPrompt.text()
+		_left = Reading.read_time(pages[i], Cfg.Story.BUBBLE_TIME)
+		await page_done
 	_bubble.text = ""
+
+
+## She holds the player still, so a tap anywhere moves on.
+func _input(event: InputEvent) -> void:
+	if _left <= 0.0 or get_tree().paused:
+		return
+	if NextPrompt.pressed(event, get_viewport().get_visible_rect()):
+		get_viewport().set_input_as_handled()
+		_left = 0.0
+		page_done.emit()
 
 
 func _hold_player() -> void:

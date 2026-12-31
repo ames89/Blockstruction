@@ -38,6 +38,14 @@ func after_each() -> void:
 	Debug.set_arg("cp", _saved_cp)
 
 
+func _talk_time(lines: Array[String]) -> float:
+	var total: float = 0.0
+	for line: String in lines:
+		for page: String in Reading.pages(line):
+			total += Reading.read_time(page, Cfg.Story.BUBBLE_TIME)
+	return total
+
+
 func _on_radio(id: String) -> void:
 	_radio_ids.append(id)
 
@@ -168,7 +176,7 @@ func test_brisa_gives_the_glider_and_resumes_after_loading() -> void:
 	assert_eq(brisa.step, Brisa.Step.TALKING)
 	assert_true(player.control_locked)
 	assert_false(player.hurt(1, Vector3.ZERO))
-	await _seconds(Cfg.Story.BUBBLE_TIME * 2.0 + 0.5)
+	await _seconds(_talk_time(Cap1Texts.BRISA_INTRO) + 0.5)
 	assert_true(Game.has_flag("glider_unlocked"))
 	assert_false(player.control_locked)
 	assert_has(_hint_ids, "H10")
@@ -182,7 +190,7 @@ func test_brisa_gives_the_glider_and_resumes_after_loading() -> void:
 	assert_not_null(level.find_enemy("A1"))
 	EventBus.glide_started.emit()
 	_player(level).respawn_at(brisa.global_position + Vector3.RIGHT * 2.0)
-	await _seconds(Cfg.Story.BUBBLE_TIME + Cfg.Story.CUT_LINE_TIME + Cfg.Story.BREAK_TIME + 1.5)
+	await _seconds(_talk_time(Cap1Texts.BRISA_RETURN) + Cfg.Story.BREAK_TIME + 1.5)
 	assert_true(get_tree().paused, "the choice is open")
 	var choice: ChoiceScreen = null
 	for node: Node in brisa.get_children():
