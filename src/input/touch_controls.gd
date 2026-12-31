@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Floating stick, camera drag and action buttons. Only on touch screens, or
 ## with --touch. Buttons press InputMap actions; texts come from the T03 task.
 
+const GROUP: StringName = &"touch_controls"
 const BUTTON_ACTIONS: Array[StringName] = [
 	&"jump", &"dash", &"attack", &"pound", &"interact", &"map", &"wheel", &"pause"
 ]
@@ -66,6 +67,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	InputRouter.touch_active = true
+	add_to_group(GROUP)
 	_pad = Control.new()
 	_stick = Stick.new()
 	_pad.name = "Pad"

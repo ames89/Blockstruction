@@ -125,3 +125,15 @@ detalle antiguo está en el historial de git.
 
 - `VoxelBag.capacity(kind)` y `room(kind)`. `total()` es la vida (hasta 199).
   Genéricos, Brisa y Relicario comparten 99; el cristal tiene 100.
+
+## T09b — Eco, terminal y Brisa (2026-12-30)
+
+- Textos en `Cap1Texts`; reglas en `Cap1Story`. Para decir algo, emite
+  `EventBus.radio` o `EventBus.hint`: no se repiten (`flags.radio_played`, `hints_shown`).
+- El nivel asigna textos después del `_ready` de los hijos: una pantalla los lee al abrir.
+- Algo usable: un `Usable` y conecta `used` (T09c: baliza).
+- Escenas: `player.control_locked` y `camera.focus_on` / `release` (T10).
+- En pruebas, `wait_seconds` se cuelga con el árbol en pausa: usa
+  `get_tree().create_timer(t, true)`.
+- `brisa_glide_seen`: planeó después de conocerla.
+- Falta el sonido de estática de la radio (T11).

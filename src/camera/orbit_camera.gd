@@ -15,6 +15,10 @@ var _shake_total: float = 0.0
 var _shake_amount: float = 0.0
 var _rng: Rng = Rng.new()
 var _probe: SphereShape3D = SphereShape3D.new()
+var _spot: Vector3 = Vector3.ZERO  ## what a story scene looks at
+var _spot_weight: float = 0.0
+var _spot_goal: float = 0.0
+var _spot_speed: float = 1.0
 
 @onready var _camera: Camera3D = $Camera3D
 
@@ -53,11 +57,29 @@ func shake(time: float, amount: float) -> void:
 	_shake_amount = amount
 
 
+## Eases towards a point, for story scenes.
+func focus_on(point: Vector3, seconds: float) -> void:
+	_spot = point
+	_spot_goal = 1.0
+	_spot_speed = 1.0 / seconds
+
+
+func release() -> void:
+	_spot_goal = 0.0
+
+
+## How much the camera looks at the story point, 0 to 1.
+func focus_weight() -> float:
+	return _spot_weight
+
+
 ## Jumps to the player, for respawns.
 func snap() -> void:
 	if _player == null:
 		return
 	_focus = _target()
+	_spot_goal = 0.0
+	_spot_weight = 0.0
 	_place(0.0)
 
 
@@ -109,7 +131,11 @@ func _place(delta: float) -> void:
 	var weight: float = minf(1.0, Cfg.Camera.DISTANCE_LERP * delta) if delta > 0.0 else 1.0
 	_distance = lerpf(_distance, wanted, weight)
 	var direction: Vector3 = _direction(used_pitch)
-	_camera.global_position = from + direction * _distance + _shake_offset(delta)
+	_spot_weight = move_toward(_spot_weight, _spot_goal, _spot_speed * delta)
+	var eased: float = smoothstep(0.0, 1.0, _spot_weight)
+	from = from.lerp(_spot, eased)
+	var away: float = lerpf(_distance, Cfg.Story.FOCUS_DISTANCE, eased)
+	_camera.global_position = from + direction * away + _shake_offset(delta)
 	_camera.global_basis = Basis.looking_at(-_direction(used_pitch - tilt))
 	_cut_away(delta)
 
