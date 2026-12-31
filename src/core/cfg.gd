@@ -168,9 +168,6 @@ class View:
 	const HURT_BLINK_RATE: float = 16.0
 	const CUBES_SEED_OFFSET: int = 300
 	const FACE_LIFT: float = 1.012  ## radius of the face over the sphere
-	const FACE_TURN_SPEED: float = 10.0
-	const FACE_IDLE_TIME: float = 1.2  ## s still before looking at the camera
-	const FACE_MOVE_MIN: float = 0.5  ## m/s that counts as moving
 	## Attached cubes this close to the face direction (dot) are hidden.
 	const FACE_CLEAR_DOT: float = 0.55
 	## From the first cube's inner face to the tip of the last one, with 4 cubes.

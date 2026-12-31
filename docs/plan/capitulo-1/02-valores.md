@@ -173,9 +173,6 @@ Rostro de Bolo (`Cfg.View`):
 | Constante | Valor | Nota |
 |---|---|---|
 | `FACE_LIFT` | 1.012 | radio de la cara sobre la esfera |
-| `FACE_TURN_SPEED` | 10 | qué tan rápido gira la cara |
-| `FACE_IDLE_TIME` | 1.2 | s quieto antes de mirar a la cámara |
-| `FACE_MOVE_MIN` | 0.5 | m/s que cuentan como moverse |
 | `FACE_CLEAR_DOT` | 0.55 | los cubos pegados frente a la cara no se dibujan |
 
 ## BAG — voxels
