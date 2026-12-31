@@ -3,7 +3,7 @@ extends RefCounted
 ## Texts of chapter 1, copied from docs/plan/capitulo-1/04-historia.md (pure).
 
 const RADIO: Dictionary[String, String] = {
-	"E01": "…¿Me oyes? Bien. Sigues entera. Rueda hacia la luz.",
+	"E01": "…¿Me oyes? Bien. Sigues entero. Rueda hacia la luz.",
 	"E02": "El frente cayó hace tres días. Eres lo que queda.",
 	"E03": "No te quedes en un solo lugar. Ellos escuchan.",
 	"E04": "Hay un puesto del ejército adelante. Si la terminal aún funciona, úsala.",

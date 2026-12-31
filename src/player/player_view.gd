@@ -16,12 +16,17 @@ var _smear_time: float = 0.0  ## time left of the swing plus its fade
 var _wings_open: float = 0.0  ## 0 = sphere, 1 = wings
 var _last_position: Vector3 = Vector3.ZERO
 var _blink_time: float = 0.0
+## The face does not roll: it stays upright over the sphere and turns around it.
+var _face: MeshInstance3D = MeshInstance3D.new()
+var _face_yaw: float = 0.0
+var _still_time: float = 0.0
 
 @onready var _body: PlayerBody = get_parent() as PlayerBody
 
 
 func _ready() -> void:
 	_build_ball()
+	_build_face()
 	_build_cubes()
 	_build_glide_wings()
 	_build_staff()
@@ -35,6 +40,7 @@ func _physics_process(delta: float) -> void:
 	_last_position = _body.global_position
 	if _body.motor.state != PlayerMotor.State.GLIDE:
 		_roll(Vector3(travel.x, 0.0, travel.z))
+	_turn_face(Vector3(travel.x, 0.0, travel.z), delta)
 	_place_shadow()
 	_update_cubes()
 	_update_glide(delta)
@@ -50,6 +56,40 @@ func _roll(travel: Vector3) -> void:
 		return
 	var axis: Vector3 = Vector3.UP.cross(travel / length).normalized()
 	_ball.basis = (Basis(axis, length / Cfg.Player.RADIUS) * _ball.basis).orthonormalized()
+
+
+## Yaw the face looks at; 0 is -Z.
+func face_yaw() -> float:
+	return _face_yaw
+
+
+## Looks where it rolls; standing still, it turns to the camera.
+func _turn_face(travel: Vector3, delta: float) -> void:
+	var goal: float = _face_yaw
+	var teleport: bool = travel.length() > Cfg.Player.RADIUS * 2.0
+	if not teleport and travel.length() > Cfg.View.FACE_MOVE_MIN * delta:
+		_still_time = 0.0
+		goal = atan2(-travel.x, -travel.z)
+	else:
+		_still_time += delta
+		if _still_time >= Cfg.View.FACE_IDLE_TIME:
+			goal = _body.cam_yaw + PI
+	var weight: float = minf(1.0, Cfg.View.FACE_TURN_SPEED * delta)
+	_face_yaw = lerp_angle(_face_yaw, goal, weight)
+	_face.rotation.y = _face_yaw
+
+
+func _build_face() -> void:
+	var mesh: SphereMesh = SphereMesh.new()
+	mesh.radius = Cfg.Player.RADIUS * Cfg.View.FACE_LIFT
+	mesh.height = mesh.radius * 2.0
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_texture = preload("res://assets/face.svg")
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mesh.material = material
+	_face.name = "Face"
+	_face.mesh = mesh
+	_squash.add_child(_face)
 
 
 func _place_shadow() -> void:
@@ -112,7 +152,10 @@ func _update_cubes() -> void:
 	var brisa_count: int = Game.bag.brisa
 	for i: int in total:
 		var pos: Vector3 = _cube_positions[i]
-		var basis: Basis = Basis.IDENTITY
+		# Cubes that would cover the face are not drawn.
+		var front: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, _face_yaw)
+		var covers: bool = (_ball.basis * pos).normalized().dot(front) > Cfg.View.FACE_CLEAR_DOT
+		var basis: Basis = Basis.from_scale(Vector3.ZERO) if covers else Basis.IDENTITY
 		mm.set_instance_transform(i, Transform3D(basis, pos))
 		var color: Color = Cfg.Bag.GENERIC_COLOR
 		if i < crystal_count:
@@ -310,6 +353,7 @@ func _update_blink(delta: float) -> void:
 	else:
 		_blink_time = 0.0
 		_ball.visible = true
+	_face.visible = _ball.visible
 
 
 ## Four alternating panels, so the roll is visible from any side.

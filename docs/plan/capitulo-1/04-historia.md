@@ -6,6 +6,13 @@ nuevas; si falta una, anótalo en `aprendizajes.md`.
 
 Todos los textos van en `levels/cap1/texts.gd` con su id (`const E01 := "…"`).
 
+## El protagonista: Bolo
+
+Sus amigos le dicen «boliche» y sus enemigos «bull-o». Soldado raso, engreído,
+obtuso y muy ocurrente. Humor ácido, estúpido y negro, también cuando descubre
+que es un arma. Brisa y su escuadrón lo reconocen por ese humor. Todavía no hay
+líneas suyas escritas; no las inventes.
+
 ## Radio de Eco
 
 Eco habla por radio. Se ve como un subtítulo abajo a la izquierda con un ícono de
@@ -16,7 +23,7 @@ guarda).
 
 | Id | Cuándo | Texto |
 |---|---|---|
-| E01 | 2 s después de empezar | …¿Me oyes? Bien. Sigues entera. Rueda hacia la luz. |
+| E01 | 2 s después de empezar | …¿Me oyes? Bien. Sigues entero. Rueda hacia la luz. |
 | E02 | Al llegar a `y ≥ 30` sobre la barrera | El frente cayó hace tres días. Eres lo que queda. |
 | E03 | Al entrar al bosque (`x ≥ 68`) | No te quedes en un solo lugar. Ellos escuchan. |
 | E04 | A 18 m de la terminal | Hay un puesto del ejército adelante. Si la terminal aún funciona, úsala. |

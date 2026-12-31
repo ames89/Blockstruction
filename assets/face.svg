@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+ <!-- Bolo's face, unwrapped for a sphere: the middle of the image looks forward. -->
+ <g transform="translate(512 256) scale(0.88) translate(-256 -305)">
+  <path d="M120 360 Q150 335 256 345 Q362 335 392 360 L372 462 Q340 500 290 488 Q268 482 256 466 Q244 482 222 488 Q172 500 140 462 Z" fill="#ffc766" stroke="#2a1708" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 418 Q250 440 256 466" fill="none" stroke="#2a1708" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M165 455 Q190 478 225 470" fill="none" stroke="#d8891f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M347 455 Q322 478 287 470" fill="none" stroke="#d8891f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 185 Q256 150 442 185 L430 245 Q340 265 285 245 Q256 225 227 245 Q172 265 82 245 Z" fill="#c9304a" stroke="#2a1708" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115 196 L190 188 L150 236 Z" fill="#ff9db0"/>
+  <path d="M320 190 L355 192 L330 232 Z" fill="#ff9db0"/>
+  <path d="M135 150 L232 160 M280 160 L377 150" fill="none" stroke="#2a1708" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M160 292 Q256 310 370 270 Q330 352 240 345 Q185 340 160 292 Z" fill="#ffffff" stroke="#2a1708" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M225 300 L225 342 M290 296 L290 342" fill="none" stroke="#ccbbbb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M382 268 L408 318 M384 292 L408 282" fill="none" stroke="#a8552a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+</svg>

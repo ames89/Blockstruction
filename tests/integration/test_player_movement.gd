@@ -150,3 +150,26 @@ func test_never_goes_through_a_wall_at_full_speed() -> void:
 			assert_lt(absf(offset.x), 2.6, "x %s" % direction)
 			assert_lt(absf(offset.y), 2.6, "y %s" % direction)
 			assert_lt(absf(offset.z), 2.6, "z %s" % direction)
+
+
+func test_the_face_looks_where_it_rolls_and_then_at_the_camera() -> void:
+	var scene: Node3D = (load("res://tests/scenes/movement.tscn") as PackedScene).instantiate()
+	add_child_autofree(scene)
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	var view: Node3D = null
+	for child: Node in player.get_children():
+		if child.has_method("face_yaw"):
+			view = child as Node3D
+	await wait_physics_frames(1)
+	var input: Types.InputState = Types.InputState.new()
+	input.move = Vector2(1.0, 0.0)
+	InputRouter.override(input)
+	await wait_physics_frames(20)
+	var rolling: float = view.call("face_yaw")
+	var heading: float = atan2(-player.velocity.x, -player.velocity.z)
+	assert_almost_eq(angle_difference(rolling, heading), 0.0, 0.2)
+	InputRouter.override(Types.InputState.new())
+	await wait_physics_frames(150)
+	var idle: float = view.call("face_yaw")
+	assert_almost_eq(angle_difference(idle, player.cam_yaw + PI), 0.0, 0.2)
+	InputRouter.clear_override()
