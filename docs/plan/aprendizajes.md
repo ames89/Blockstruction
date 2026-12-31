@@ -137,3 +137,5 @@ detalle antiguo está en el historial de git.
   `get_tree().create_timer(t, true)`.
 - `brisa_glide_seen`: planeó después de conocerla.
 - Falta el sonido de estática de la radio (T11).
+
+- Diálogos: el tiempo de lectura y las páginas salen de `src/story/reading.gd`; «Siguiente» es la acción `next` (`src/ui/next_prompt.gd`). Todo texto nuevo en pantalla debe usarlos.

@@ -15,6 +15,10 @@ líneas suyas escritas; no las inventes.
 
 ## Radio de Eco
 
+Los diálogos largos salen en páginas. Si queda más por leer, aparece
+**Siguiente » (Enter)**, **(RB)** con gamepad o **(toca)** en táctil. También
+avanzan solos, con un mínimo de lectura por letra.
+
 Eco habla por radio. Se ve como un subtítulo abajo a la izquierda con un ícono de
 onda, letra por letra a 40 caracteres por segundo. Cada línea queda 2.5 s después
 de terminar. Un sonido de estática corto al empezar. Si llega una línea mientras

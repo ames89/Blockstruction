@@ -653,7 +653,9 @@ class Checkpoint:
 class Story:
 	const LAYER: int = 5  ## above the HUD, below the screens
 	const TYPE_SPEED: float = 40.0  ## characters per second
-	const RADIO_HOLD: float = 2.5
+	const READ_TIME_PER_CHAR: float = 0.07  ## minimum reading time per letter
+	const RADIO_HOLD: float = 2.5  ## least time a written page stays
+	const PAGE_CHARS: int = 80  ## longer texts are split in pages
 	const HINT_TIME: float = 6.0
 	const HINT_MIN_TIME: float = 1.5  ## doing the action cannot hide it before this
 	const INTRO_DELAY: float = 2.0  ## E01
@@ -674,8 +676,7 @@ class Story:
 	const BRISA_RADIUS: float = 3.0
 	const BRISA_RETURN_RADIUS: float = 6.0
 	const BRISA_PARTS: int = 12
-	const BUBBLE_TIME: float = 3.0
-	const CUT_LINE_TIME: float = 2.0  ## B04 is cut off
+	const BUBBLE_TIME: float = 3.0  ## least time a bubble page stays
 	const BREAK_TIME: float = 2.0
 	const FOCUS_TIME: float = 1.0
 	const FOCUS_DISTANCE: float = 5.0
