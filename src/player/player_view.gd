@@ -16,12 +16,14 @@ var _smear_time: float = 0.0  ## time left of the swing plus its fade
 var _wings_open: float = 0.0  ## 0 = sphere, 1 = wings
 var _last_position: Vector3 = Vector3.ZERO
 var _blink_time: float = 0.0
+var _face: MeshInstance3D = MeshInstance3D.new()
 
 @onready var _body: PlayerBody = get_parent() as PlayerBody
 
 
 func _ready() -> void:
 	_build_ball()
+	_build_face()
 	_build_cubes()
 	_build_glide_wings()
 	_build_staff()
@@ -50,6 +52,21 @@ func _roll(travel: Vector3) -> void:
 		return
 	var axis: Vector3 = Vector3.UP.cross(travel / length).normalized()
 	_ball.basis = (Basis(axis, length / Cfg.Player.RADIUS) * _ball.basis).orthonormalized()
+
+
+func _build_face() -> void:
+	var mesh: SphereMesh = SphereMesh.new()
+	mesh.radius = Cfg.Player.RADIUS * Cfg.View.FACE_LIFT
+	mesh.height = mesh.radius * 2.0
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_texture = preload("res://assets/face.svg")
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mesh.material = material
+	_face.name = "Face"
+	_face.mesh = mesh
+	# Part of the ball, so it rolls like a texture. It starts looking at the camera.
+	_face.rotation.y = PI
+	_ball.add_child(_face)
 
 
 func _place_shadow() -> void:
@@ -110,9 +127,15 @@ func _update_cubes() -> void:
 		mm.instance_count = total
 	var crystal_count: int = Game.bag.crystal
 	var brisa_count: int = Game.bag.brisa
+	# Cubes and face turn together, so both are compared inside the ball.
+	var front: Vector3 = _face.basis * Vector3.FORWARD
+	# All cubes sit at the same radius, so the dot needs no normalizing.
+	var limit: float = Cfg.View.FACE_CLEAR_DOT * (Cfg.Player.RADIUS + Cfg.View.ATTACHED_CUBE_OFFSET)
 	for i: int in total:
 		var pos: Vector3 = _cube_positions[i]
-		var basis: Basis = Basis.IDENTITY
+		# Cubes that would cover the face are not drawn.
+		var covers: bool = pos.dot(front) > limit
+		var basis: Basis = Basis.from_scale(Vector3.ZERO) if covers else Basis.IDENTITY
 		mm.set_instance_transform(i, Transform3D(basis, pos))
 		var color: Color = Cfg.Bag.GENERIC_COLOR
 		if i < crystal_count:

@@ -167,6 +167,9 @@ class View:
 	const ATTACHED_CUBE_OFFSET: float = 0.06
 	const HURT_BLINK_RATE: float = 16.0
 	const CUBES_SEED_OFFSET: int = 300
+	const FACE_LIFT: float = 1.012  ## radius of the face over the sphere
+	## Attached cubes this close to the face direction (dot) are hidden.
+	const FACE_CLEAR_DOT: float = 0.55
 	## From the first cube's inner face to the tip of the last one, with 4 cubes.
 	const STAFF_LENGTH: float = 0.96 * Staff.LENGTH_SCALE
 	const STAFF_CUBE_GAP: float = (STAFF_LENGTH - ATTACHED_CUBE_SIZE) / 3.0

@@ -168,6 +168,13 @@ Mismas unidades que TOUCH, pero nunca más pequeñas que las del lienzo de 1280�
 | `View.STAFF_LENGTH` / `STAFF_CUBE_GAP` / `SMEAR_*` | 0.96 × `LENGTH_SCALE` m / se calcula / ver `cfg.gd` | largo del bastón con 4 cubos y separación entre ellos; estela del golpe: color, opacidad 0.55, borde 0.18 m, desvanecido 0.14 s, 24 segmentos. Al golpear, los cubos se estiran hasta `REACH` |
 | `View.STAFF_START` / `STAFF_REST_ANGLE` | 0.8 m / 1.2 rad | en reposo el bastón va a la derecha para que la esfera no lo tape (T06) |
 
+Rostro de Bolo (`Cfg.View`):
+
+| Constante | Valor | Nota |
+|---|---|---|
+| `FACE_LIFT` | 1.012 | radio de la cara sobre la esfera |
+| `FACE_CLEAR_DOT` | 0.55 | los cubos pegados frente a la cara no se dibujan |
+
 ## BAG — voxels
 
 | Constante | Valor | Nota |

@@ -150,3 +150,18 @@ func test_never_goes_through_a_wall_at_full_speed() -> void:
 			assert_lt(absf(offset.x), 2.6, "x %s" % direction)
 			assert_lt(absf(offset.y), 2.6, "y %s" % direction)
 			assert_lt(absf(offset.z), 2.6, "z %s" % direction)
+
+
+func test_the_face_rolls_with_the_ball() -> void:
+	var scene: Node3D = (load("res://tests/scenes/movement.tscn") as PackedScene).instantiate()
+	add_child_autofree(scene)
+	var player: PlayerBody = scene.get_node("Player") as PlayerBody
+	var face: Node3D = player.find_child("Face", true, false) as Node3D
+	await wait_physics_frames(1)
+	var before: Basis = face.global_basis
+	var input: Types.InputState = Types.InputState.new()
+	input.move = Vector2(1.0, 0.0)
+	InputRouter.override(input)
+	await wait_physics_frames(10)
+	InputRouter.clear_override()
+	assert_false(face.global_basis.is_equal_approx(before))
