@@ -38,7 +38,12 @@ func _build() -> void:
 func open() -> void:
 	if visible:
 		return
-	_fill(HelpTexts.rows(InputRouter.current_device()))
+	var rows: Array[PackedStringArray] = HelpTexts.rows(
+		InputRouter.current_device(),
+		Game.has_flag("staff_unlocked"),
+		Game.has_flag("glider_unlocked")
+	)
+	_fill(rows)
 	_scroll.scroll_vertical = 0
 	super.open()
 
