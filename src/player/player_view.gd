@@ -150,11 +150,13 @@ func _update_cubes() -> void:
 		mm.instance_count = total
 	var crystal_count: int = Game.bag.crystal
 	var brisa_count: int = Game.bag.brisa
+	var front: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, _face_yaw)
+	# All cubes sit at the same radius, so the dot needs no normalizing.
+	var limit: float = Cfg.View.FACE_CLEAR_DOT * (Cfg.Player.RADIUS + Cfg.View.ATTACHED_CUBE_OFFSET)
 	for i: int in total:
 		var pos: Vector3 = _cube_positions[i]
 		# Cubes that would cover the face are not drawn.
-		var front: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, _face_yaw)
-		var covers: bool = (_ball.basis * pos).normalized().dot(front) > Cfg.View.FACE_CLEAR_DOT
+		var covers: bool = (_ball.basis * pos).dot(front) > limit
 		var basis: Basis = Basis.from_scale(Vector3.ZERO) if covers else Basis.IDENTITY
 		mm.set_instance_transform(i, Transform3D(basis, pos))
 		var color: Color = Cfg.Bag.GENERIC_COLOR
