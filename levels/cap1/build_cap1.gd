@@ -22,6 +22,9 @@ const SAND: int = Types.BlockId.SAND
 
 const LAST_X: int = Cfg.World.SIZE_X - 1
 const LAST_Z: int = Cfg.World.SIZE_Z - 1
+## The chapter ended here before the south strip. The main route is built only
+## north of it, so that its random trees and craters stay where they were.
+const CORE_LAST_Z: int = 127
 const GROUND: int = 20  ## flat ground height of Z0 to Z2
 const BORDER_TOP: int = 40
 const BASALT_TOP: int = 1
@@ -199,6 +202,27 @@ const GATE_TOP: int = 47
 ## The east border is a cliff between these z, with a railing.
 const LOOKOUT_Z: Vector2i = Vector2i(40, 88)
 
+# South strip: two optional detours
+const SOUTH_TREES: int = 45
+## From the north path of the forest to the practice pit.
+const PATH_PIT: Array[Vector2] = [Vector2(122, 92), Vector2(112, 126), Vector2(102, 147)]
+const PATH_PIT_HALF_WIDTH: float = 1.5
+const PATH_PIT_CLEARED: float = 3.0
+const PIT_CENTER: Vector2 = Vector2(102.0, 158.0)
+const PIT_R: float = 11.0
+const PIT_WALL_TOP: int = 22
+const PIT_DOOR_HALF_WIDTH: float = 2.5
+const PIT_VEIN: Vector2i = Vector2i(102, 165)
+## From the hangar to the first current of the glide challenge.
+const PATH_GLIDE: Array[Vector2] = [Vector2(160, 104), Vector2(150, 146)]
+## Block at the center of each current of the challenge; y is its vent.
+const GLIDE_VENTS: Array[Vector3i] = [
+	Vector3i(150, 19, 150), Vector3i(164, 27, 154), Vector3i(178, 30, 162)
+]
+const GLIDE_PILLAR_HALF: int = 2
+const GLIDE_GOAL: Vector3i = Vector3i(192, 33, 170)
+const GLIDE_GOAL_HALF: int = 3
+
 var _grid: VoxelGrid
 var _rng: Rng
 
@@ -233,6 +257,7 @@ func build(grid: VoxelGrid, rng: Rng) -> void:
 	_build_z2()
 	_build_z3()
 	_build_arena()
+	_build_south()
 	_build_borders()
 
 
@@ -396,7 +421,7 @@ func secret_cave(hole: Vector2i, floor_y: int, ground_y: int) -> void:
 
 
 func _build_z0() -> void:
-	heightmap(1, 1, Z0_LAST_X, LAST_Z - 1, _crater_height, GRASS)
+	heightmap(1, 1, Z0_LAST_X, CORE_LAST_Z - 1, _crater_height, GRASS)
 	for cell: Vector2i in _cells_in_ring(CRATER_CENTER, 0.0, CRATER_R_OUT):
 		var inner: bool = _cell_distance(cell, CRATER_CENTER) < CRATER_R_IN
 		_paint(cell, SAND if inner else DIRT)
@@ -414,13 +439,13 @@ func _build_z0() -> void:
 
 
 func _build_dash_ditch() -> void:
-	carve(Vector3i(50, 14, 1), Vector3i(57, 19, LAST_Z - 1))
+	carve(Vector3i(50, 14, 1), Vector3i(57, 19, CORE_LAST_Z - 1))
 	for z: int in DITCH_STAIRS_Z:
 		ramp(Vector3i(54, 14, z), z + 1, 5, -1, DIRT)
 
 
 func _build_barrier() -> void:
-	fill(Vector3i(62, 20, 1), Vector3i(66, 29, 126), RUIN)
+	fill(Vector3i(62, 20, 1), Vector3i(66, 29, CORE_LAST_Z - 1), RUIN)
 	# Wall jump shaft, open to the north, towards the landing of the ditch
 	fill(Vector3i(58, 20, 72), Vector3i(58, 29, 78), RUIN)
 	fill(Vector3i(58, 20, 78), Vector3i(61, 29, 78), RUIN)
@@ -433,9 +458,9 @@ func _build_z1() -> void:
 	var cells: int = ceili(Cfg.World.SIZE_X / NOISE_CELL) + 1
 	var noise: ValueNoise = ValueNoise.new(_rng, cells, cells)
 	var height: Callable = func(x: int, z: int) -> int: return _forest_height(noise, x, z)
-	heightmap(Z1_FIRST_X, 1, Z1_LAST_X, LAST_Z - 1, height, GRASS)
+	heightmap(Z1_FIRST_X, 1, Z1_LAST_X, CORE_LAST_Z - 1, height, GRASS)
 	_paint_grid_patches()
-	for z: int in range(1, LAST_Z):
+	for z: int in range(1, CORE_LAST_Z):
 		for x: int in range(Z1_FIRST_X, Z1_LAST_X + 1):
 			if _forest_path_distance(Vector2(x + 0.5, z + 0.5)) <= PATH_HALF_WIDTH:
 				_paint(Vector2i(x, z), DIRT)
@@ -481,7 +506,7 @@ func _build_forest_secrets() -> void:
 
 func _build_z2() -> void:
 	var flat: Callable = func(_x: int, _z: int) -> int: return GROUND
-	heightmap(Z2_FIRST_X, 1, Z2_LAST_X, LAST_Z - 1, flat, DIRT)
+	heightmap(Z2_FIRST_X, 1, Z2_LAST_X, CORE_LAST_Z - 1, flat, DIRT)
 	_mix_ruins_surface()
 	_dig_craters()
 	carve(Vector3i(144, 17, 47), Vector3i(176, 19, 49))
@@ -534,10 +559,10 @@ func _build_practice_crater() -> void:
 
 
 func _build_z3() -> void:
-	fill(Vector3i(ABYSS_FIRST_X, 0, 1), Vector3i(MESA_LAST_X, BASALT_TOP, LAST_Z - 1), BASALT)
+	fill(Vector3i(ABYSS_FIRST_X, 0, 1), Vector3i(MESA_LAST_X, BASALT_TOP, CORE_LAST_Z - 1), BASALT)
 	fill(
 		Vector3i(ABYSS_FIRST_X, ABYSS_FLOOR, 1),
-		Vector3i(MESA_LAST_X, ABYSS_FLOOR, LAST_Z - 1),
+		Vector3i(MESA_LAST_X, ABYSS_FLOOR, CORE_LAST_Z - 1),
 		SAND
 	)
 	for vent: Vector3i in WIND_PILLARS:
@@ -546,8 +571,8 @@ func _build_z3() -> void:
 		)
 		fill(vent - Vector3i(1, 0, 1), vent + Vector3i(1, 0, 1), VENT)
 	var mesa: Callable = func(_x: int, _z: int) -> int: return MESA_HEIGHT
-	heightmap(MESA_FIRST_X, 1, MESA_LAST_X, LAST_Z - 1, mesa, GRASS)
-	fill(Vector3i(MESA_FIRST_X, 3, 1), Vector3i(MESA_FIRST_X, 25, LAST_Z - 1), STONE)  # cliff
+	heightmap(MESA_FIRST_X, 1, MESA_LAST_X, CORE_LAST_Z - 1, mesa, GRASS)
+	fill(Vector3i(MESA_FIRST_X, 3, 1), Vector3i(MESA_FIRST_X, 25, CORE_LAST_Z - 1), STONE)  # cliff
 	_build_gorge()
 
 
@@ -571,6 +596,113 @@ func _build_gorge() -> void:
 	fill(Vector3i(BRIDGE_X.x, 25, 1), Vector3i(BRIDGE_X.y, 25, 3), RUIN)  # the other half
 	for x: int in [BRIDGE_X.x, middle, BRIDGE_X.y]:  # what fell
 		_grid.set_block(Vector3i(x, 3, _rng.range_int(5, 7)), RUIN)
+
+
+## Everything south of the old border: the ditch, the barrier, the canyon and the
+## gate go on, so that the main route cannot be walked around.
+func _build_south() -> void:
+	var z0: int = CORE_LAST_Z
+	var z1: int = LAST_Z - 1
+	heightmap(1, z0, Z0_LAST_X, z1, _crater_height, GRASS)
+	carve(Vector3i(50, 14, z0), Vector3i(57, 19, z1))
+	fill(Vector3i(62, 20, z0), Vector3i(66, 29, z1), RUIN)
+	var cells: int = ceili(Cfg.World.SIZE_X / NOISE_CELL) + 1
+	var noise: ValueNoise = ValueNoise.new(_rng, cells, cells)
+	var height: Callable = func(x: int, z: int) -> int: return _south_height(noise, x, z)
+	heightmap(Z1_FIRST_X, z0, Z1_LAST_X, z1, height, GRASS)
+	var flat: Callable = func(_x: int, _z: int) -> int: return GROUND
+	heightmap(Z2_FIRST_X, z0, Z2_LAST_X, z1, flat, DIRT)
+	for z: int in range(z0, LAST_Z):
+		for x: int in range(Z2_FIRST_X, Z2_LAST_X + 1):
+			if noise.at(x / NOISE_CELL, z / NOISE_CELL) > 0.2:
+				_grid.set_block(Vector3i(x, GROUND - 1, z), SAND)
+	fill(Vector3i(ABYSS_FIRST_X, 0, z0), Vector3i(MESA_LAST_X, BASALT_TOP, z1), BASALT)
+	fill(Vector3i(ABYSS_FIRST_X, ABYSS_FLOOR, z0), Vector3i(MESA_LAST_X, ABYSS_FLOOR, z1), SAND)
+	var mesa: Callable = func(_x: int, _z: int) -> int: return MESA_HEIGHT
+	heightmap(MESA_FIRST_X, z0, MESA_LAST_X, z1, mesa, GRASS)
+	fill(Vector3i(MESA_FIRST_X, 3, z0), Vector3i(MESA_FIRST_X, 25, z1), STONE)
+	fill(Vector3i(GATE_X, 3, z0), Vector3i(GATE_X, GATE_TOP, z1), BASALT)
+	_plant_south_trees()
+	_build_pit()
+	_build_glide_challenge()
+
+
+## Forest hills that also fade to flat ground around the detour and its path.
+func _south_height(noise: ValueNoise, x: int, z: int) -> int:
+	var at: Vector2 = Vector2(x + 0.5, z + 0.5)
+	var free: float = _path_distance(at, PATH_PIT) - PATH_PIT_CLEARED
+	free = minf(free, at.distance_to(PIT_CENTER) - PIT_R - 1.0)
+	var hills: float = clampf(free / FLAT_BLEND, 0.0, 1.0)
+	return GROUND + roundi((_forest_height(noise, x, z) - GROUND) * hills)
+
+
+func _plant_south_trees() -> void:
+	var trees: Array[Vector2i] = []
+	for _try: int in PLACE_TRIES:
+		if trees.size() == SOUTH_TREES:
+			break
+		var cell: Vector2i = Vector2i(
+			_rng.range_int(Z1_FIRST_X + 2, Z1_LAST_X - 2), _rng.range_int(CORE_LAST_Z, LAST_Z - 3)
+		)
+		var at: Vector2 = Vector2(cell) + Vector2.ONE * 0.5
+		if (
+			at.distance_to(PIT_CENTER) <= PIT_R + TREE_CLEARANCE
+			or _path_distance(at, PATH_PIT) <= PATH_PIT_CLEARED + TREE_CLEARANCE
+			or trees.any(
+				func(other: Vector2i) -> bool: return cell.distance_to(other) < TREE_MIN_DISTANCE
+			)
+		):
+			continue
+		trees.append(cell)
+	for cell: Vector2i in trees:
+		var trunk: int = _rng.range_int(TREE_TRUNK_MIN, TREE_TRUNK_MAX)
+		tree(cell.x, cell.y, trunk, 3 if _rng.next_float() < 0.5 else 5, LEAVES)
+
+
+## Detour of the forest: a walled ring to practise fighting.
+func _build_pit() -> void:
+	# A flat dirt corridor, cut through the trees that were already there
+	for z: int in range(int(PATH_PIT[0].y), int(PATH_PIT[-1].y) + 1):
+		for x: int in range(Z1_FIRST_X, Z1_LAST_X + 1):
+			var away: float = _path_distance(Vector2(x + 0.5, z + 0.5), PATH_PIT)
+			if away > PATH_PIT_CLEARED:
+				continue
+			var surface: int = DIRT if away <= PATH_PIT_HALF_WIDTH else GRASS
+			fill(Vector3i(x, GROUND - DIRT_DEPTH, z), Vector3i(x, GROUND - 2, z), DIRT)
+			_grid.set_block(Vector3i(x, GROUND - 1, z), surface)
+			carve(Vector3i(x, GROUND, z), Vector3i(x, BORDER_TOP, z))
+	for cell: Vector2i in _cells_in_ring(PIT_CENTER, 0.0, PIT_R + 1.0):
+		fill(
+			Vector3i(cell.x, GROUND - DIRT_DEPTH, cell.y),
+			Vector3i(cell.x, GROUND - 1, cell.y),
+			SAND
+		)
+		carve(Vector3i(cell.x, GROUND, cell.y), Vector3i(cell.x, BORDER_TOP, cell.y))
+	for cell: Vector2i in _cells_in_ring(PIT_CENTER, PIT_R - 0.5, PIT_R + 0.5):
+		var door: bool = (
+			cell.y < PIT_CENTER.y and absf(cell.x + 0.5 - PIT_CENTER.x) <= PIT_DOOR_HALF_WIDTH
+		)
+		if not door:
+			fill(Vector3i(cell.x, GROUND, cell.y), Vector3i(cell.x, PIT_WALL_TOP, cell.y), RUIN)
+	_crystal_vein(PIT_VEIN)
+
+
+## Detour of the ruins: currents on pillars, up to a high platform.
+func _build_glide_challenge() -> void:
+	for z: int in range(int(PATH_GLIDE[0].y), int(PATH_GLIDE[-1].y) + 1):
+		for x: int in range(Z2_FIRST_X, Z2_LAST_X + 1):
+			if _path_distance(Vector2(x + 0.5, z + 0.5), PATH_GLIDE) <= PATH_PIT_HALF_WIDTH:
+				_paint(Vector2i(x, z), STONE)
+	for i: int in GLIDE_VENTS.size():
+		var vent: Vector3i = GLIDE_VENTS[i]
+		if i > 0:
+			var half: Vector3i = Vector3i(GLIDE_PILLAR_HALF, 0, GLIDE_PILLAR_HALF)
+			fill(Vector3i(vent.x - half.x, GROUND, vent.z - half.z), vent + half, STONE)
+		fill(vent - Vector3i(1, 0, 1), vent + Vector3i(1, 0, 1), VENT)
+	var goal: Vector3i = GLIDE_GOAL
+	fill(Vector3i(goal.x - 1, GROUND, goal.z - 1), goal + Vector3i(1, -1, 1), STONE)
+	var edge: Vector3i = Vector3i(GLIDE_GOAL_HALF, 0, GLIDE_GOAL_HALF)
+	fill(goal - edge, goal + edge, RUIN)
 
 
 func _build_arena() -> void:
@@ -660,14 +792,14 @@ func _mix_ruins_surface() -> void:
 	var cells: int = ceili(Cfg.World.SIZE_X / NOISE_CELL) + 1
 	var noise: ValueNoise = ValueNoise.new(_rng, cells, cells)
 	var values: PackedFloat32Array = PackedFloat32Array()
-	for z: int in range(1, LAST_Z):
+	for z: int in range(1, CORE_LAST_Z):
 		for x: int in range(Z2_FIRST_X, Z2_LAST_X + 1):
 			values.append(noise.at(x / NOISE_CELL, z / NOISE_CELL))
 	var sorted: PackedFloat32Array = values.duplicate()
 	sorted.sort()
 	var limit: float = sorted[int(sorted.size() * DIRT_SHARE)]
 	var i: int = 0
-	for z: int in range(1, LAST_Z):
+	for z: int in range(1, CORE_LAST_Z):
 		for x: int in range(Z2_FIRST_X, Z2_LAST_X + 1):
 			if values[i] >= limit:
 				_grid.set_block(Vector3i(x, GROUND - 1, z), SAND)
@@ -681,7 +813,8 @@ func _paint_grid_patches() -> void:
 			return
 		var r: float = _rng.range_float(PATCH_R_MIN, PATCH_R_MAX)
 		var at: Vector2 = Vector2(
-			_rng.range_float(Z1_FIRST_X + r, Z1_LAST_X - r), _rng.range_float(1.0 + r, LAST_Z - r)
+			_rng.range_float(Z1_FIRST_X + r, Z1_LAST_X - r),
+			_rng.range_float(1.0 + r, CORE_LAST_Z - r)
 		)
 		if _forest_path_distance(at) <= PATH_HALF_WIDTH + r or _hits_forest_building(at, r):
 			continue
@@ -697,7 +830,7 @@ func _plant_trees() -> void:
 		if trees.size() == TREE_COUNT:
 			break
 		var cell: Vector2i = Vector2i(
-			_rng.range_int(Z1_FIRST_X + 2, Z1_LAST_X - 2), _rng.range_int(3, LAST_Z - 3)
+			_rng.range_int(Z1_FIRST_X + 2, Z1_LAST_X - 2), _rng.range_int(3, CORE_LAST_Z - 3)
 		)
 		if _can_plant(cell, trees):
 			trees.append(cell)
@@ -746,7 +879,7 @@ func _dig_craters() -> void:
 		var r: float = _rng.range_float(CRATER_MIN, CRATER_MAX)
 		var at: Vector2 = Vector2(
 			_rng.range_float(Z2_FIRST_X + r, Z2_LAST_X - r - 1.0),
-			_rng.range_float(2.0 + r, LAST_Z - r - 1.0)
+			_rng.range_float(2.0 + r, CORE_LAST_Z - r - 1.0)
 		)
 		if _can_dig(at, r, dug):
 			dug.append(Vector3(at.x, at.y, r))

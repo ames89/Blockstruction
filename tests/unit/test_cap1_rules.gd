@@ -12,7 +12,7 @@ var west: WalkMap  ## Z0 to Z2
 func before_all() -> void:
 	grid = BuildCap1.load_baked()
 	entities = Cap1Entities.from_grid(grid)
-	west = WalkMap.new(grid, Vector2i(1, 1), Vector2i(BuildCap1.Z2_LAST_X, 126))
+	west = WalkMap.new(grid, Vector2i(1, 1), Vector2i(BuildCap1.Z2_LAST_X, Cfg.World.SIZE_Z - 2))
 
 
 func _boxes(kind: String) -> Array[AABB]:
@@ -154,7 +154,7 @@ func test_g5_the_lookout_is_behind_the_arena() -> void:
 	var start: Vector3i = Vector3i(250, 26, 64)
 	var lookout: Vector3i = Vector3i(298, 26, 64)
 	var low: Vector2i = Vector2i(BuildCap1.MESA_FIRST_X, 1)
-	var high: Vector2i = Vector2i(BuildCap1.MESA_LAST_X, 126)
+	var high: Vector2i = Vector2i(BuildCap1.MESA_LAST_X, Cfg.World.SIZE_Z - 2)
 	var open: VoxelGrid = BuildCap1.load_baked()
 	assert_false(WalkMap.new(open, low, high).reachable_from(start).has(lookout), "door closed")
 	for cell: Vector3i in BuildCap1.arena_door(true):

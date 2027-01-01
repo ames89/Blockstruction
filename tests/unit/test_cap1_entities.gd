@@ -138,7 +138,16 @@ func test_loose_voxel_counts() -> void:
 		var zone: String = id.get_slice("_", 1)
 		counts[zone] = counts.get(zone, 0) + 1
 	var expected: Dictionary[String, int] = {
-		"z0": 25, "z1": 45, "z2": 40, "c1": 10, "c2": 10, "c3": 8, "c4": 10, "u3": 6
+		"z0": 25,
+		"z1": 45,
+		"z2": 40,
+		"c1": 10,
+		"c2": 10,
+		"c3": 8,
+		"c4": 10,
+		"u3": 6,
+		"pit": 14,
+		"goal": 6
 	}
 	assert_eq_deep(counts, expected)
 

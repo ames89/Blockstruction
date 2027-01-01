@@ -19,6 +19,7 @@ Cambia solo la fila de tu tarea.
 | T09a Nivel jugable | hecha (#13) | T05, T07, T08 | T09 se dividió en tres; ver `T09-historia-mapa.md`. |
 | T15 Una bolsa por material | hecha (claude/project-thread-vmys6c) | T09a | Va antes de T09b, que usa las reglas de la bolsa. |
 | T09b Historia: Eco, terminal y Brisa | hecha (claude/project-thread-vmys6c) | T09a, T15 | |
+| T28 Franja sur opcional | hecha (claude/project-thread-u4jdh8) | T09b | Pedido de Angel: foso de práctica y reto de planeo. |
 | T09c Coleccionables, huella y mapa | pendiente | T09b | |
 | T10 Jefe y final | pendiente | T09c, T25 | Parry y aturdimiento: ver `T10-jefe.md`. |
 | T11 Menús, sonido y exportar | pendiente | T04 | |

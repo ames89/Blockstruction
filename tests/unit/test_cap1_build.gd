@@ -5,6 +5,8 @@ const PATH_A: String = "user://test_cap1_a.voxels"
 const PATH_B: String = "user://test_cap1_b.voxels"
 const BAKE_LIMIT_MS: int = 20000
 
+const TREES_CUT_BY_PIT_PATH: int = 2  ## forest trees where the detour goes now
+
 var grid: VoxelGrid
 var build_ms: int = 0
 
@@ -62,7 +64,8 @@ func test_forest_has_every_tree() -> void:
 					and grid.get_block(Vector3i(x, y - 1, z)) != Types.BlockId.WOOD
 				):
 					trunks += 1
-	assert_eq(trunks, BuildCap1.TREE_COUNT + 8, "trees plus the two 2x2 twin trunks")
+	var expected: int = BuildCap1.TREE_COUNT + BuildCap1.SOUTH_TREES + 8 - TREES_CUT_BY_PIT_PATH
+	assert_eq(trunks, expected, "forest, south strip and the two 2x2 twin trunks")
 
 
 func test_forest_paths_are_flat_and_open() -> void:

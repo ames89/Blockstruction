@@ -26,6 +26,9 @@ const C1_CEILING: int = 11
 const C4_CEILING: int = 18
 const TRENCH_CEILING: int = 19
 const SMALL_RADIUS: float = 2.5
+## Wider than the turn of the large glider, so that one can circle up in it.
+const GLIDE_RADIUS: float = 4.0
+const LAST_INNER_Z: int = Cfg.World.SIZE_Z - 2  ## inside the south wall
 const PATH_VOXEL_SIDE: float = 1.0  ## own: keeps the voxels off the wall of Puesto 7
 
 var _grid: VoxelGrid
@@ -47,6 +50,7 @@ static func from_grid(grid: VoxelGrid) -> Array[Dictionary]:
 	maker._add_z2()
 	maker._add_z2_enemies()
 	maker._add_z3()
+	maker._add_south()
 	return maker._list
 
 
@@ -79,10 +83,10 @@ func _add_z0() -> void:
 	_secret_voxels("c1", Rect2i(18, 66, 6, 6), C1_CEILING, Vector2i(22, 67), 10)
 
 	_trigger_box("hint:H02", Vector3i(29, 13, 56), Vector3i(34, 18, 72))
-	_trigger_box("hint:H03", Vector3i(46, 14, 1), Vector3i(57, 25, 126))
+	_trigger_box("hint:H03", Vector3i(46, 14, 1), Vector3i(57, 25, LAST_INNER_Z))
 	_trigger_box("hint:H04", Vector3i(59, 20, 72), Vector3i(61, 29, 77))
-	_trigger_box("hint:H05", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
-	_trigger_box("radio:E02", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
+	_trigger_box("hint:H05", Vector3i(58, 30, 1), Vector3i(66, 63, LAST_INNER_Z))
+	_trigger_box("radio:E02", Vector3i(58, 30, 1), Vector3i(66, 63, LAST_INNER_Z))
 
 
 func _add_z1() -> void:
@@ -175,7 +179,7 @@ func _add_z2_enemies() -> void:
 
 func _add_z3() -> void:
 	# CP5 counts anywhere on the west side of the mesa, wherever the glide ends.
-	var landing: AABB = _box(Vector3i(244, 26, 1), Vector3i(256, 63, 126))
+	var landing: AABB = _box(Vector3i(244, 26, 1), Vector3i(256, 63, LAST_INNER_Z))
 	_checkpoint("CP5", Vector3(250, 26, 64), 25, landing)
 	_bird("A4", Vector3(228, 40, 64), "bird_a4")
 	var tops: Array[int] = [36, 40, 40]
@@ -198,12 +202,34 @@ func _add_z3() -> void:
 	_list.append({"kind": "overlook", "id": "OVERLOOK", "pos": Vector3(298, 26, 64)})
 	_trigger_zone("story:bird_a4", 216, BuildCap1.ABYSS_LAST_X)
 	_trigger_ball("radio:E15", BuildCap1.ARENA_CENTER, BuildCap1.ARENA_RING_R)
-	_kill_volume(Vector3i(209, 0, 1), Vector3i(243, 6, 126))
+	_kill_volume(Vector3i(209, 0, 1), Vector3i(243, 6, LAST_INNER_Z))
 	_kill_volume(Vector3i(244, 0, 1), Vector3i(275, 6, 22))  # under the broken bridge
 	_kill_volume(Vector3i(261, 0, 49), Vector3i(290, 19, 78))  # under the arena ring
 	# Invisible wall over the railing of the lookout
-	var edge: AABB = _box(Vector3i(303, 27, 1), Vector3i(303, 63, 126))
+	var edge: AABB = _box(Vector3i(303, 27, 1), Vector3i(303, 63, LAST_INNER_Z))
 	_list.append({"kind": "barrier", "id": "EAST_EDGE", "box": edge})
+
+
+## The two optional detours of the south strip.
+func _add_south() -> void:
+	var pit: Vector2 = BuildCap1.PIT_CENTER
+	_enemy("S8", "soldier", pit + Vector2(-5, 0))
+	_enemy("S9", "soldier", pit + Vector2(5, 0))
+	_enemy("J4", "hopper", pit + Vector2(0, 5))
+	_voxel_ring("pit", pit, 7.0, 8)
+	for i: int in 6:
+		_voxel("pit", Vector3(99.5 + i, 20.5, 162.5), "crystal")
+
+	var goal: Vector3i = BuildCap1.GLIDE_GOAL
+	for x: int in [-2, 0, 2]:
+		for z: int in [-2, 2]:
+			_voxel("goal", Vector3(goal) + Vector3(x + 0.5, 1.5, z + 0.5), "crystal")
+	var tops: Array[int] = [36, 40, 43]
+	for i: int in BuildCap1.GLIDE_VENTS.size():
+		var vent: Vector3i = BuildCap1.GLIDE_VENTS[i]
+		_updraft(
+			"U%d" % (11 + i), Vector3(vent.x + 0.5, vent.y + 1, vent.z + 0.5), tops[i], GLIDE_RADIUS
+		)
 
 
 # --- One entity ---
