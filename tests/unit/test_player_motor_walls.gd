@@ -86,3 +86,13 @@ func test_dead_does_not_move() -> void:
 	input.move = Vector2(1.0, 0.0)
 	_run(0.5)
 	assert_eq(position, Vector3.ZERO)
+
+
+func test_slick_wall_gives_no_wall_jump_or_slide() -> void:
+	_run(0.2)
+	contacts.wall_slick = true
+	_wall_jump(Vector3.RIGHT)
+	assert_does_not_have(events, PlayerMotor.Event.WALL_JUMPED)
+	contacts.wall_normal = Vector3.RIGHT
+	_run(1.0)
+	assert_eq(motor.state, PlayerMotor.State.AIR)

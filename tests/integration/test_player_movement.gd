@@ -165,3 +165,27 @@ func test_the_face_rolls_with_the_ball() -> void:
 	await wait_physics_frames(10)
 	InputRouter.clear_override()
 	assert_false(face.global_basis.is_equal_approx(before))
+
+
+## Pushes into a voxel wall while falling and returns the motor state.
+func _fall_against(block: int) -> PlayerMotor.State:
+	var world: VoxelWorld = preload("res://src/world/voxel_world.tscn").instantiate() as VoxelWorld
+	add_child_autofree(world)
+	for y: int in range(0, 12):
+		for z: int in range(0, 3):
+			world.grid.set_block(Vector3i(3, y, z), block)
+	world.build_all()
+	player = PLAYER_SCENE.instantiate()
+	player.position = Vector3(2.4, 9.0, 1.5)
+	add_child_autofree(player)
+	input.move = Vector2(1.0, 0.0)
+	await wait_physics_frames(30)
+	return player.motor.state
+
+
+func test_stone_wall_can_be_grabbed() -> void:
+	assert_eq(await _fall_against(Types.BlockId.STONE), PlayerMotor.State.WALL_SLIDE)
+
+
+func test_basalt_wall_cannot_be_grabbed() -> void:
+	assert_eq(await _fall_against(Types.BlockId.BASALT), PlayerMotor.State.AIR)

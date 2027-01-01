@@ -16,6 +16,7 @@ class Contacts:
 	var on_floor: bool = false
 	var floor_normal: Vector3 = Vector3.UP
 	var wall_normal: Vector3 = Vector3.ZERO  ## zero when touching no wall
+	var wall_slick: bool = false  ## level limit: no grab, no wall jump
 	var on_ceiling: bool = false
 	## Falling onto a floor that the jump buffer will still reach: the press is an
 	## early jump, not a request to open the wings.
@@ -240,11 +241,12 @@ func _read_contacts(contacts: Contacts, result: Result) -> void:
 	if contacts.on_ceiling and velocity.y > 0.0:
 		velocity.y = 0.0
 	if contacts.wall_normal != Vector3.ZERO:
-		_wall_normal = contacts.wall_normal
-		_time_since_wall = 0.0
-		var into: float = velocity.dot(_wall_normal)
+		var into: float = velocity.dot(contacts.wall_normal)
 		if into < 0.0 and state != State.GLIDE:
-			velocity -= _wall_normal * into
+			velocity -= contacts.wall_normal * into
+		if not contacts.wall_slick:
+			_wall_normal = contacts.wall_normal
+			_time_since_wall = 0.0
 	if not _is_grounded(contacts):
 		return
 	if state != State.GROUND and state != State.DASH and velocity.y < 0.0:
@@ -451,12 +453,15 @@ func _step_glide(
 
 
 ## Head-on ends in the air; sideways grabs the wall, ready for a wall jump.
+## A slick wall cannot be grabbed: sideways the glide just goes on.
 func _glide_hits_wall(contacts: Contacts, result: Result) -> bool:
 	var wall: Vector3 = contacts.wall_normal
 	if wall == Vector3.ZERO:
 		return false
 	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	var head_on: bool = -flat.normalized().dot(wall) > Cfg.Glider.HEAD_ON_NORMAL
+	if contacts.wall_slick and not head_on:
+		return false
 	velocity -= wall * minf(velocity.dot(wall), 0.0)
 	if head_on:
 		_end_glide(PlayerGlider.EndReason.WALL, result)

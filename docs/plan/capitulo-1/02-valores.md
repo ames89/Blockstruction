@@ -78,6 +78,8 @@ Grados se guardan en radianes con `deg_to_rad()`.
 | `HURT_KNOCKBACK_V` | 4 | m/s |
 | `HURT_LOCK_TIME` | 0.25 | s sin control de movimiento tras recibir un golpe |
 
+El basalto (pared negra de los límites) y las barreras invisibles no permiten wall jump ni deslizarse.
+
 Alturas esperadas (las prueba T02): salto soltado en el primer paso ≈ 1.4 m,
 salto sin efecto de mantener ≈ 1.63 m (prototipo 1), salto mantenido completo
 ≈ 1.85 m (+15 %). Dash ≈ 3.4 m. Salto de pared sube ≈ 2.2 m y se separa ≈ 4 m de
