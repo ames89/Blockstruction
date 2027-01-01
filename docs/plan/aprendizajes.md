@@ -106,11 +106,9 @@ detalle antiguo está en el historial de git.
 
 ## Para tareas pendientes
 
-- T09b/c, T10: `Cap1Level._add_entity` ignora `terminal`, `beacon`, `brisa`,
-  `chapa`, `overlook`, `boss_arena`. No hay trigger para H01, H11, H12, E01,
-  E05, E06, E08, E12, E16, E17. `ambush_done` puede salir diferido. Escucha
-  `story` `fragment:F1` para EF1/EF2. MAPA y USAR van en `HelpTexts`
-  (`TouchControls.set_usable`). Usa `ModalScreen`.
+- T09c, T10: `Cap1Level._add_entity` ignora `beacon`, `chapa`, `overlook`,
+  `boss_arena`. Escucha `story` `fragment:F1` para EF1/EF2. MAPA y USAR van en
+  `HelpTexts` (`TouchControls.set_usable`). Usa `ModalScreen`.
 - T10: CP5 usa `area`; crea un `BarrierBody` por `barrier`.
   `BuildCap1.arena_door` y `arena_steps` dan las celdas. El final exige
   `flags.boss_defeated`.
