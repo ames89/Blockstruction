@@ -489,7 +489,7 @@ Valores de partida, para probar.
 | Constante (`Cfg.Parry`) | Valor | Nota |
 |---|---|---|
 | `PARRY_WINDOW` | 0.2 s | antes del impacto, con arma |
-| `PARRY_WHIFF_LOCK` | 0.5 s | tras una pulsación sin parry |
+| `PARRY_WHIFF_LOCK` | 0.5 s | tras pulsar antes de tiempo con un aviso activo |
 | `DASH_PARRY_WINDOW` | 0.08 s | inicio del dash |
 | `STAGGER_MAX` / `STAGGER_MAX_ELITE` / `STAGGER_MAX_BOSS` | 100 / 150 / 250 | |
 | `STAGGER_SWORD_PARRY` / `STAGGER_STAFF_PARRY` / `STAGGER_DASH_PARRY` / `STAGGER_HIT` | 60 / 50 / 25 / 10 | lo que llena cada cosa |

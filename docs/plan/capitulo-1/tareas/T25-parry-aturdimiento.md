@@ -12,8 +12,9 @@ de aturdimiento. Llena, el enemigo queda vendido.
 - **Con arma:** el mismo botón de golpear, pulsado hasta `PARRY_WINDOW` antes de
   que llegue el golpe. Sin botón nuevo. Hoy el bastón; la espada (T13) usa lo
   mismo con su propio valor.
-- **Fallar:** una pulsación que no hizo parry bloquea el siguiente parry
-  `PARRY_WHIFF_LOCK`, para que aporrear el botón no sirva. El golpe sale igual.
+- **Fallar:** pulsar antes de tiempo, con un aviso de ataque ya activo a tu
+  alcance, bloquea el parry `PARRY_WHIFF_LOCK`, para que aporrear no sirva. Los
+  golpes normales, sin aviso, no bloquean nada. El golpe sale igual.
 - **Con dash:** el ataque tiene que chocar en los primeros `DASH_PARRY_WINDOW`
   del dash. Después, el dash solo esquiva, como hoy.
 - Un parry no quita vida, no gasta voxels ni desgasta el arma. Corta el ataque.
@@ -21,7 +22,9 @@ de aturdimiento. Llena, el enemigo queda vendido.
   empieza antes de que abra la ventana.
 - Bloqueables: golpe y caída del Soldado, salto del Saltarín, contacto del
   Gusano y del Ladrón (no roba), picada del Ave, balas de Torreta.
-- Las balas: el bastón las destruye como hoy; la espada las devuelve (T13).
+- Las balas: el bastón las destruye como hoy; la espada las devuelve (T13). El
+  parry a una bala no llena la barra de quien la disparó; la bala devuelta sí,
+  al pegarle.
 - **Barra:** encima del enemigo, visible solo si tiene algo. La llenan parry y
   golpes; baja sola. Llena: aturdido `STAGGER_TIME`, daño × `STAGGER_DAMAGE_MULT`.
   Al terminar vuelve a 0.

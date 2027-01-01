@@ -12,6 +12,8 @@ hasta nivel 3: más daño, ventana de parry más amplia o menos desgaste.
 - Morir devuelve al punto de control. Niveles, voxels raros ganados y armas
   desbloqueadas no se pierden (se guardan).
 - Los voxels raros no son vida ni munición: van aparte de la bolsa.
+- Se guardan al recogerlos, sin esperar a un punto de control, junto con la
+  marca del élite muerto. Así morir no los pierde ni los duplica.
 - El jefe también suelta, para capítulos siguientes.
 
 ## Pasos
