@@ -62,6 +62,8 @@ func _refresh() -> void:
 
 ## The block the player is in, as the map plan counts them.
 func _refresh_coords() -> void:
+	if not Cfg.Hud.SHOW_COORDS:
+		return
 	var player: PlayerBody = get_tree().get_first_node_in_group(PlayerBody.GROUP) as PlayerBody
 	if player == null:
 		_coords_label.text = ""
