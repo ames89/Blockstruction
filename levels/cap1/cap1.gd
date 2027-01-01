@@ -244,6 +244,11 @@ func _add_radio_spot(line: String, ground: Vector3) -> void:
 func _on_radio_used(spot: RadioSpot) -> void:
 	_radio.say(spot.line_id)
 	_radio_spots.erase(spot.line_id)
+	var pending: Array = Game.flags.get(RADIO_PENDING, [])
+	if pending.has(spot.line_id):
+		pending = pending.duplicate()
+		pending.erase(spot.line_id)
+		Game.set_flag(RADIO_PENDING, pending)
 	spot.consume()
 
 

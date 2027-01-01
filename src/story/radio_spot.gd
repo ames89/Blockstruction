@@ -43,7 +43,12 @@ func _process(delta: float) -> void:
 	_icon.position.y = sin(_time * Cfg.Story.BOB_SPEED) * Cfg.Story.BOB
 	_icon.rotation.y = _time * Cfg.Story.RADIO_SPOT_SPIN
 	var player: PlayerBody = get_tree().get_first_node_in_group(PlayerBody.GROUP) as PlayerBody
-	_label.visible = player != null and Usable.nearest(get_tree(), player.global_position) == self
+	# The distance first: nearest() walks every usable.
+	_label.visible = (
+		player != null
+		and global_position.distance_to(player.global_position) <= radius
+		and Usable.nearest(get_tree(), player.global_position) == self
+	)
 	if _label.visible:
 		_label.text = prompt.get(InputRouter.current_device(), "")
 
