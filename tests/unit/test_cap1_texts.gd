@@ -3,6 +3,9 @@ extends GutTest
 
 func test_every_id_of_the_level_triggers_has_a_text() -> void:
 	for entity: Dictionary in Cap1Entities.all():
+		if entity["kind"] == "radio":
+			var line: String = entity["line"]
+			assert_true(Cap1Texts.RADIO.has(line), line)
 		if entity["kind"] != "trigger":
 			continue
 		var event: String = entity["event"]

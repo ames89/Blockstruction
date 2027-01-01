@@ -773,6 +773,8 @@ Los números de la tabla "Calidad gráfica" de `01-arquitectura.md`.
 | `TYPE_SPEED` | 40 | caracteres por segundo (radio y terminal) |
 | `READ_TIME_PER_CHAR` | 0.07 | s mínimos de lectura por letra (radio, burbujas, pistas) |
 | `RADIO_HOLD` | 2.5 | s mínimos que queda una página ya escrita |
+| `RADIO_SPOT_RADIUS` / `RADIO_SPOT_HEIGHT` | 2.5 / 1.2 | m; alcance y altura del icono de radio |
+| `RADIO_SPOT_SIZE` / `RADIO_SPOT_SPIN` | 0.45 m / 1.5 rad/s | icono de radio |
 | `PAGE_CHARS` | 80 | letras por página; lo más largo se parte |
 | `HINT_TIME` / `HINT_MIN_TIME` | 6 / 1.5 | s; hacer la acción no quita la pista antes del mínimo |
 | `INTRO_DELAY` | 2 | s antes de E01 |

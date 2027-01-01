@@ -11,6 +11,7 @@ extends RefCounted
 ## - updraft: id, base, radius, height, requires_flag
 ## - terminal, beacon, brisa, overlook, chapa: id, pos
 ## - trigger: id, event, box (AABB) or center + r
+## - radio: id, line, pos (the icon), event (only shows when the story says it)
 ## - kill_volume: box
 ## - barrier: id, box (invisible wall)
 ## - boss_arena: center, radius
@@ -47,6 +48,7 @@ static func from_grid(grid: VoxelGrid) -> Array[Dictionary]:
 	maker._add_z2()
 	maker._add_z2_enemies()
 	maker._add_z3()
+	maker._add_radio()
 	return maker._list
 
 
@@ -82,7 +84,6 @@ func _add_z0() -> void:
 	_trigger_box("hint:H03", Vector3i(46, 14, 1), Vector3i(57, 25, 126))
 	_trigger_box("hint:H04", Vector3i(59, 20, 72), Vector3i(61, 29, 77))
 	_trigger_box("hint:H05", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
-	_trigger_box("radio:E02", Vector3i(58, 30, 1), Vector3i(66, 63, 126))
 
 
 func _add_z1() -> void:
@@ -106,10 +107,7 @@ func _add_z1() -> void:
 		for z: int in [94, 97]:
 			_voxel("c3", Vector3(x + 0.5, 35.5, z + 0.5))
 
-	_trigger_zone("radio:E03", 68, BuildCap1.Z1_LAST_X)
-	_trigger_ball("radio:E04", Vector3(87.5, 20.5, 35.5), 18.0)
 	_trigger_ball("hint:H06", Vector3(87.5, 20.5, 35.5), 4.0)
-	_trigger_ball("radio:E07", Vector3(116, 20.5, 64), 6.0)
 	_trigger_ball("hint:H13", Vector3(113, 34.5, 52), 4.0)
 	_trigger_ball("hint:H13", Vector3(107, 20.5, 52.5), 3.0, "door")
 	_trigger_box("story:ambush", Vector3i(118, 18, 84), Vector3i(126, 32, 92))
@@ -154,10 +152,6 @@ func _add_z2() -> void:
 	_updraft("U2", Vector3(163.5, 20, 28.5), 42)
 	_updraft("U3", Vector3(196.5, 20, 40.5), 36)
 
-	_trigger_zone("radio:E10", BuildCap1.Z2_FIRST_X, BuildCap1.Z2_LAST_X)
-	_trigger_ball("radio:E11", Vector3(174, 20.5, 92), 20.0)
-	_trigger_ball("radio:E14", Vector3(198, 20.5, 64), Cfg.Checkpoint.RADIUS)
-
 
 func _add_z2_enemies() -> void:
 	_enemy("S6", "soldier", Vector2(148, 64), {"to": Vector2(160, 64)})
@@ -197,7 +191,6 @@ func _add_z3() -> void:
 	)
 	_list.append({"kind": "overlook", "id": "OVERLOOK", "pos": Vector3(298, 26, 64)})
 	_trigger_zone("story:bird_a4", 216, BuildCap1.ABYSS_LAST_X)
-	_trigger_ball("radio:E15", BuildCap1.ARENA_CENTER, BuildCap1.ARENA_RING_R)
 	_kill_volume(Vector3i(209, 0, 1), Vector3i(243, 6, 126))
 	_kill_volume(Vector3i(244, 0, 1), Vector3i(275, 6, 22))  # under the broken bridge
 	_kill_volume(Vector3i(261, 0, 49), Vector3i(290, 19, 78))  # under the arena ring
@@ -206,7 +199,34 @@ func _add_z3() -> void:
 	_list.append({"kind": "barrier", "id": "EAST_EDGE", "box": edge})
 
 
+## Radio icons. The ones of a place are there from the start; the ones with
+## `event` appear when EventBus.radio says their line.
+func _add_radio() -> void:
+	_radio("E02", Vector2(62.5, 74.5))
+	_radio("E03", Vector2(70.5, 64.5))
+	_radio("E04", Vector2(86.5, 55.5))
+	_radio("E07", Vector2(116.5, 64.5))
+	_radio("E10", Vector2(142.5, 64.5))
+	_radio("E11", Vector2(160.5, 92.5))
+	_radio("E14", Vector2(201.5, 64.5))
+	_radio("E15", Vector2(260.5, 64.5))
+	_radio("E01", Vector2(26.5, 64.5), true)
+	_radio("E05", Vector2(87.5, 39.5), true)
+	_radio("E08", Vector2(121.5, 88.5), true)
+	_radio("E12a", Vector2(170.5, 92.5), true, HANGAR_CEILING)
+	_radio("E12b", Vector2(170.5, 92.5), true, HANGAR_CEILING)
+
+
 # --- One entity ---
+
+
+func _radio(
+	line: String, at: Vector2, event: bool = false, from_y: int = Cfg.World.SIZE_Y - 1
+) -> void:
+	var pos: Vector3 = Vector3(at.x, _ground(at, from_y), at.y)
+	_list.append(
+		{"kind": "radio", "id": "radio_%s" % line, "line": line, "pos": pos, "event": event}
+	)
 
 
 ## `area` is where it activates; empty means the usual radius around it.
