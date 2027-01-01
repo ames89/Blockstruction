@@ -34,6 +34,12 @@ núcleos de cristal que brillan; solo se le hace daño en los núcleos.
 - Si mueres: reapareces en CP5 y el jefe vuelve a la fase 1 con todos sus núcleos.
   El anillo de arena se reconstruye.
 
+## Parry y aturdimiento (T25)
+
+Las balas se bloquean (destello blanco). El golpe sísmico y la onda no (rojo).
+El jefe se aturde con 5 parry de bastón; aturdido, baja y expone el núcleo que
+toca en esa fase.
+
 ## Pasos
 
 1. `src/boss/collector.tscn` + `collector_brain.gd` (pura) con la máquina de
