@@ -697,6 +697,7 @@ class Story:
 
 
 class Hud:
+	const MOBILE_SCALE: float = 1.6  ## top-left texts on phones
 	const NOISE_BAR_SIZE: float = 12.0
 	const NOISE_BAR_GAP: float = 4.0
 	const NOISE_LINE_WIDTH: float = 1.5
