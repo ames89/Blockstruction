@@ -100,9 +100,10 @@ func _say(line: String, more: bool) -> void:
 	var pages: Array[String] = Reading.pages(line)
 	for i: int in pages.size():
 		_bubble.text = pages[i]
-		if more or i < pages.size() - 1:
+		var held: bool = Platform.holds_dialogs()
+		if held or more or i < pages.size() - 1:
 			_bubble.text += "\n" + NextPrompt.text()
-		_left = Reading.read_time(pages[i], Cfg.Story.BUBBLE_TIME)
+		_left = INF if held else Reading.read_time(pages[i], Cfg.Story.BUBBLE_TIME)
 		await page_done
 	_bubble.text = ""
 

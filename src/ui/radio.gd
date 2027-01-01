@@ -2,6 +2,7 @@ class_name RadioPanel
 extends CanvasLayer
 ## Eco's subtitles: queued, typed letter by letter, each line once per run.
 ## Long lines come in pages; "next" skips ahead.
+## Where dialogs are held, only "next" turns the page.
 
 const PLAYED: String = "radio_played"
 
@@ -77,10 +78,11 @@ func _process(delta: float) -> void:
 		_start(next)
 	_time += delta
 	_label.visible_characters = mini(_label.text.length(), int(_time * Cfg.Story.TYPE_SPEED))
-	_next.visible = not _pages.is_empty() or not _queue.is_empty()
+	var held: bool = Platform.holds_dialogs()
+	_next.visible = held or not _pages.is_empty() or not _queue.is_empty()
 	_next.text = NextPrompt.text()
 	_place()
-	if _time >= _typing_time() + Reading.read_time(_label.text, Cfg.Story.RADIO_HOLD):
+	if not held and _time >= _typing_time() + Reading.read_time(_label.text, Cfg.Story.RADIO_HOLD):
 		_turn_page()
 
 

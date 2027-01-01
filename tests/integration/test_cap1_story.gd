@@ -27,6 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Debug.set_arg("hold-dialogs", "")
 	EventBus.radio.disconnect(_on_radio)
 	EventBus.hint.disconnect(_on_hint)
 	get_tree().paused = false
@@ -36,6 +37,17 @@ func after_each() -> void:
 	Game.reset()
 	Debug.set_arg("nosave", _saved_nosave)
 	Debug.set_arg("cp", _saved_cp)
+
+
+func test_held_dialogs_wait_for_a_press() -> void:
+	Debug.set_arg("hold-dialogs", "1")
+	var level: Cap1Level = _level()
+	var radio: RadioPanel = level.get_node("Radio") as RadioPanel
+	EventBus.radio.emit("E08")
+	await _seconds(Reading.read_time(Cap1Texts.RADIO["E08"], Cfg.Story.RADIO_HOLD) + 2.0)
+	assert_eq(radio.current(), "E08")
+	radio.advance()
+	assert_ne(radio.current(), "E08")
 
 
 func _talk_time(lines: Array[String]) -> float:

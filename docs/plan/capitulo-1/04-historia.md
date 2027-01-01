@@ -17,7 +17,8 @@ líneas suyas escritas; no las inventes.
 
 Los diálogos largos salen en páginas. Si queda más por leer, aparece
 **Siguiente » (Enter)**, **(RB)** con gamepad o **(toca)** en táctil. También
-avanzan solos, con un mínimo de lectura por letra.
+avanzan solos, con un mínimo de lectura por letra. En Android web, la radio y las
+burbujas no avanzan solas: esperan a que las toques.
 
 Eco habla por radio. Se ve como un subtítulo abajo a la izquierda con un ícono de
 onda, letra por letra a 40 caracteres por segundo. Cada línea queda 2.5 s después
