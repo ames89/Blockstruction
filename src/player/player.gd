@@ -456,13 +456,33 @@ func _gather_contacts() -> void:
 	_contacts.floor_normal = get_floor_normal() if is_on_floor() else Vector3.UP
 	_contacts.on_ceiling = is_on_ceiling()
 	_contacts.wall_normal = Vector3.ZERO
+	_contacts.wall_slick = false
+	var world: VoxelWorld = _voxel_world()
 	for i: int in get_slide_collision_count():
 		var collision: KinematicCollision3D = get_slide_collision(i)
 		for j: int in collision.get_collision_count():
 			var normal: Vector3 = collision.get_normal(j)
 			var flat: Vector3 = Vector3(normal.x, 0.0, normal.z)
-			if flat.length() >= Cfg.Player.WALL_MIN_NORMAL_H:
-				_contacts.wall_normal = flat.normalized()
+			if flat.length() < Cfg.Player.WALL_MIN_NORMAL_H:
+				continue
+			var slick: bool = _is_slick(world, collision, j)
+			# A wall that can be grabbed wins over a slick one, as in a corner.
+			if slick and _contacts.wall_normal != Vector3.ZERO and not _contacts.wall_slick:
+				continue
+			_contacts.wall_normal = flat.normalized()
+			_contacts.wall_slick = slick
+
+
+## The limits of a level (basalt and invisible barriers) give no wall jump.
+func _is_slick(world: VoxelWorld, collision: KinematicCollision3D, index: int) -> bool:
+	if collision.get_collider(index) is BarrierBody:
+		return true
+	if world == null:
+		return false
+	# Half a block into the wall, to land inside the cell that was hit.
+	var inside: Vector3 = collision.get_position(index) - collision.get_normal(index) * 0.5
+	var cell: Vector3i = Vector3i(world.to_local(inside).floor())
+	return world.grid.get_block(cell) == Types.BlockId.BASALT
 
 
 ## Whether the fall reaches a floor before a jump pressed now leaves the buffer.
