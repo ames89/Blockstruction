@@ -678,6 +678,8 @@ conserva.
 | `PIE_BACK_COLOR` | azul oscuro `(0.08, 0.1, 0.16)`, alpha 0.65 |
 | `SEED_OFFSET` | 400 (semilla del temblor = `World.SEED` + 400) |
 
+`Hud.SHOW_COORDS` = `true`: muestra `X Y Z` (bloque del jugador) arriba a la izquierda. Ayuda de desarrollo; apagar antes de publicar.
+
 ## MAP
 
 | Constante | Valor |

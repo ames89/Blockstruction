@@ -718,6 +718,8 @@ class Hud:
 	const PIE_SEGMENTS: int = 48
 	const PIE_BACK_COLOR: Color = Color(0.08, 0.1, 0.16, 0.65)
 	const SEED_OFFSET: int = 400
+	## Developer aid: player position on screen. Turn off before release.
+	const SHOW_COORDS: bool = true
 
 
 class Map:

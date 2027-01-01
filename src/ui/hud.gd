@@ -11,10 +11,12 @@ var _rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Hud.SEED_OFFSET)
 @onready var _count_label: Label = $Container/MainRow/CountLabel
 @onready var _extra_label: Label = $Container/ExtraLabel
 @onready var _staff_label: Label = $Container/StaffMessage
+@onready var _coords_label: Label = $Container/CoordsLabel
 
 
 func _ready() -> void:
 	_base_pos = _panel.position
+	_coords_label.visible = Cfg.Hud.SHOW_COORDS
 	EventBus.hurt.connect(_on_hurt)
 	_refresh()
 
@@ -52,9 +54,20 @@ func _refresh() -> void:
 		extras.append("Brisa: %d" % Game.bag.brisa)
 	_extra_label.visible = not extras.is_empty()
 	_extra_label.text = "  ".join(extras)
+	_refresh_coords()
 	_staff_label.visible = _staff_locked_time() > 0.0
 	if _staff_label.visible:
 		_staff_label.text = "Faltan %d" % maxi(Cfg.Staff.ARM_COST - Game.bag.total(), 0)
+
+
+## The block the player is in, as the map plan counts them.
+func _refresh_coords() -> void:
+	var player: PlayerBody = get_tree().get_first_node_in_group(PlayerBody.GROUP) as PlayerBody
+	if player == null:
+		_coords_label.text = ""
+		return
+	var at: Vector3i = Vector3i(player.global_position.floor())
+	_coords_label.text = "X %d  Y %d  Z %d" % [at.x, at.y, at.z]
 
 
 func _staff_locked_time() -> float:
