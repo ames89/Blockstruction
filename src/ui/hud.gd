@@ -15,6 +15,8 @@ var _rng: Rng = Rng.new(Cfg.World.SEED + Cfg.Hud.SEED_OFFSET)
 
 
 func _ready() -> void:
+	if Platform.is_mobile():
+		_panel.scale = Vector2.ONE * Cfg.Hud.MOBILE_SCALE
 	_base_pos = _panel.position
 	_coords_label.visible = Cfg.Hud.SHOW_COORDS
 	EventBus.hurt.connect(_on_hurt)
