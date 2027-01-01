@@ -1,6 +1,6 @@
 # T27 — Tipos de arma en zonas opcionales
 
-**Depende de:** T13, T25, T26. **Bloqueada:** faltan los lugares.
+**Depende de:** T13, T25, T26. **Bloqueada:** empieza con el capítulo 2.
 
 ## Objetivo
 
@@ -15,6 +15,18 @@ rasgo): ninguna gana en todo. Pistola, escopeta y bazuca no cambian.
 | Mandoble | 4 | 1 | 3 | 2 |
 | Lanza (estocada estrecha) | 2 | 3 | 4 | 1 |
 | Martillo | 3 | 1 | 2 | 4 |
+
+## Reparto por capítulo
+
+Las de más alcance llegan después, para que el inicio no sea muy fácil. El
+lugar exacto se decide al planear cada capítulo.
+
+| Capítulo | Armas nuevas |
+|---|---|
+| 1 | Espada corta (T13 y T19) |
+| 2 | Martillo y katana |
+| 3 | Espada larga y mandoble |
+| 4 | Lanza |
 
 ## Pasos
 

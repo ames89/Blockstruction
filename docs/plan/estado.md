@@ -36,4 +36,4 @@ Cambia solo la fila de tu tarea.
 | T24 Pausa e instrucciones | hecha (claude/project-thread-l1i9mt) | T03 | Pedido de Angel. Adelanta parte de T11. |
 | T25 Parry y barra de aturdimiento | pendiente | T07, T17 | Pedido de Angel. Antes de T10. |
 | T26 Mejoras de armas | pendiente | T13, T19, T25 | Pedido de Angel. Antes de T12. |
-| T27 Armas mejores en zonas opcionales | bloqueada (falta decidir lugares con Angel) | T13, T25, T26 | Pedido de Angel. |
+| T27 Armas mejores en zonas opcionales | bloqueada (empieza con el capítulo 2) | T13, T25, T26 | Pedido de Angel. |
