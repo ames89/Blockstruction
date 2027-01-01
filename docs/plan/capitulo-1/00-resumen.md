@@ -64,10 +64,12 @@ Eso ya no aplica: **manda este plan**.
 | [T15](tareas/T15-bolsa-por-material.md) | Una bolsa por material: genéricos y cristal | T09a |
 | [T09b](tareas/T09b-historia.md) | Historia: Eco, pistas, terminal y Brisa | T09a, T15 |
 | [T09c](tareas/T09c-coleccionables-mapa.md) | Fragmentos, chapas, inventario, huella, mapa y baliza | T09b |
-| [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c |
+| [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c, T25 |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
 | [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
 | [T19](tareas/T19-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
+| [T25](tareas/T25-parry-aturdimiento.md) | Parry y barra de aturdimiento | T07, T17 |
+| [T26](tareas/T26-mejoras-armas.md) | Mejoras de armas con voxels raros | T13, T19, T25 |
 | T16 | Saltarín y gusano divisible | T07, T09a |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
 

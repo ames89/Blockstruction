@@ -482,6 +482,20 @@ El dash y el pisotón se revisan con la posición **después** de mover. El dash
 pega rebota (`DASH_REBOUND`), recarga el dash aéreo y la espera, y conserva la
 invencibilidad de `DASH_INVULN_EXTRA`. El golpe al suelo no necesita arma.
 
+## PARRY — parry y aturdimiento (T25)
+
+Valores de partida, para probar.
+
+| Constante (`Cfg.Parry`) | Valor | Nota |
+|---|---|---|
+| `PARRY_WINDOW` | 0.2 s | antes del impacto, con arma |
+| `PARRY_WHIFF_LOCK` | 0.5 s | tras una pulsación sin parry |
+| `DASH_PARRY_WINDOW` | 0.08 s | inicio del dash |
+| `STAGGER_MAX` / `STAGGER_MAX_ELITE` / `STAGGER_MAX_BOSS` | 100 / 150 / 250 | |
+| `STAGGER_SWORD_PARRY` / `STAGGER_STAFF_PARRY` / `STAGGER_DASH_PARRY` / `STAGGER_HIT` | 60 / 50 / 25 / 10 | lo que llena cada cosa |
+| `STAGGER_DECAY_DELAY` / `STAGGER_DECAY` | 3 s / 15 por s | |
+| `STAGGER_TIME` / `STAGGER_DAMAGE_MULT` / `STAGGER_LOOT_MULT` | 2.5 s / 2 / 1.5 | |
+
 ## ENEMIES
 
 | Enemigo | Vida | Velocidad | Daño | Botín | Detección |
