@@ -4,11 +4,17 @@ extends RefCounted
 
 
 ## Only in a browser tab: the installed app is already full screen.
+## A tab made full screen by the button keeps it, to get back out.
 static func available() -> bool:
 	if not OS.has_feature("web"):
 		return false
-	var query: String = "matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches"
-	return JavaScriptBridge.eval(query) != true
+	var query: String = (
+		"!document.fullscreenElement"
+		+ " && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches"
+	)
+	# eval() gives a JavaScript boolean back as an int, which can't be compared with a bool.
+	var hidden: int = JavaScriptBridge.eval(query)
+	return hidden == 0
 
 
 ## Browsers only allow it from a button press.

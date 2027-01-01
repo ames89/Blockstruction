@@ -139,3 +139,4 @@ detalle antiguo está en el historial de git.
 - Falta el sonido de estática de la radio (T11).
 
 - Diálogos: el tiempo de lectura y las páginas salen de `src/story/reading.gd`; «Siguiente» es la acción `next` (`src/ui/next_prompt.gd`). Todo texto nuevo en pantalla debe usarlos.
+- Web: `JavaScriptBridge.eval` devuelve los booleanos de JS como `int`; guárdalo en un `int`. Compararlos con un `bool` falla sin aviso en el export y solo se ve probando en el navegador.
