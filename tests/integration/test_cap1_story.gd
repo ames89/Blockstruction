@@ -38,6 +38,18 @@ func after_each() -> void:
 	Debug.set_arg("cp", _saved_cp)
 
 
+func test_held_dialogs_wait_for_a_press() -> void:
+	Debug.set_arg("hold-dialogs", "1")
+	var level: Cap1Level = _level()
+	var radio: RadioPanel = level.get_node("Radio") as RadioPanel
+	EventBus.radio.emit("E08")
+	await _seconds(Reading.read_time(Cap1Texts.RADIO["E08"], Cfg.Story.RADIO_HOLD) + 2.0)
+	assert_eq(radio.current(), "E08")
+	radio.advance()
+	assert_ne(radio.current(), "E08")
+	Debug.set_arg("hold-dialogs", "")
+
+
 func _talk_time(lines: Array[String]) -> float:
 	var total: float = 0.0
 	for line: String in lines:

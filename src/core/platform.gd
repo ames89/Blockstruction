@@ -10,6 +10,11 @@ static func is_mobile() -> bool:
 	return MOBILE_FEATURES.any(func(feature: String) -> bool: return OS.has_feature(feature))
 
 
+## Radio and talk pages stay until pressed: on a phone browser they were missed.
+static func holds_dialogs() -> bool:
+	return OS.has_feature("web_android") or Debug.has_arg("hold-dialogs")
+
+
 static func default_quality() -> String:
 	return "low" if is_mobile() else "high"
 
