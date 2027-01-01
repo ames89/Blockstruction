@@ -222,6 +222,7 @@ siguen rotos.
 | Constante | Valor | Nota |
 |---|---|---|
 | `MIN_VOXELS` | 8 | (prototipo 1) |
+| `FLIGHT_COST` | 4 | voxels que se gastan al terminar cada vuelo (orden `LOSE_ORDER`); no al reaparecer |
 | `SPEED` | 10.5 | m/s constante (prototipo 1) |
 | `DURATION_BASE` | 1 | s (prototipo 1) |
 | `DURATION_PER_VOXEL` | 0.1 | s por voxel efectivo (prototipo 1) |

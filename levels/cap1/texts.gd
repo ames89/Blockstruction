@@ -34,7 +34,8 @@ const HINTS_PC: Dictionary[String, String] = {
 	"H07": "Clic para golpear. Cada 4 golpes gastan 1 voxel.",
 	"H08": "Mantén Tab para elegir forma. 1 y 2 también sirven.",
 	"H09": "M para ver el mapa.",
-	"H10": "Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels.",
+	"H10":
+	"Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels y cada vuelo gasta 4.",
 	"H11": "Las corrientes te elevan. Con 25 voxels o más, mucho más.",
 	"H12": "Junta 25 voxels para un planeador grande.",
 	"H13": "F para activar la baliza (10 voxels).",
@@ -50,7 +51,7 @@ const HINTS_TOUCH: Dictionary[String, String] = {
 	"H07": "GOLPE para golpear.",
 	"H08": "Mantén FORMA para elegir.",
 	"H09": "MAPA arriba a la derecha.",
-	"H10": "SALTO dos veces y se abren las alas.",
+	"H10": "SALTO dos veces y se abren las alas. Cada vuelo gasta 4 voxels.",
 	"H13": "USAR para activar (10 voxels).",
 }
 
