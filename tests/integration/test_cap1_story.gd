@@ -27,6 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Debug.set_arg("hold-dialogs", "")
 	EventBus.radio.disconnect(_on_radio)
 	EventBus.hint.disconnect(_on_hint)
 	get_tree().paused = false
@@ -47,7 +48,6 @@ func test_held_dialogs_wait_for_a_press() -> void:
 	assert_eq(radio.current(), "E08")
 	radio.advance()
 	assert_ne(radio.current(), "E08")
-	Debug.set_arg("hold-dialogs", "")
 
 
 func _talk_time(lines: Array[String]) -> float:
