@@ -7,6 +7,7 @@ const GROUP: StringName = &"player"
 var motor: PlayerMotor = PlayerMotor.new()
 var staff: PlayerStaff = PlayerStaff.new()
 var cam_yaw: float = 0.0  ## set by the camera
+var parry: ParryRules = ParryRules.new()
 var control_locked: bool = false  ## story scenes: no input, no harm
 var last_input: Types.InputState = Types.InputState.new()  ## read by the camera
 
@@ -15,6 +16,7 @@ var _step_time: float = 0.0  ## time left of the current step up
 var _step_from: Vector3 = Vector3.ZERO
 var _step_to: Vector3 = Vector3.ZERO
 var _hurt_invuln: float = 0.0
+var _dash_age: float = INF  ## s since the last dash began; it outlives a rebound
 var _staff_locked_time: float = 0.0
 var _air_time: float = 0.0
 var _dash_hits: Array[Node] = []  ## enemies this dash already hit
@@ -48,6 +50,8 @@ func _physics_process(delta: float) -> void:
 	if control_locked:
 		last_input = Types.InputState.new()
 	staff.step(delta)
+	parry.step(delta)
+	_dash_age += delta
 	_staff_locked_time = maxf(_staff_locked_time - delta, 0.0)
 	if Game.has_flag("staff_unlocked") and last_input.quick_form == 2 and not staff.armed:
 		_arm_staff()
@@ -55,6 +59,7 @@ func _physics_process(delta: float) -> void:
 		_disarm_staff()
 	if last_input.attack_pressed:
 		if staff.armed:
+			parry.press(_is_threatened())
 			_attack_staff()
 		elif Game.has_flag("staff_unlocked"):
 			_arm_staff()
@@ -91,6 +96,8 @@ func respawn_at(at: Vector3) -> void:
 	if staff.armed:
 		disarm_staff()
 	motor.reset()
+	parry.reset()
+	_dash_age = INF
 	control_locked = false
 	if was_gliding:
 		_emit_glide_ended(PlayerGlider.EndReason.RESPAWN)
@@ -107,9 +114,50 @@ func is_hurt_invulnerable() -> bool:
 	return _hurt_invuln > 0.0
 
 
-## Applies damage following BAG rules. Returns false if ignored (invulnerable or dead).
-func hurt(amount: int, from: Vector3) -> bool:
+## Whether an attack that arrived now would be parried.
+func can_parry() -> bool:
+	if ParryRules.dash_parries(_dash_age):
+		return true
+	return staff.armed and parry.ready()
+
+
+## Blocks the attack that is arriving, if the timing allows it. A bullet has no
+## `attacker`.
+func _parries(attacker: EnemyBase, from: Vector3) -> bool:
+	if not can_parry():
+		return false
+	var source: String = "dash"
+	if not ParryRules.dash_parries(_dash_age):
+		source = "staff"
+		parry.try_parry()
+	if attacker != null:
+		attacker.on_parried(source)
+	var away: Vector3 = (from - global_position).normalized()
+	var at: Vector3 = global_position + away * Cfg.Player.RADIUS
+	HitStop.trigger(get_tree(), Cfg.Attack.WEAPON_HITSTOP)
+	WeaponBurst.spawn(get_parent(), at, away, false, _burst_rng)
+	EventBus.parried.emit(at)
+	return true
+
+
+## An announced attack is close: pressing early now locks the parry.
+func _is_threatened() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy == null or enemy.dead or not enemy.brain.is_attacking():
+			continue
+		var near: Vector3 = enemy.contact_point(global_position)
+		if global_position.distance_to(near) <= Cfg.Parry.THREAT_RANGE:
+			return true
+	return false
+
+
+## Applies damage following BAG rules. Returns false if ignored (parried,
+## invulnerable or dead).
+func hurt(amount: int, from: Vector3, attacker: EnemyBase = null) -> bool:
 	if motor.state == PlayerMotor.State.DEAD or control_locked:
+		return false
+	if _hurt_invuln <= 0.0 and _parries(attacker, from):
 		return false
 	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
 		return false
@@ -142,8 +190,11 @@ func hurt(amount: int, from: Vector3) -> bool:
 
 ## A thief takes up to `amount` voxels. Returns how many it took, or -1 if the
 ## player cannot be robbed now (invulnerable or dead).
-func steal(amount: int) -> int:
+func steal(amount: int, attacker: EnemyBase = null) -> int:
 	if motor.state == PlayerMotor.State.DEAD or control_locked:
+		return -1
+	var from: Vector3 = global_position if attacker == null else attacker.global_position
+	if _hurt_invuln <= 0.0 and _parries(attacker, from):
 		return -1
 	if motor.is_attack_invulnerable() or _hurt_invuln > 0.0:
 		return -1
@@ -446,6 +497,7 @@ func _emit_events(result: PlayerMotor.Result) -> void:
 			PlayerMotor.Event.JUMPED:
 				EventBus.jumped.emit()
 			PlayerMotor.Event.DASHED:
+				_dash_age = 0.0
 				EventBus.dashed.emit()
 			PlayerMotor.Event.WALL_JUMPED:
 				EventBus.wall_jumped.emit()

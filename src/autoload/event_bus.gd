@@ -27,3 +27,4 @@ signal radio(line_id: String)
 signal hint(hint_id: String)
 signal story(flag: String)
 signal chapter_ended
+signal parried(at: Vector3)  ## the player blocked an attack (T25)

@@ -30,6 +30,10 @@ static func direction_of(yaw_value: float) -> Vector3:
 	return Vector3(-sin(yaw_value), 0.0, -cos(yaw_value))
 
 
+func _on_stunned() -> void:
+	fire = false
+
+
 func _think(delta: float, s: Sense) -> void:
 	fire = false
 	wish = Vector3.ZERO

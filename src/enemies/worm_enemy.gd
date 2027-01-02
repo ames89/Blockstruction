@@ -55,7 +55,8 @@ func take_hit(damage: int, source: String, at: Vector3 = Vector3.INF) -> bool:
 	last_source = source
 	EventBus.enemy_hit.emit(id)
 	HitStop.trigger(get_tree())
-	var broken: Array[int] = WormRules.nearest(voxels, from, damage)
+	var broken: Array[int] = WormRules.nearest(voxels, from, stagger.damage(damage))
+	add_stagger(Cfg.Parry.STAGGER_HIT)
 	var pieces: Array[Vector2i] = WormRules.split(hp, broken)
 	if pieces.is_empty():
 		_die()
@@ -166,7 +167,7 @@ func _attack(player: PlayerBody) -> void:
 	if (
 		worm.hurting
 		and global_position.distance_to(player.global_position) <= Cfg.Enemies.WORM_HIT_RADIUS
-		and player.hurt(_damage(), global_position)
+		and player.hurt(_damage(), global_position, self)
 	):
 		worm.on_hit_target()
 

@@ -22,6 +22,10 @@ func is_idle() -> bool:
 	return state == State.PATROL
 
 
+func is_attacking() -> bool:
+	return state == State.TELEGRAPH or state == State.DIVE
+
+
 func state_name() -> String:
 	return State.keys()[state]
 
@@ -42,6 +46,7 @@ func detects(s: Sense) -> bool:
 
 
 func _on_stunned() -> void:
+	diving = false
 	if state == State.TELEGRAPH or state == State.DIVE or state == State.HOVER:
 		state = State.RISE
 
@@ -66,6 +71,7 @@ func _think(delta: float, s: Sense) -> void:
 				_dive_time = 0.0
 		State.DIVE:
 			diving = true
+			telegraph = true
 			_dive_time += delta
 			var to_target: Vector3 = dive_target - s.self_pos
 			if (

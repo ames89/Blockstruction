@@ -43,6 +43,10 @@ func alert(at: Vector3) -> void:
 		_notice(at)
 
 
+func is_attacking() -> bool:
+	return aware and (state == State.CROUCH or state == State.AIR)
+
+
 func state_name() -> String:
 	return State.keys()[state]
 
@@ -77,6 +81,7 @@ func _think(delta: float, s: Sense) -> void:
 		State.AIR:
 			wish = _air_wish
 			hurting = not _has_hit
+			telegraph = aware and hurting
 			_air_time += delta
 			if s.on_floor and _air_time >= Cfg.Enemies.HOPPER_MIN_AIR_TIME:
 				_land()

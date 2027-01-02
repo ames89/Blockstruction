@@ -8,7 +8,6 @@ Cambia solo la fila de tu tarea.
 | Tarea | Estado | Depende de | Notas |
 |---|---|---|---|
 | T09c Coleccionables, huella y mapa | pendiente | T09b | |
-| T25 Parry y barra de aturdimiento | pendiente | T07, T17 | Pedido de Angel. Antes de T10. |
 | T10 Jefe y final | pendiente | T09c, T25 | Parry y aturdimiento: ver `T10-jefe.md`. |
 | T11 Menús, sonido y exportar | pendiente | T04 | |
 | T13 Armas (espada, pistola, escopeta, bazuca) | pendiente | T07 | Antes de T12 |
@@ -43,3 +42,4 @@ Cambia solo la fila de tu tarea.
 | T23 Animar el golpe del Soldado | hecha (claude/project-thread-kdoep3) | T22 | Pedido de Angel. |
 | T24 Pausa e instrucciones | hecha (claude/project-thread-l1i9mt) | T03 | Pedido de Angel. Adelanta parte de T11. |
 | T28 Franja sur opcional | hecha (#48) | T09b | Pedido de Angel: foso de práctica y reto de planeo. |
+| T25 Parry y barra de aturdimiento | hecha (claude/project-thread-rkmzf6) | T07, T17 | Pedido de Angel. |

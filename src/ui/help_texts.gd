@@ -88,7 +88,10 @@ static func _wings(glider: bool) -> String:
 
 
 static func _dash() -> String:
-	return "Impulso rápido. También golpea enemigos."
+	return (
+		"Impulso rápido. También golpea enemigos. "
+		+ "Justo cuando un enemigo brilla y te ataca, bloquea."
+	)
 
 
 static func _pound() -> String:
@@ -98,7 +101,13 @@ static func _pound() -> String:
 static func _attack(staff: bool) -> String:
 	if not staff:
 		return ""
-	return "El primero saca el bastón (%d voxels) y los demás pegan." % Cfg.Staff.ARM_COST
+	return (
+		(
+			"El primero saca el bastón (%d voxels) y los demás pegan. "
+			+ "Pulsa justo antes del golpe para bloquear."
+		)
+		% Cfg.Staff.ARM_COST
+	)
 
 
 static func _forms(unlocked: bool, text: String) -> String:

@@ -26,6 +26,10 @@ var alert_target: Vector3 = Vector3.ZERO
 var brain: EnemyBrain = null
 var last_source: String = ""
 var dead: bool = false
+var stagger: StaggerMeter = null
+
+var _bar: StaggerBar = null
+var _dealt: int = 0  ## damage of the last hit that landed
 
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 var _parts: EnemyModel.Parts = null
@@ -47,6 +51,9 @@ func _ready() -> void:
 	spawn_pos = global_position
 	_start_yaw = rotation.y
 	_build_visuals()
+	_bar = StaggerBar.new()
+	_bar.position.y = half_height() + Cfg.Parry.BAR_LIFT
+	add_child(_bar)
 	reset_to_spawn()
 	if type == Kind.BIRD:
 		collision_layer = 0
@@ -66,11 +73,13 @@ func _physics_process(delta: float) -> void:
 		if CombatRules.hears(global_position, player.global_position, Game.noise.value):
 			alert_target = Game.noise.last_position
 			brain.alert(alert_target)
+	stagger.step(delta)
 	brain.step(delta, sense)
 	_move(delta)
 	if player != null:
 		_attack(player)
 	_update_visuals(delta)
+	_bar.show_meter(stagger)
 
 
 ## Back to how it started: place, health and a new brain (a thief loses what it
@@ -84,6 +93,8 @@ func reset_to_spawn() -> void:
 	brain = _make_brain()
 	brain.elite = elite
 	hp = _max_hp()
+	stagger = StaggerMeter.new(Cfg.Parry.STAGGER_MAX_ELITE if elite else Cfg.Parry.STAGGER_MAX)
+	_bar.show_meter(stagger)
 	alert_target = Vector3.ZERO
 	last_source = ""
 	_flash = 0.0
@@ -110,15 +121,29 @@ func contact_point(_from: Vector3) -> Vector3:
 func take_hit(damage: int, source: String, _at: Vector3 = Vector3.INF) -> bool:
 	if dead or damage <= 0 or not brain.can_be_hit():
 		return false
-	hp -= damage
+	_dealt = stagger.damage(damage)
+	hp -= _dealt
 	last_source = source
 	_flash = Cfg.Attack.FLASH_TIME
-	brain.stun(Cfg.Enemies.SOLDIER_STUN)
+	if not brain.is_attacking() or CombatRules.interrupts(source):
+		brain.stun(Cfg.Enemies.SOLDIER_STUN)
+	add_stagger(Cfg.Parry.STAGGER_HIT)
 	EventBus.enemy_hit.emit(id)
 	HitStop.trigger(get_tree())
 	if hp <= 0:
 		_die()
 	return true
+
+
+## The player blocked its attack with `source`: the attack is cut.
+func on_parried(source: String) -> void:
+	brain.stun(Cfg.Parry.PARRY_STUN)
+	add_stagger(ParryRules.stagger_of(source))
+
+
+func add_stagger(amount: float) -> void:
+	if stagger.add(amount):
+		brain.stun(Cfg.Parry.STAGGER_TIME)
 
 
 func _die() -> void:
@@ -130,7 +155,9 @@ func _die() -> void:
 	var stolen: int = 0
 	if brain is ThiefBrain:
 		stolen = (brain as ThiefBrain).stolen
-	var loot: int = CombatRules.loot_count(_base_loot(), stolen, last_source)
+	var loot: int = CombatRules.loot_count(
+		_base_loot(), stolen, last_source, stagger.is_staggered()
+	)
 	_burst(global_position, loot)
 	if elite:
 		_drop_fragment()
@@ -298,8 +325,9 @@ func _build_sense(player: PlayerBody) -> EnemyBrain.Sense:
 	sense.target_pos = player.global_position
 	sense.target_vel = player.velocity
 	sense.target_alive = player.motor.state != PlayerMotor.State.DEAD
-	sense.target_vulnerable = not (
-		player.motor.is_attack_invulnerable() or player.is_hurt_invulnerable()
+	sense.target_vulnerable = (
+		player.can_parry()
+		or not (player.motor.is_attack_invulnerable() or player.is_hurt_invulnerable())
 	)
 	sense.target_air_time = player.air_time()
 	sense.target_gliding = player.motor.state == PlayerMotor.State.GLIDE
@@ -350,7 +378,7 @@ func _attack(player: PlayerBody) -> void:
 	elif brain is ThiefBrain:
 		var thief: ThiefBrain = brain as ThiefBrain
 		if thief.steal_request > 0:
-			var taken: int = player.steal(thief.steal_request)
+			var taken: int = player.steal(thief.steal_request, self)
 			if taken >= 0:
 				thief.on_stolen(taken)
 	elif brain is TurretBrain:
@@ -361,7 +389,7 @@ func _attack(player: PlayerBody) -> void:
 		if (
 			bird.diving
 			and global_position.distance_to(player.global_position) <= Cfg.Enemies.BIRD_HIT_RADIUS
-			and player.hurt(_damage(), global_position)
+			and player.hurt(_damage(), global_position, self)
 		):
 			bird.on_hit_target()
 	elif brain is HopperBrain:
@@ -370,7 +398,7 @@ func _attack(player: PlayerBody) -> void:
 		if (
 			hopper.hurting
 			and global_position.distance_to(player.global_position) <= reach
-			and player.hurt(_damage(), global_position)
+			and player.hurt(_damage(), global_position, self)
 		):
 			hopper.on_hit_target()
 
@@ -381,7 +409,7 @@ func _soldier_attack(soldier: SoldierBrain, player: PlayerBody) -> void:
 	if soldier.striking and not _strike_landed:
 		if soldier.strike_hits(global_position, player.global_position):
 			_strike_landed = true
-			player.hurt(_damage(), global_position)
+			player.hurt(_damage(), global_position, self)
 
 
 func _fire(player: PlayerBody) -> void:
