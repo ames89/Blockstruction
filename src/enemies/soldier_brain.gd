@@ -38,6 +38,10 @@ func alert(at: Vector3) -> void:
 	_lost_time = 0.0
 
 
+func is_attacking() -> bool:
+	return state == State.TELEGRAPH or state == State.STRIKE
+
+
 func state_name() -> String:
 	return State.keys()[state]
 

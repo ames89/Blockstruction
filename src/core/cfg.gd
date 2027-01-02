@@ -408,6 +408,38 @@ class Attack:
 	const POUND_HEIGHT_TOLERANCE: float = 2.0  ## m above or below the feet the pound reaches
 
 
+## Added in T25: parry and stagger.
+class Parry:
+	const PARRY_WINDOW: float = 0.2  ## s before the impact, with a weapon
+	const PARRY_WHIFF_LOCK: float = 0.5  ## s without parry after pressing early
+	const DASH_PARRY_WINDOW: float = 0.08  ## s from the start of a dash
+	const THREAT_RANGE: float = 6.0  ## m, a warning this close makes an early press count
+	const PARRY_STUN: float = 0.6  ## s the attacker recoils
+	const THIEF_WARN_DISTANCE: float = 3.0  ## m, the thief glows before touching
+	const STAGGER_MAX: float = 100.0
+	const STAGGER_MAX_ELITE: float = 150.0
+	const STAGGER_MAX_BOSS: float = 250.0
+	const STAGGER_SWORD_PARRY: float = 60.0
+	const STAGGER_STAFF_PARRY: float = 50.0
+	const STAGGER_DASH_PARRY: float = 25.0
+	const STAGGER_HIT: float = 10.0
+	const STAGGER_DECAY_DELAY: float = 3.0  ## s
+	const STAGGER_DECAY: float = 15.0  ## per s
+	const STAGGER_TIME: float = 2.5  ## s
+	const STAGGER_DAMAGE_MULT: int = 2
+	const STAGGER_LOOT_MULT: float = 1.5
+	const BAR_WIDTH: float = 1.2  ## m
+	const BAR_HEIGHT: float = 0.14  ## m
+	const BAR_LIFT: float = 0.4  ## m over the head
+	const BAR_BACK_COLOR: Color = Color(0.05, 0.05, 0.08, 0.75)
+	const BAR_FILL_COLOR: Color = Color(1.0, 0.75, 0.2)
+	const BAR_STAGGERED_COLOR: Color = Color(1.0, 1.0, 1.0)
+	const SOUND_HZ: float = 1320.0
+	const SOUND_TIME: float = 0.18  ## s
+	const SOUND_RATE: int = 22050
+	const SOUND_DB: float = -8.0
+
+
 ## Sparks where a weapon lands (T17). They run in real time, so they fly in the freeze.
 class HitBurst:
 	const COUNT_HIGH: int = 16

@@ -40,6 +40,10 @@ func chase(at: Vector3) -> void:
 	_lost_time = 0.0
 
 
+func is_attacking() -> bool:
+	return state == State.REAR or state == State.LUNGE
+
+
 func state_name() -> String:
 	return State.keys()[state]
 

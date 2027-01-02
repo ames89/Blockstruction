@@ -30,7 +30,7 @@ func take_hit(damage: int, source: String, at: Vector3 = Vector3.INF) -> bool:
 		var player: PlayerBody = _player()
 		from = player.global_position if player != null else global_position
 	var away: Vector3 = EnemyBrain.flat_dir(from, global_position)
-	for part: int in limbs.cut(_parts.root.to_local(from), damage):
+	for part: int in limbs.cut(_parts.root.to_local(from), _dealt):
 		SeveredLimb.spawn(get_parent(), _parts.limbs[part], _material, away, _rng)
 		_parts.limbs[part].visible = false
 	brain.limb_scale = _limb_scale()

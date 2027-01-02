@@ -153,3 +153,13 @@ detalle antiguo está en el historial de git.
 - No crees mallas ni materiales por golpe: compártelos (`VoxelWorld`).
 - Guía usada (terceros, MIT, sobre todo 2D):
   https://github.com/dmytriyvihrov-stack/godot-optimization
+
+## T25 — Parry y aturdimiento (2027-01-02)
+
+- Un ataque avisado (`brain.is_attacking()`) ya no se corta con bastón ni dash;
+  sí con pisotón, golpe al suelo, parry o barra llena. Sin eso no habría parry.
+- Todo ataque nuevo llama `player.hurt(daño, pos, self)`. Rojo (solo esquivar,
+  T10): falta un parámetro para saltarse el parry.
+- El dash que pega rebota en el mismo cuadro: la ventana usa el tiempo desde que
+  empezó el dash, no el estado `DASH`.
+- La espada (T13) no existe: usa `STAGGER_SWORD_PARRY` y `on_parried("sword")`.

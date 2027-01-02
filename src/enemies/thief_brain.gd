@@ -23,6 +23,10 @@ func is_idle() -> bool:
 	return state == State.BURIED
 
 
+func is_warning() -> bool:
+	return telegraph
+
+
 func state_name() -> String:
 	return State.keys()[state]
 
@@ -30,6 +34,10 @@ func state_name() -> String:
 ## Voxels it can hold in the hands it has left.
 func steal_amount() -> int:
 	return roundi(Cfg.Enemies.THIEF_STEAL * limb_scale)
+
+
+func _on_stunned() -> void:
+	steal_request = 0
 
 
 ## The node reports how many voxels the player really lost.
@@ -49,6 +57,7 @@ func _think(delta: float, s: Sense) -> void:
 			if s.target_alive and dist <= Cfg.Enemies.THIEF_SIGHT:
 				state = State.CHASE
 		State.CHASE:
+			telegraph = dist <= Cfg.Parry.THIEF_WARN_DISTANCE
 			face = flat_dir(s.self_pos, s.target_pos)
 			wish = face * Cfg.Enemies.THIEF_CHASE_SPEED
 			if s.target_alive and s.target_vulnerable and dist <= Cfg.Enemies.THIEF_TOUCH_RADIUS:

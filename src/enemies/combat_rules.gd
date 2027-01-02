@@ -3,12 +3,13 @@ extends RefCounted
 ## Pure rules of the player's attacks and of enemy loot.
 
 
-## Voxels an enemy bursts into. A staff finisher pays more.
-static func loot_count(base: int, stolen: int, source: String) -> int:
-	var total: int = base
-	if source == "staff":
-		total = ceili(base * Cfg.Staff.FINISHER_LOOT_MULT)
-	return total + stolen
+## Voxels an enemy bursts into. A staff finisher or a kill while
+## staggered pays more; they do not add up.
+static func loot_count(base: int, stolen: int, source: String, staggered: bool = false) -> int:
+	var mult: float = Cfg.Staff.FINISHER_LOOT_MULT if source == "staff" else 1.0
+	if staggered:
+		mult = maxf(mult, Cfg.Parry.STAGGER_LOOT_MULT)
+	return ceili(base * mult) + stolen
 
 
 ## Damage of each source of player damage.
@@ -28,6 +29,12 @@ static func damage_of(source: String) -> int:
 ## Whether an attack cuts limbs: only weapons held in hand.
 static func cuts(source: String) -> bool:
 	return source == "staff" or source == "sword"
+
+
+## Whether a hit cuts an announced attack. A staff swing or a dash does not: that
+## is what the parry is for.
+static func interrupts(source: String) -> bool:
+	return source == "pound" or source == "stomp"
 
 
 ## Real seconds the game freezes when a weapon lands.

@@ -494,6 +494,9 @@ Valores de partida, para probar.
 | `STAGGER_SWORD_PARRY` / `STAGGER_STAFF_PARRY` / `STAGGER_DASH_PARRY` / `STAGGER_HIT` | 60 / 50 / 25 / 10 | lo que llena cada cosa |
 | `STAGGER_DECAY_DELAY` / `STAGGER_DECAY` | 3 s / 15 por s | |
 | `STAGGER_TIME` / `STAGGER_DAMAGE_MULT` / `STAGGER_LOOT_MULT` | 2.5 s / 2 / 1.5 | |
+| `THREAT_RANGE` | 6 m | un aviso a esta distancia hace contar la pulsación temprana |
+| `PARRY_STUN` | 0.6 s | el atacante retrocede |
+| `THIEF_WARN_DISTANCE` | 3 m | el Ladrón brilla antes de tocar |
 
 ## ENEMIES
 
