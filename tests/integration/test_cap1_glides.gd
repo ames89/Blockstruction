@@ -106,6 +106,32 @@ func test_the_canyon_can_be_crossed() -> void:
 	assert_gt(player.global_position.y, 26.0)
 
 
+## Optional detour of the south strip: from current to current up to the prize.
+func test_the_glide_challenge_can_be_done() -> void:
+	var start: Vector3 = updrafts["U11"].position
+	await _launch(Vector3(start.x - 9.0, 20.0, start.z), start.x - 4.0)
+	for id: String in ["U11", "U12", "U13"]:
+		var area: UpdraftArea = updrafts[id]
+		var top: float = area.position.y + area.height * 0.5
+		for _frame: int in MAX_FRAMES:
+			_steer(area.position)
+			await wait_physics_frames(1)
+			var at: Vector3 = player.global_position
+			var aside: float = Vector2(at.x - area.position.x, at.z - area.position.z).length()
+			if at.y > top - 5.0 and aside < 2.0 * area.radius:
+				break
+		gut.p("%s: %s, %.2f s left" % [id, player.global_position, player.motor.glider.time_left])
+	var goal: Vector3 = Vector3(BuildCap1.GLIDE_GOAL) + Vector3(0.5, 1.0, 0.5)
+	for _frame: int in MAX_FRAMES:
+		_steer(goal)
+		await wait_physics_frames(1)
+		if player.is_on_floor():
+			break
+	assert_almost_eq(player.global_position.y, goal.y + 0.5, 0.6)
+	var off: Vector3 = player.global_position - goal
+	assert_lt(Vector2(off.x, off.z).length(), 5.0, str(player.global_position))
+
+
 func _steer(target: Vector3) -> void:
 	var to: Vector3 = target - player.global_position
 	input.move = Vector2(to.x, to.z).normalized()

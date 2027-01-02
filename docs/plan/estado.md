@@ -42,3 +42,4 @@ Cambia solo la fila de tu tarea.
 | T22 Ataque del Soldado sin brazos | hecha (claude/project-thread-kdoep3) | T20 | Pedido de Angel: cae hacia adelante, estilo Caballero Negro. |
 | T23 Animar el golpe del Soldado | hecha (claude/project-thread-kdoep3) | T22 | Pedido de Angel. |
 | T24 Pausa e instrucciones | hecha (claude/project-thread-l1i9mt) | T03 | Pedido de Angel. Adelanta parte de T11. |
+| T28 Franja sur opcional | hecha (#48) | T09b | Pedido de Angel: foso de práctica y reto de planeo. |

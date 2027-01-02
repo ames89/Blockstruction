@@ -26,12 +26,12 @@ z=127 └───────────────────────�
                                                           la Aguja: x=900, z=64 (solo se ve)
 ```
 
-Mundo: `304 × 64 × 128`. Capas comunes en todo el mundo:
+Mundo: `304 × 64 × 192`. El camino principal está en `z < 127`; lo demás es la franja sur. Capas comunes en todo el mundo:
 
 - `y = 0..1`: Basalt.
 - Desde `y = 2` hasta `h - 5`: Stone. De `h - 4` a `h - 2`: Dirt. `h - 1`: la
   superficie de la zona.
-- Paredes de Basalt en `x = 0`, `x = 303`, `z = 0`, `z = 127`, de `y = 0..40`. El
+- Paredes de Basalt en `x = 0`, `x = 303`, `z = 0`, `z = 191`, de `y = 0..40`. El
   borde este baja a `y = 25` en `z 40..88` (ver Mirador).
   Fuera de la cuadrícula todo cuenta como sólido para colisión.
 
@@ -230,6 +230,28 @@ Arena del jefe:
 - La bazuca no rompe la arena: los bloques con `r ≤ 17` (piso, pilares y escalones)
   solo sueltan chispa con una explosión. Sin pilares no se alcanza N2. El golpe al suelo y el bastón siguen igual (T19).
 
+## Franja sur (opcional)
+
+De `z = 127` a `190`. Repite la altura y la superficie de cada zona. La zanja, la
+barrera, el abismo, el acantilado y el muro de la mesa siguen hasta el borde sur.
+Las medidas de las otras secciones que dicen `z 1..126` llegan hasta `190`.
+45 árboles en la parte del bosque.
+
+| Elemento | Dónde | Cómo |
+|---|---|---|
+| Sendero al foso | `(122,92) → (112,126) → (102,147)` | 3 de ancho, Dirt, `h = 20`, sin árboles a 3 m |
+| Foso de práctica | Centro `(102, 158)`, radio 11 | Piso Sand, muro RuinMetal `y 20..22`, puerta al norte de 5. Veta de cristal en `(102, 165)` |
+| Premio del foso | Dentro | 8 voxels genéricos y 6 de cristal |
+| Enemigos del foso | S8, S9 (soldados) y J4 (saltarín) | `(97,158)`, `(107,158)`, `(102,163)` |
+| Sendero al reto | `(160,104) → (150,146)` | Piso Stone |
+| Corriente U11 | Vent en `(150, 19, 150)`, cima 36 | A ras de suelo |
+| Corriente U12 | Pilar 5×5 en `(164, 154)`, Vent `y = 27`, cima 40 | |
+| Corriente U13 | Pilar 5×5 en `(178, 162)`, Vent `y = 30`, cima 43 | |
+| Meta | Plataforma RuinMetal 7×7 en `(192, 33, 170)` | 6 voxels de cristal |
+
+Necesita el planeador (se consigue en el hangar). Las tres corrientes tienen radio 4,
+para poder subir dando vueltas. Si caes, vuelves a U11.
+
 ## Puntos de control
 
 | Id | Posición | `minVoxels` | Se activa |
@@ -270,3 +292,5 @@ cámara usa `far = 1500`. Debe verse desde el spawn, por encima de la barrera.
 | Chapas del escuadrón | 4 | C1 (Z0), C2 y C3 (Z1), C4 (Z2) |
 | Fragmentos marcados | 2 | F1 (SE1), F2 (TE1) |
 | Partes de Brisa | 12 voxels | Z2, hangar |
+
+La franja sur suma 14 voxels en el foso y 6 en la meta del reto.
