@@ -195,15 +195,7 @@ func _pound_enemies() -> void:
 
 ## For glides cut short from outside the motor's step().
 func _emit_glide_ended(reason: PlayerGlider.EndReason) -> void:
-	# A respawn restores the checkpoint bag: that flight costs nothing.
-	if reason != PlayerGlider.EndReason.RESPAWN:
-		_spend_flight_voxels()
 	EventBus.glide_ended.emit(PlayerGlider.reason_text(reason))
-
-
-## The voxels of the wings are gone once the flight is over.
-func _spend_flight_voxels() -> void:
-	Game.bag.remove(Cfg.Glider.FLIGHT_COST)
 
 
 func _arm_staff() -> void:
@@ -456,7 +448,6 @@ func _emit_events(result: PlayerMotor.Result) -> void:
 			PlayerMotor.Event.GLIDE_STARTED:
 				EventBus.glide_started.emit()
 			PlayerMotor.Event.GLIDE_ENDED:
-				_spend_flight_voxels()
 				EventBus.glide_ended.emit(result.glide_ended_reason)
 
 

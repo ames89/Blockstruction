@@ -81,10 +81,7 @@ static func _jump() -> String:
 static func _wings(glider: bool) -> String:
 	if not glider:
 		return ""
-	return (
-		"Abre las alas en el aire, con al menos %d voxels. Cada vuelo gasta %d."
-		% [Cfg.Glider.MIN_VOXELS, Cfg.Glider.FLIGHT_COST]
-	)
+	return "Abre las alas en el aire, con al menos %d voxels." % Cfg.Glider.MIN_VOXELS
 
 
 static func _dash() -> String:
