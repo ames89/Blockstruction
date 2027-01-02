@@ -52,8 +52,9 @@ func decide(choice: String) -> void:
 		Game.bag.add(Types.VoxelKind.RELIC, parts)
 	Game.set_flag("brisa_choice", choice)
 	Game.take_bag_snapshot()
-	SaveSystem.save_game()
+	# Before saving: the unread radio icon is saved too.
 	EventBus.radio.emit("E12a" if choice == USE else "E12b")
+	SaveSystem.save_game()
 
 
 func _on_story(flag: String) -> void:

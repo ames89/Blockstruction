@@ -5,6 +5,7 @@ extends Node3D
 
 const AMBUSH_GROUP: String = "ambush"
 const AMBUSH_DONE: String = "ambush_done"
+const RADIO_PENDING: String = "radio_pending"  ## event lines not read yet
 const ENEMY_SCENES: Dictionary[String, PackedScene] = {
 	"soldier": preload("res://src/enemies/soldier.tscn"),
 	"thief": preload("res://src/enemies/thief.tscn"),
@@ -17,6 +18,8 @@ const ENEMY_SCENES: Dictionary[String, PackedScene] = {
 var _spawn: Vector3 = Vector3.ZERO
 var _dormant: Array[Dictionary] = []  ## enemies that have not woken up
 var _ambush_ids: Array[String] = []
+var _radio_places: Dictionary[String, Vector3] = {}  ## line -> ground under the icon
+var _radio_spots: Dictionary[String, RadioSpot] = {}
 
 @onready var _world_environment: WorldEnvironment = $WorldEnvironment
 @onready var _sun: DirectionalLight3D = $Sun
@@ -55,6 +58,7 @@ func _ready() -> void:
 	_terminal.closed.connect(_on_terminal_closed)
 
 	EventBus.story.connect(_on_story)
+	EventBus.radio.connect(_on_radio)
 	EventBus.died.connect(_on_died)
 	EventBus.enemy_died.connect(_on_enemy_died)
 	# From the baked level, not from the grid with the blocks broken in play.
@@ -62,6 +66,8 @@ func _ready() -> void:
 	_start_from_argument(entities)
 	for entity: Dictionary in entities:
 		_add_entity(entity)
+	for line: Variant in Game.flags.get(RADIO_PENDING, []):
+		_on_radio(str(line))
 
 	CheckpointNode.respawn_player(_player, _spawn)
 	_camera.snap()
@@ -125,6 +131,8 @@ func _add_entity(entity: Dictionary) -> void:
 			var barrier: BarrierBody = BarrierBody.new()
 			barrier.box = entity["box"]
 			add_child(barrier)
+		"radio":
+			_add_radio(entity)
 		"trigger":
 			_add_trigger(entity)
 		"terminal":
@@ -194,6 +202,54 @@ func _add_checkpoint(entity: Dictionary) -> void:
 	checkpoint.area = entity["area"]
 	checkpoint.position = entity["pos"]
 	add_child(checkpoint)
+
+
+## The icon of that line, or null.
+func radio_spot(line: String) -> RadioSpot:
+	return _radio_spots.get(line)
+
+
+func _add_radio(entity: Dictionary) -> void:
+	var line: String = entity["line"]
+	var ground: Vector3 = entity["pos"]
+	_radio_places[line] = ground
+	var waits: bool = entity["event"]
+	if not waits:
+		_add_radio_spot(line, ground)
+
+
+## A line of the story: its icon appears. Without a fixed place, where the player is.
+func _on_radio(line: String) -> void:
+	var feet: Vector3 = _player.global_position - Vector3.UP * Cfg.Player.RADIUS
+	if _radio_places.has(line):
+		var pending: Array = Game.flags.get(RADIO_PENDING, [])
+		if not pending.has(line):
+			Game.set_flag(RADIO_PENDING, pending + [line])
+	var ground: Vector3 = _radio_places.get(line, feet)
+	_add_radio_spot.call_deferred(line, ground)
+
+
+func _add_radio_spot(line: String, ground: Vector3) -> void:
+	if _radio.was_played(line) or _radio_spots.has(line):
+		return
+	var spot: RadioSpot = RadioSpot.new()
+	spot.line_id = line
+	spot.prompt = Cap1Texts.RADIO_PROMPTS
+	spot.position = ground + Vector3.UP * Cfg.Story.RADIO_SPOT_HEIGHT
+	spot.used.connect(_on_radio_used.bind(spot))
+	_radio_spots[line] = spot
+	add_child(spot)
+
+
+func _on_radio_used(spot: RadioSpot) -> void:
+	_radio.say(spot.line_id)
+	_radio_spots.erase(spot.line_id)
+	var pending: Array = Game.flags.get(RADIO_PENDING, [])
+	if pending.has(spot.line_id):
+		pending = pending.duplicate()
+		pending.erase(spot.line_id)
+		Game.set_flag(RADIO_PENDING, pending)
+	spot.consume()
 
 
 func _add_trigger(entity: Dictionary) -> void:

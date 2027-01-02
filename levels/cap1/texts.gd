@@ -24,6 +24,13 @@ const RADIO: Dictionary[String, String] = {
 	"EF3": "No es momento. Sigue.",
 }
 
+## Over a radio icon within reach, by InputRouter.Device.
+const RADIO_PROMPTS: Dictionary[int, String] = {
+	InputRouter.Device.KEYBOARD: "F: leer radio",
+	InputRouter.Device.GAMEPAD: "USAR: leer radio",
+	InputRouter.Device.TOUCH: "USAR: leer radio",
+}
+
 const HINTS_PC: Dictionary[String, String] = {
 	"H01": "WASD o flechas para rodar. Arrastra el ratón para mirar.",
 	"H02": "Espacio para saltar. Mantén para subir un poco más.",

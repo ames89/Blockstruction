@@ -43,11 +43,29 @@ func test_held_dialogs_wait_for_a_press() -> void:
 	Debug.set_arg("hold-dialogs", "1")
 	var level: Cap1Level = _level()
 	var radio: RadioPanel = level.get_node("Radio") as RadioPanel
-	EventBus.radio.emit("E08")
+	radio.say("E08")
 	await _seconds(Reading.read_time(Cap1Texts.RADIO["E08"], Cfg.Story.RADIO_HOLD) + 2.0)
 	assert_eq(radio.current(), "E08")
 	radio.advance()
 	assert_ne(radio.current(), "E08")
+
+
+func test_a_place_radio_is_read_only_by_using_its_icon() -> void:
+	var level: Cap1Level = _level()
+	var radio: RadioPanel = level.get_node("Radio") as RadioPanel
+	var player: PlayerBody = level.get_node("Player") as PlayerBody
+	var spot: RadioSpot = level.radio_spot("E03")
+	assert_not_null(spot)
+	player.global_position = spot.global_position - Vector3.UP * 0.5
+	player.set_physics_process(false)
+	await wait_physics_frames(SETTLE)
+	assert_eq(radio.current(), "")
+	var press: Types.InputState = Types.InputState.new()
+	press.interact_pressed = true
+	player.last_input = press
+	await wait_physics_frames(SETTLE)
+	assert_eq(radio.current(), "E03")
+	assert_null(level.radio_spot("E03"))
 
 
 func _talk_time(lines: Array[String]) -> float:
@@ -222,7 +240,11 @@ func test_the_ambush_won_says_e08_and_nothing_repeats_after_loading() -> void:
 	EventBus.story.emit("ambush_done")
 	assert_has(_radio_ids, "E08")
 	await wait_physics_frames(SETTLE)
+	assert_eq(radio.current(), "")
+	level.radio_spot("E08").used.emit()
+	await wait_physics_frames(SETTLE)
 	assert_eq(radio.current(), "E08")
+	assert_null(level.radio_spot("E08"))
 	Game.current_cp = "CP1"
 	SaveSystem.save_game()
 	level = _play_again(level)
@@ -231,3 +253,4 @@ func test_the_ambush_won_says_e08_and_nothing_repeats_after_loading() -> void:
 	await wait_physics_frames(SETTLE)
 	assert_ne(radio.current(), "E08")
 	assert_does_not_have(radio.waiting(), "E08")
+	assert_null(level.radio_spot("E08"))

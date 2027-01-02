@@ -20,7 +20,14 @@ Los diálogos largos salen en páginas. Si queda más por leer, aparece
 avanzan solos, con un mínimo de lectura por letra. En Android web, la radio y las
 burbujas no avanzan solas: esperan a que las toques.
 
-Eco habla por radio. Se ve como un subtítulo abajo a la izquierda con un ícono de
+Eco habla por radio, pero **nada se abre solo**. Cada mensaje es un **icono celeste
+en el mapa** (punto con dos anillos, flota y gira). El jugador se acerca (2.5 m) y
+usa **F** / **USAR**; ahí sale el texto y el icono desaparece. Los iconos de un
+lugar (E02, E03, E04, E07, E10, E11, E14, E15) están desde el inicio; los de un
+hecho (E01, E05, E06, E08, E12) aparecen cuando el hecho pasa. Posiciones en
+`levels/cap1/entities.gd`; E06 aparece donde está el jugador.
+
+El texto se ve como un subtítulo abajo a la izquierda con un ícono de
 onda, letra por letra a 40 caracteres por segundo. Cada línea queda 2.5 s después
 de terminar. Un sonido de estática corto al empezar. Si llega una línea mientras
 otra suena, espera en cola. Cada línea suena **una sola vez** por partida (se

@@ -1,6 +1,7 @@
 class_name RadioPanel
 extends CanvasLayer
 ## Eco's subtitles: queued, typed letter by letter, each line once per run.
+## The level calls say() when the player opens a radio icon.
 ## Long lines come in pages; "next" skips ahead.
 ## Where dialogs are held, only "next" turns the page.
 
@@ -49,14 +50,13 @@ func _ready() -> void:
 	_box.add_child(column)
 	_box.visible = false
 	add_child(_box)
-	EventBus.radio.connect(say)
 
 
 func say(id: String) -> void:
 	if not lines.has(id):
 		push_warning("Unknown radio line %s" % id)
 		return
-	if _played().has(id) or _queue.has(id):
+	if was_played(id) or _queue.has(id):
 		return
 	_queue.append(id)
 
@@ -68,6 +68,10 @@ func current() -> String:
 
 func waiting() -> Array[String]:
 	return _queue
+
+
+func was_played(id: String) -> bool:
+	return _played().has(id)
 
 
 func _process(delta: float) -> void:
