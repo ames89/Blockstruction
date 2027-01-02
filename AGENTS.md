@@ -60,11 +60,6 @@ todavía habla de un prototipo en Three.js: eso ya no aplica).
 - **Tamaño de PR:** una tarea por PR. Si una tarea te queda grande, divídela en
   subtareas `TNNa`, `TNNb` en `estado.md` y haz la primera.
 
-## Antes de empezar: ¿ya existe `tools/`?
-
-La carpeta `tools/` y los scripts de abajo **todavía no existen** al inicio. Los
-crea la tarea T00. Si `tools/` no está, tu tarea es T00: hazla primero.
-
 ## Dónde corre Godot
 
 Los scripts de `tools/` buscan Godot en este orden y usan el primero que
@@ -94,7 +89,7 @@ vez: `tools/test.sh` lo hace solo.
 `tools/play.sh` y `tools/shot.sh` también lo hacen, solo si algo cambió desde la
 última vez (por ejemplo, tras un `git pull`).
 
-## Comandos (existen desde T00)
+## Comandos
 
 ```bash
 tools/check.sh           # formato + lint + pruebas unitarias
