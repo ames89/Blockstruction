@@ -75,3 +75,10 @@ func test_stagger_loot_does_not_stack_with_the_finisher() -> void:
 		CombatRules.loot_count(10, 0, "staff", true),
 		ceili(10 * maxf(Cfg.Staff.FINISHER_LOOT_MULT, Cfg.Parry.STAGGER_LOOT_MULT))
 	)
+
+
+func test_a_glowing_thief_warns_but_takes_no_armor() -> void:
+	var brain: ThiefBrain = ThiefBrain.new()
+	brain.telegraph = true
+	assert_true(brain.is_warning())
+	assert_false(brain.is_attacking())

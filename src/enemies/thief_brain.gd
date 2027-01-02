@@ -23,6 +23,10 @@ func is_idle() -> bool:
 	return state == State.BURIED
 
 
+func is_warning() -> bool:
+	return telegraph
+
+
 func state_name() -> String:
 	return State.keys()[state]
 

@@ -67,6 +67,11 @@ func is_attacking() -> bool:
 	return false
 
 
+## Whether it is warning of an attack, so an early parry press locks the parry.
+func is_warning() -> bool:
+	return is_attacking()
+
+
 ## Goes to where a noise was made. Only brains that listen do something.
 func alert(_at: Vector3) -> void:
 	pass

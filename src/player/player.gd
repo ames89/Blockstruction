@@ -144,7 +144,7 @@ func _parries(attacker: EnemyBase, from: Vector3) -> bool:
 func _is_threatened() -> bool:
 	for node: Node in get_tree().get_nodes_in_group(EnemyBase.GROUP):
 		var enemy: EnemyBase = node as EnemyBase
-		if enemy == null or enemy.dead or not enemy.brain.is_attacking():
+		if enemy == null or enemy.dead or not enemy.brain.is_warning():
 			continue
 		var near: Vector3 = enemy.contact_point(global_position)
 		if global_position.distance_to(near) <= Cfg.Parry.THREAT_RANGE:
