@@ -108,8 +108,12 @@ func step(delta: float, player_pos: Vector3) -> int:
 				continue
 
 		var dist: float = pickup.pos.distance_to(player_pos) if has_player else INF
-		var can_fit: bool = Game.bag.room(pickup.kind) > 0
-		var can_grab: bool = has_player and can_fit and pickup.pickup_delay <= 0.0
+		# The bag is only asked about pickups in reach: almost all are far away.
+		var can_grab: bool = (
+			dist <= Cfg.Bag.MAGNET_RADIUS
+			and pickup.pickup_delay <= 0.0
+			and Game.bag.room(pickup.kind) > 0
+		)
 		if can_grab and dist <= Cfg.Bag.PICKUP_RADIUS:
 			if Game.bag.add(pickup.kind, 1) > 0:
 				if not pickup.id.is_empty():
@@ -121,7 +125,7 @@ func step(delta: float, player_pos: Vector3) -> int:
 				i -= 1
 				continue
 
-		if can_grab and dist <= Cfg.Bag.MAGNET_RADIUS:
+		if can_grab:
 			_pull(pickup, player_pos, delta)
 		else:
 			if pickup.pulled:

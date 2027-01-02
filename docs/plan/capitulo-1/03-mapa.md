@@ -142,8 +142,8 @@ Enemigos de Z1:
 Armas de Z1 (ver «Armas del capítulo»): el bastón en la terminal, la pistola en
 `(104, 20.5, 45.5)` y la espada, que suelta SE1.
 
-Disparadores de Z1: E03 al entrar a `x ≥ 68`; E04 a 18 m de la terminal; E07 al
-entrar en radio 6 de `(116, 64)`; E08 al morir el último de la emboscada.
+Iconos de radio (ver `04-historia.md`): E03 `(70, 64)`, E04 `(86, 55)`, E07
+`(116, 64)`; E08 aparece en `(121, 88)` al morir el último de la emboscada.
 
 ## Z2 — Ruinas del frente (x 140..207)
 
@@ -191,7 +191,7 @@ Enemigos de Z2:
 Armas de Z2 (ver «Armas del capítulo»): la escopeta en `(156.5, 17.5, 80.5)` y la
 bazuca, que suelta TE1.
 
-Disparadores de Z2: E10 al entrar a `x ≥ 140`; E11 a 20 m de Brisa; E14 en CP4.
+Iconos de radio: E10 `(142, 64)`, E11 `(160, 92)`, E14 `(201, 64)`.
 
 ## Z3 — Borde del Cañón de viento (x 208..302)
 

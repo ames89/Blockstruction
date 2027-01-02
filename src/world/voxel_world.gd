@@ -12,6 +12,10 @@ const EMISSIVE_SHADER_PATH: String = "res://src/world/voxel_emissive.gdshader"
 var grid: VoxelGrid = VoxelGrid.new()
 var _block_damage: BlockDamage
 var _crack_nodes: Dictionary[Vector3i, MeshInstance3D] = {}
+## Built once and shared: every staff hit asks for a crack and a spark.
+var _crack_mesh: ArrayMesh
+var _crack_materials: Dictionary[int, StandardMaterial3D] = {}
+var _spark_mesh: BoxMesh
 
 var _opaque_material: ShaderMaterial
 var _emissive_material: ShaderMaterial
@@ -73,34 +77,51 @@ func refresh_block_crack(at: Vector3i, level: int) -> void:
 	if crack == null:
 		crack = MeshInstance3D.new()
 		crack.name = "Crack_%d_%d_%d" % [at.x, at.y, at.z]
-		var cube: ArrayMesh = ArrayMesh.new()
-		cube.add_surface_from_arrays(
-			Mesh.PRIMITIVE_TRIANGLES, ChunkMesher.crack_cube_arrays(Cfg.Atlas.CRACK_OVERLAY_SIZE)
-		)
-		crack.mesh = cube
+		crack.mesh = _get_crack_mesh()
 		crack.position = Vector3(at) + Vector3.ONE * 0.5
-		crack.material_override = _crack_material(level)
+		crack.material_override = _get_crack_material(level)
 		add_child(crack)
 		_crack_nodes[at] = crack
 	else:
-		crack.material_override = _crack_material(level)
+		crack.material_override = _get_crack_material(level)
 
 
 func show_impact_spark(at: Vector3i) -> void:
 	var spark: MeshInstance3D = MeshInstance3D.new()
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3.ONE * Cfg.Blocks.SPARK_SIZE
+	spark.mesh = _get_spark_mesh()
+	spark.position = Vector3(at) + Vector3.ONE * 0.5
+	add_child(spark)
+	var timer: SceneTreeTimer = get_tree().create_timer(Cfg.Blocks.SPARK_TIME)
+	timer.timeout.connect(spark.queue_free)
+
+
+func _get_crack_mesh() -> ArrayMesh:
+	if _crack_mesh == null:
+		_crack_mesh = ArrayMesh.new()
+		_crack_mesh.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, ChunkMesher.crack_cube_arrays(Cfg.Atlas.CRACK_OVERLAY_SIZE)
+		)
+	return _crack_mesh
+
+
+func _get_crack_material(level: int) -> StandardMaterial3D:
+	if not _crack_materials.has(level):
+		_crack_materials[level] = _crack_material(level)
+	return _crack_materials[level]
+
+
+func _get_spark_mesh() -> BoxMesh:
+	if _spark_mesh != null:
+		return _spark_mesh
+	_spark_mesh = BoxMesh.new()
+	_spark_mesh.size = Vector3.ONE * Cfg.Blocks.SPARK_SIZE
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = Cfg.Blocks.SPARK_COLOR
 	material.emission_enabled = true
 	material.emission = Cfg.Blocks.SPARK_COLOR
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = material
-	spark.mesh = mesh
-	spark.position = Vector3(at) + Vector3.ONE * 0.5
-	add_child(spark)
-	var timer: SceneTreeTimer = get_tree().create_timer(Cfg.Blocks.SPARK_TIME)
-	timer.timeout.connect(spark.queue_free)
+	_spark_mesh.material = material
+	return _spark_mesh
 
 
 func _remove_crack(at: Vector3i) -> void:

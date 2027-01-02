@@ -47,36 +47,21 @@ del capítulo 1 es la base de los cuatro capítulos. Detalles en
 El documento de diseño todavía dice "prototipo en Three.js y después Godot".
 Eso ya no aplica: **manda este plan**.
 
-## Tareas y orden
+## Tareas pendientes
+
+El estado de todas (también las hechas) está en [`../estado.md`](../estado.md).
 
 | Tarea | Nombre | Depende de |
 |---|---|---|
-| T00 | Base del repo, bucle de juego y CI | — |
-| T01 | Mundo de bloques, texturas y dibujo por trozos | T00 |
-| T02 | Controlador de la esfera y colisiones | T00 |
-| T03 | Cámara, controles y esfera visible | T01, T02 |
-| T04 | Bolsa de voxels, recoger, daño, puntos de control, guardado | T03 |
-| T05 | Planeador y corrientes de aire | T04 |
-| T06 | Romper terreno, bastón, rueda rápida, ruido | T04 |
-| T07 | Enemigos, combate y botín | T06 |
-| T08 | Construir el nivel del capítulo 1 | T01 |
-| [T09a](tareas/T09a-nivel-jugable.md) | Nivel jugable: entidades, guardado, muerte y consola | T05, T07, T08 |
-| [T15](tareas/T15-bolsa-por-material.md) | Una bolsa por material: genéricos y cristal | T09a |
-| [T09b](tareas/T09b-historia.md) | Historia: Eco, pistas, terminal y Brisa | T09a, T15 |
 | [T09c](tareas/T09c-coleccionables-mapa.md) | Fragmentos, chapas, inventario, huella, mapa y baliza | T09b |
+| [T25](tareas/T25-parry-aturdimiento.md) | Parry y barra de aturdimiento | T07, T17 |
 | [T10](tareas/T10-jefe.md) | Jefe: el Colector y final del capítulo | T09c, T25 |
 | [T11](tareas/T11-menus-sonido.md) | Menús, ajustes, sonido y exportar | T04 |
 | [T13](tareas/T13-armas.md) | Espada, pistola, escopeta y bazuca | T07 |
 | [T19](tareas/T19-colocar-armas.md) | Colocar las armas en el nivel | T09c, T13 |
-| [T25](tareas/T25-parry-aturdimiento.md) | Parry y barra de aturdimiento | T07, T17 |
 | [T26](tareas/T26-mejoras-armas.md) | Mejoras de armas con voxels raros | T13, T19, T25 |
-| T16 | Saltarín y gusano divisible | T07, T09a |
 | [T12](tareas/T12-revision.md) | Revisión: jugar, ajustar y aprender | todas |
-
-Se pueden trabajar en paralelo: T01 y T02; T08 junto con T03 a T07; T11 junto
-con T05 a T10. T13 va después de T07 y T19 después de T13; las dos antes de T12.
-T14 corrige el mapa: va después de T08 y
-conviene antes de T09 y T10.
+| [T27](tareas/T27-tipos-de-arma.md) | Tipos de arma en zonas opcionales (capítulo 2) | T13, T25, T26 |
 
 ## Decisiones tomadas en este plan (propuestas, se pueden cambiar)
 

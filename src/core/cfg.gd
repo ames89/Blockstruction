@@ -664,6 +664,10 @@ class Story:
 	const FONT_SIZE: float = 14.0
 	const PADDING: float = 8.0
 	const RADIO_WIDTH: float = 340.0
+	const RADIO_SPOT_RADIUS: float = 2.5  ## m, to use a radio icon
+	const RADIO_SPOT_HEIGHT: float = 1.2  ## m, over the ground
+	const RADIO_SPOT_SIZE: float = 0.45  ## m
+	const RADIO_SPOT_SPIN: float = 1.5  ## rad/s
 	const HINT_WIDTH: float = 420.0
 	const TERMINAL_WIDTH: float = 460.0
 	const MAX_WIDTH: float = 0.7  ## of the screen

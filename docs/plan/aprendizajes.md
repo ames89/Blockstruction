@@ -106,11 +106,9 @@ detalle antiguo está en el historial de git.
 
 ## Para tareas pendientes
 
-- T09b/c, T10: `Cap1Level._add_entity` ignora `terminal`, `beacon`, `brisa`,
-  `chapa`, `overlook`, `boss_arena`. No hay trigger para H01, H11, H12, E01,
-  E05, E06, E08, E12, E16, E17. `ambush_done` puede salir diferido. Escucha
-  `story` `fragment:F1` para EF1/EF2. MAPA y USAR van en `HelpTexts`
-  (`TouchControls.set_usable`). Usa `ModalScreen`.
+- T09c, T10: `Cap1Level._add_entity` ignora `beacon`, `chapa`, `overlook`,
+  `boss_arena`. Escucha `story` `fragment:F1` para EF1/EF2. MAPA y USAR van en
+  `HelpTexts` (`TouchControls.set_usable`). Usa `ModalScreen`.
 - T10: CP5 usa `area`; crea un `BarrierBody` por `barrier`.
   `BuildCap1.arena_door` y `arena_steps` dan las celdas. El final exige
   `flags.boss_defeated`.
@@ -137,11 +135,21 @@ detalle antiguo está en el historial de git.
   `get_tree().create_timer(t, true)`.
 - `brisa_glide_seen`: planeó después de conocerla.
 - Falta el sonido de estática de la radio (T11).
+- La radio no se abre sola: `EventBus.radio` hace aparecer un `RadioSpot` (icono
+  en el mapa) y solo usarlo llama a `RadioPanel.say`. En pruebas:
+  `level.radio_spot(id).used.emit()`.
 
 - Diálogos: el tiempo de lectura y las páginas salen de `src/story/reading.gd`; «Siguiente» es la acción `next` (`src/ui/next_prompt.gd`). Todo texto nuevo en pantalla debe usarlos.
 - Web: `JavaScriptBridge.eval` devuelve los booleanos de JS como `int`; guárdalo en un `int`. Compararlos con un `bool` falla sin aviso en el export y solo se ve probando en el navegador.
-
 - T28: el constructor usa un solo RNG. Lo nuevo se construye después de todo lo
   anterior y con `CORE_LAST_Z`, para no mover árboles ni cráteres ya probados.
 - T28: si un script no compila, `--script tools/bake_cap1.gd` no termina solo.
   Córrelo con `timeout`.
+
+## Rendimiento — revisión (2027-01-01)
+
+- El juego ya va sobrado: ~60 llamadas de dibujo y carga < 0.5 s en PC. Mide antes
+  de optimizar; en la nube los tiempos varían hasta un 50 %: alterna antes/después.
+- No crees mallas ni materiales por golpe: compártelos (`VoxelWorld`).
+- Guía usada (terceros, MIT, sobre todo 2D):
+  https://github.com/dmytriyvihrov-stack/godot-optimization

@@ -73,8 +73,18 @@ static func build(grid: VoxelGrid, chunk: Vector3i) -> Array[Array]:
 			air_rows[py * span + pz] = 1 if (first_air != -1 and first_air < start + span) else 0
 	var result: Array[Array] = []
 	result.append(_mesh_pass(padded, air_rows, false))
-	result.append(_mesh_pass(padded, air_rows, true))
+	# Most chunks have no block that glows: skip the second walk over them.
+	var glows: bool = _has_emissive(grid.get_chunk_data(chunk))
+	result.append(_mesh_pass(padded, air_rows, true) if glows else [])
 	return result
+
+
+## True if any block of the chunk is emissive. `find` runs natively.
+static func _has_emissive(data: PackedByteArray) -> bool:
+	for id: int in _emissive_ids.size():
+		if _emissive_ids[id] == 1 and data.find(id) != -1:
+			return true
+	return false
 
 
 ## Mesh arrays of a cube centred on the origin, each face with the whole 0..1 UV.
