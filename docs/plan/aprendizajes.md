@@ -141,3 +141,11 @@ detalle antiguo está en el historial de git.
 
 - Diálogos: el tiempo de lectura y las páginas salen de `src/story/reading.gd`; «Siguiente» es la acción `next` (`src/ui/next_prompt.gd`). Todo texto nuevo en pantalla debe usarlos.
 - Web: `JavaScriptBridge.eval` devuelve los booleanos de JS como `int`; guárdalo en un `int`. Compararlos con un `bool` falla sin aviso en el export y solo se ve probando en el navegador.
+
+## Rendimiento — revisión (2027-01-01)
+
+- El juego ya va sobrado: ~60 llamadas de dibujo y carga < 0.5 s en PC. Mide antes
+  de optimizar; en la nube los tiempos varían hasta un 50 %: alterna antes/después.
+- No crees mallas ni materiales por golpe: compártelos (`VoxelWorld`).
+- Guía usada (terceros, MIT, sobre todo 2D):
+  https://github.com/dmytriyvihrov-stack/godot-optimization
