@@ -222,7 +222,6 @@ class Bag:
 
 class Glider:
 	const MIN_VOXELS: int = 8
-	const FLIGHT_COST: int = 4  ## voxels used up when a flight ends
 	const SPEED: float = 10.5
 	const DURATION_BASE: float = 1.0
 	const DURATION_PER_VOXEL: float = 0.1

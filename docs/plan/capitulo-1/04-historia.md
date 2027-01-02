@@ -86,7 +86,7 @@ el jugador hace la acción. Cada una sale una vez. Hay versión de PC y táctil.
 | H07 | Después de H08 | Clic para golpear. Cada 4 golpes gastan 1 voxel. | GOLPE para golpear. |
 | H08 | Al recibir el bastón | Mantén Tab para elegir forma. 1 y 2 también sirven. | Mantén FORMA para elegir. |
 | H09 | Al recibir el mapa | M para ver el mapa. | MAPA arriba a la derecha. |
-| H10 | Al aprender el planeador | Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels y cada vuelo gasta 4. | SALTO dos veces y se abren las alas. Cada vuelo gasta 4 voxels. |
+| H10 | Al aprender el planeador | Salta y salta otra vez en el aire: se abren las alas. Necesitas 8 voxels. | SALTO dos veces y se abren las alas. |
 | H11 | Al entrar a la primera corriente planeando | Las corrientes te elevan. Con 25 voxels o más, mucho más. | Igual |
 | H12 | En CP4 si tienes menos de 25 voxels | Junta 25 voxels para un planeador grande. | Igual |
 | H13 | Al acercarte a la baliza | F para activar la baliza (10 voxels). | USAR para activar (10 voxels). |
