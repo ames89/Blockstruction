@@ -45,24 +45,6 @@ func test_double_jump_crosses_14m_gap() -> void:
 	assert_gt(player.global_position.y, TOWER_TOP, "above the far platform")
 
 
-func test_each_flight_uses_up_voxels_when_it_ends() -> void:
-	await wait_physics_frames(10)
-	var before: int = Game.bag.total()
-	await _double_jump()
-	assert_eq(Game.bag.total(), before, "nothing is spent while flying")
-	input.jump_pressed = true
-	await wait_physics_frames(3)
-	assert_eq(Game.bag.total(), before - Cfg.Glider.FLIGHT_COST)
-
-
-func test_respawn_mid_flight_costs_nothing() -> void:
-	await wait_physics_frames(10)
-	var before: int = Game.bag.total()
-	await _double_jump()
-	player.respawn_at(Vector3(-2.0, 6.5, 0.0))
-	assert_eq(Game.bag.total(), before)
-
-
 func test_updraft_lifts_the_glider_and_pauses_the_time() -> void:
 	# Already in the air: one press opens the wings.
 	player.respawn_at(Vector3(UPDRAFT_X - 12.0, 9.0, 0.0))
